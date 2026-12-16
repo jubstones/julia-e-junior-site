@@ -250,7 +250,7 @@ function mostrarOficial() {
   document.querySelectorAll(".surge").forEach((el) => olho.observe(el));
 
   // cada parte é iniciada isolada: se uma falhar, o resto do site segue funcionando
-  [rsvp, cortejo, contagem, () => agendaDoEvento(temFimDeSemana), navegacao, hashtagRodape, botaoTopo, mural, playlist, capsulaDoTempo, tiltNosCards, paralaxeCabeca]
+  [rsvp, cortejo, montarAreaPassaportes, contagem, () => agendaDoEvento(temFimDeSemana), navegacao, hashtagRodape, botaoTopo, mural, playlist, capsulaDoTempo, tiltNosCards, paralaxeCabeca]
     .forEach((f) => { try { f(); } catch (erro) { console.error(erro); } });
   try { revelarAoRolar(); } catch (erro) { console.error(erro); }
 }
@@ -488,6 +488,8 @@ function cortejo() {
       const h = criar("h3", fmt(C.confirmado)); h.id = "cortejo-titulo";
       nos.push(entra(cera(generoTodos.Titulo, true), 0, 1.1), entra(h, 400, 1), entra(criar("p", fmt(C.obrigado), "cortejo-texto"), 700, 1));
       if (C.contagem) nos.push(entra(criar("p", fmt(C.contagem), "cortejo-contagem"), 1100, 1));
+      // passaporte do padrinho: aparece como surpresa depois do aceite (passaporte.js)
+      if (window.passaporteSurpresa) nos.push(envolto(botao("Ver meu passaporte", "cortejo-sim", () => { fechar(); window.passaporteSurpresa(alvos[0]); }), 1200));
       nos.push(envolto(botao(C.fechar, "", fechar), 1500));
     }
     corpo.replaceChildren(...nos);

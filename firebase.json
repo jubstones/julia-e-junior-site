@@ -9,6 +9,7 @@
       "dados.js",
       "firestore.rules",
       "publicar-convites.html",
+      "verificar-passaportes.js",
       "COMO-CONFIGURAR-FIREBASE.txt",
       "*.csv",
       "*.txt",
