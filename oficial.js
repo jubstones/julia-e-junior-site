@@ -355,11 +355,14 @@ const LOGO_SVG = `<svg class="logo" viewBox="0 0 136 114" aria-hidden="true">
   <path pathLength="1" stroke="currentColor" stroke-width="1.6" d="M68 16v30M49 20l11 29M32 30l23 25M20 46l30 16M18 68h30M24 88l24-11M87 20L76 49M104 30L81 55M116 46L86 62M118 68H88M112 88L88 77"/>
   <path fill="currentColor" d="M68 48q2 19 17 22-15 3-17 44-2-41-17-44 15-3 17-22z"/>
 </svg>`;
+let cortejoIniciado = false; // evita reiniciar o relógio/listeners se mostrarOficial() rodar mais de uma vez (ex.: "ir direto")
 function cortejo() {
   const C0 = SITE.cortejo;
   // a mulher sempre vem primeiro (madrinha antes de padrinho), mantendo a ordem do convite
   const alvos = grupo.pessoas.filter((p) => p.padrinho).sort((a, b) => (a.padrinho === "f" ? 0 : 1) - (b.padrinho === "f" ? 0 : 1));
   if (!C0 || !alvos.length) return;
+  if (cortejoIniciado) return; // já tem relógio/listeners rodando com o cortejoApi certo; não duplicar
+  cortejoIniciado = true;
   const plural = alvos.length > 1;
   const C = plural ? { ...C0, ...C0.casal } : C0;
   const chave = `cortejo-${grupo.id}`;
@@ -714,6 +717,8 @@ function rsvp() {
     zap.innerHTML = `<a href="https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Avisar também por WhatsApp ▸</a>`;
   };
 
+  if (lista.dataset.ligado) return; // mostrarOficial() já rodou antes: não duplicar o listener de change
+  lista.dataset.ligado = "1";
   lista.addEventListener("change", (e) => {
     const inp = e.target;
     if (!inp || !inp.dataset || inp.dataset.k !== "opcao") return;
