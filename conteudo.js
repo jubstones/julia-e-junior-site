@@ -44,6 +44,8 @@ const SITE = {
     conversarMsg: "Oi! Aqui é {nome}. Recebi o convite para ser {titulo} e preciso conversar com vocês. 💛",
     confirmado: "Você aceitou ser {nosso} {titulo} em {data}.",
     obrigado: "Obrigado por dizer sim, {nome}. Vamos viver cada instante desse caminho juntos.",
+    // contagem regressiva para o casamento ({dias} = dias que faltam). Apague se não quiser.
+    contagem: "Faltam {dias} dias para o grande dia.",
     fechar: "Fechar",
     conversando: "Combinado! Vamos esperar a sua mensagem. 💛",
     suspense: "Hmm… tem algo no ar",

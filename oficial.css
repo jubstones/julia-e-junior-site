@@ -537,3 +537,6 @@ summary{cursor:pointer}
 #fotos-casal .foto-mural img{inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
 #fotos-casal .titulo{font-size:clamp(24px,4.5vw,32px)}
 @media (max-width:600px){#fotos-casal{max-width:360px}}
+
+/* padrinhos: contagem regressiva na confirmação */
+.cortejo-contagem{font-style:italic;font-size:17px;color:var(--navy);margin:4px 0 0;animation:surgir .6s .4s both}

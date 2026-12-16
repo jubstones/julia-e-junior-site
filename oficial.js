@@ -332,7 +332,8 @@ function cortejo() {
   const dataCurta = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
   const aceitou = () => alvos.every((p) => estado[p.nome]?.aceitouEm);
   const fmt = (t) => t.replace(/\{(\w+)\}/g, (m, k) => {
-    const v = { nome: unir(alvos.map((p) => p.nome)), ...generoTodos, data: estado[alvos[0].nome]?.aceitouEm ? dataCurta(estado[alvos[0].nome].aceitouEm) : "" }[k];
+    const dias = Math.max(0, Math.ceil((DATA_CASAMENTO - new Date()) / 86400000));
+    const v = { nome: unir(alvos.map((p) => p.nome)), ...generoTodos, dias, data: estado[alvos[0].nome]?.aceitouEm ? dataCurta(estado[alvos[0].nome].aceitouEm) : "" }[k];
     return v ?? m;
   });
   const cera = (txt, grande) => criar("div", txt, `cera${grande ? " grande" : ""}`);
@@ -371,7 +372,7 @@ function cortejo() {
     } else if (etapa === "convite") {
       const h = criar("h3", fmt(C.titulo)); h.id = "cortejo-titulo";
       const textos = (!plural && alvos[0].textoPadrinho) || C.convite;
-      nos.push(h, ...textos.map((t) => criar("p", fmt(t), "cortejo-texto")),
+      nos.push(cera("✦", true), h, ...textos.map((t) => criar("p", fmt(t), "cortejo-texto")),
         criar("p", fmt(C.pergunta), "cortejo-pergunta"),
         botao(C.aceitar, "cortejo-sim", () => {
           const agora = new Date().toISOString();
@@ -388,7 +389,9 @@ function cortejo() {
       nos.push(cera("✦"), criar("p", fmt(C.conversando), "cortejo-frase"), botao(C.fechar, "", fechar));
     } else { // confirmado (logo após aceitar, ou ao tocar num selo)
       const h = criar("h3", fmt(C.confirmado)); h.id = "cortejo-titulo";
-      nos.push(cera(generoTodos.Titulo, true), h, criar("p", fmt(C.obrigado), "cortejo-texto"), botao(C.fechar, "", fechar));
+      nos.push(cera(generoTodos.Titulo, true), h, criar("p", fmt(C.obrigado), "cortejo-texto"));
+      if (C.contagem) nos.push(criar("p", fmt(C.contagem), "cortejo-contagem"));
+      nos.push(botao(C.fechar, "", fechar));
     }
     corpo.replaceChildren(...nos);
     dlg.classList.toggle("convite", etapa !== "provocacao" && etapa !== "conversando");
