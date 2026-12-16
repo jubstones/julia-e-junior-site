@@ -112,3 +112,34 @@
 #passaporte button:focus-visible{outline:2px solid var(--pp-ouro);outline-offset:3px}
 @media(max-width:380px){#passaporte-corpo{padding-inline:8px}.passaporte-cartao{gap:12px;padding:14px}.pp-acoes button{font-size:9px;padding:10px}.pp-pos{font-size:9px;letter-spacing:.05em}}
 @media(prefers-reduced-motion:reduce){.pp-pagina.vira-prox,.pp-pagina.vira-ant{animation:none}.passaporte-cartao{transition:none}}
+
+/* ===== REFINAMENTO: entrada chamativa e passaporte mais realista ===== */
+.passaporte-cartao{position:relative;overflow:hidden;border:1px solid #d6bd8380;background:linear-gradient(180deg,#fffaf2,#f6efe5);transition:transform .25s ease,box-shadow .25s ease}
+.passaporte-cartao::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-18deg);animation:pp-brilho 3.8s ease-in-out infinite;pointer-events:none}
+@keyframes pp-brilho{0%,55%{left:-60%}100%{left:130%}}
+.passaporte-cartao:hover{transform:translateY(-4px);box-shadow:0 6px 0 -2px #e6dacc,0 18px 30px rgba(118,43,58,.18)}
+.passaporte-cartao .pp-mini{width:62px;height:86px;transform:rotate(-5deg);animation:pp-balanco 3.2s ease-in-out infinite;box-shadow:inset 5px 0 6px #0005,4px 6px 10px #0003;background:linear-gradient(90deg,#3a1420,#762b3a 14%,#7a2d3d 60%,#5c2030)}
+@keyframes pp-balanco{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(-2deg) translateY(-3px)}}
+.pp-cta{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 14px;border-radius:99px;background:var(--burgundy);color:var(--ivory);font:600 11px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 4px 10px rgba(118,43,58,.25)}
+.passaporte-cartao:hover .pp-cta{background:#5a1d29}
+.passaporte-cartao .seta{font-size:30px;color:var(--rust);transition:transform .25s ease}
+.passaporte-cartao:hover .seta{transform:translateX(4px)}
+
+/* capa: relevo de couro e filete dourado com brilho */
+.pp-capa{background-image:linear-gradient(90deg,#32101b99 0%,transparent 9%,#ffffff0a 46%,#ffffff04 54%,#00000033 100%),repeating-radial-gradient(circle at 0 0,#ffffff08 0 .12cqw,transparent .2cqw .55cqw)}
+.pp-capa::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 38%,#fff1c61f 46%,transparent 54%);z-index:2}
+.pp-capa .pp-kicker,.pp-capa h2{text-shadow:0 1px 0 #000a,0 0 .6cqw #d6bd8340}
+
+/* páginas: vinheta de borda, dobra da lombada e papel envelhecido */
+.pp-pagina::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(96,59,53,.1) 100%),linear-gradient(90deg,rgba(50,30,41,.12),transparent 5%)}
+.pp-pagina:not(.pp-capa)::before{border-color:#87927a66}
+
+/* folha de identificação: selo e foto com aspecto de impressão */
+.pp-num-topo{background:linear-gradient(135deg,#fff6e0,#ecdcb4);color:#762b3a;border-color:#b8985a;box-shadow:inset 0 0 0 .3cqw #fffaf2,0 .4cqw .8cqw #3216203a}
+.pp-identidade .pp-foto{box-shadow:inset 0 0 0 .5cqw #fffaf2,0 .6cqw 1.4cqw #32162040,inset 0 0 3cqw #3216201a}
+.pp-leitura{background:linear-gradient(180deg,#fffdf7,#f6ecdc)}
+
+/* visto: carimbo com leve irregularidade de tinta */
+.pp-visto-selo{background:#fff8ef99;box-shadow:inset 0 0 1.4cqw #762b3a22}
+
+@media(prefers-reduced-motion:reduce){.passaporte-cartao::after,.passaporte-cartao .pp-mini{animation:none}.passaporte-cartao:hover{transform:none}}

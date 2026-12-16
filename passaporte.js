@@ -284,7 +284,8 @@ function montarAreaPassaportes() {
     const texto = criar("span", "", "pp-cartao-texto");
     const titulo = criar("b", `Nº ${ppNumero(p)} · ${p.nome}`);
     const sub = criar("small", ppResumoPresenca(p));
-    texto.append(criar("span", "Passaporte de casamento", "pp-cartao-rotulo"), titulo, sub);
+    const cta = criar("span", "Abrir passaporte", "pp-cta");
+    texto.append(criar("span", "Passaporte de casamento", "pp-cartao-rotulo"), titulo, sub, cta);
     const mini = criar("span", "", "pp-mini");
     mini.setAttribute("aria-hidden", "true");
     mini.innerHTML = LOGO_SVG;
