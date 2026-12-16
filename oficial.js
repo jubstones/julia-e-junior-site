@@ -416,18 +416,30 @@ function cortejo() {
     if (!calmo) el.style.animation = `cortejoEntra ${duracao}s ${atraso}ms both`;
     return el;
   };
-  // texto que aparece letra por letra (suspense)
+  // texto que aparece letra por letra (suspense). Cada palavra fica num bloco próprio,
+  // então a frase quebra linha normalmente e não corta nas bordas.
   const digitado = (txt, classe, atraso = 0, passo = 40) => {
     const p = criar("p", "", classe);
     p.setAttribute("aria-label", txt);
     if (calmo) { p.textContent = txt; return p; }
-    [...txt].forEach((ch, i) => {
-      const letra = document.createElement("span");
-      letra.textContent = ch === " " ? "\u00a0" : ch;
-      letra.setAttribute("aria-hidden", "true");
-      letra.style.animation = `cortejoLetra .45s ${atraso + i * passo}ms both`;
-      p.append(letra);
+    let t = atraso;
+    const palavras = txt.split(" ");
+    palavras.forEach((palavra, pi) => {
+      const bloco = document.createElement("span");
+      bloco.className = "palavra";
+      bloco.setAttribute("aria-hidden", "true");
+      [...palavra].forEach((ch) => {
+        const letra = document.createElement("span");
+        letra.textContent = ch;
+        letra.style.animation = `cortejoLetra .45s ${t}ms both`;
+        t += passo;
+        bloco.append(letra);
+      });
+      p.append(bloco);
+      if (pi < palavras.length - 1) p.append(document.createTextNode(" "));
+      t += passo * 2; // pausa leve entre as palavras
     });
+    p.dataset.fim = String(t);
     return p;
   };
   const marcaDoConvite = () => { const m = criar("div", "", "marca-convite"); m.innerHTML = LOGO_SVG; return m; };
@@ -448,8 +460,11 @@ function cortejo() {
     const ehConvite = etapa === "convite" || etapa === "pedido";
 
     if (etapa === "provocacao") {
-      nos.push(entra(cera("✦", true), 0, 1.1), digitado(fmt(C.provocacao), "cortejo-frase", 500, 42),
-        envolto(botao(C.continuar, "", () => abrir("convite")), 2900));
+      const frase = digitado(fmt(C.provocacao), "cortejo-frase", 2000, 55);
+      const fim = Number(frase.dataset.fim) || 4000;
+      nos.push(entra(cera("✦", true), 0, 1.1));
+      if (!calmo) { const r = criar("p", "· · ·", "cortejo-reticencias"); r.style.animation = "cortejoReticencias 1.9s 0.3s both"; nos.push(r); }
+      nos.push(frase, envolto(botao(C.continuar, "", () => abrir("convite")), fim + 500));
     } else if (etapa === "convite") {
       const h = criar("h3", fmt(C.titulo)); h.id = "cortejo-titulo";
       nos.push(entra(marcaDoConvite(), 0, 1.2), entra(h, 450, 1), entra(criar("p", fmt(textos[0] || ""), "cortejo-texto"), 1000, 1),
@@ -478,6 +493,7 @@ function cortejo() {
     corpo.replaceChildren(...nos);
     dlg.classList.toggle("convite", etapa !== "provocacao" && etapa !== "conversando");
     dlg.classList.toggle("suspense", etapa === "provocacao");
+    dlg.classList.toggle("tremor", etapa === "provocacao" && !calmo);
     // o cartão do convite "dobra" para dentro ao aparecer pela primeira vez
     if (ehConvite && !eraConvite && !calmo) {
       dlg.classList.remove("cartao-entra"); void dlg.offsetWidth; dlg.classList.add("cartao-entra");

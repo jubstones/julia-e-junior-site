@@ -580,3 +580,15 @@ summary{cursor:pointer}
 #suspense-cortejo{bottom:28px;padding:12px 26px 12px 12px;font-size:20px;color:var(--ivory);background:linear-gradient(180deg,#8a3646,var(--burgundy));border:2px solid var(--terracotta);box-shadow:0 12px 30px rgba(77,22,35,.45);animation:suspenseSurge .6s cubic-bezier(.2,1.4,.4,1) both,brilhoPulso 1.9s ease-in-out .6s infinite}
 #suspense-cortejo:hover{background:linear-gradient(180deg,#9a4656,#8a3646)}
 #suspense-cortejo .cera{width:40px;height:39px;font-size:16px;background:radial-gradient(circle at 34% 28%,#E9CDB8 0,#C6785D 45%,#A6533B 100%)}
+
+/* ===== provocação: borda dourada, selo com anel pulsando, tremor e reticências ===== */
+.palavra{display:inline-block;white-space:nowrap}
+#cortejo.suspense{border:1px solid rgba(217,164,65,.75);box-shadow:0 0 0 6px rgba(217,164,65,.1),0 34px 70px rgba(0,0,0,.55)}
+#cortejo.suspense.tremor{animation:cortejoTremor .8s .2s both}
+@keyframes cortejoTremor{0%,100%{transform:none}15%{transform:translateX(-5px) rotate(-.4deg)}30%{transform:translateX(5px) rotate(.4deg)}45%{transform:translateX(-4px)}60%{transform:translateX(3px)}75%{transform:translateX(-1px)}}
+#cortejo.suspense .cera{position:relative}
+#cortejo.suspense .cera::after{content:"";position:absolute;inset:-9px;border:2px solid rgba(217,164,65,.75);border-radius:inherit;animation:anelSelo 2.1s ease-out infinite;pointer-events:none}
+@keyframes anelSelo{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.55);opacity:0}}
+.cortejo-reticencias{font-size:30px;letter-spacing:.25em;color:#D9A441;margin:-4px 0 -6px}
+@keyframes cortejoReticencias{0%{opacity:0}25%,70%{opacity:1}100%{opacity:0}}
+#cortejo.suspense .cortejo-frase .palavra{margin-right:0}
