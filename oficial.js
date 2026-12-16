@@ -569,9 +569,13 @@ function cortejo() {
 
   cortejoApi = {
     depoisDaConfirmacao() {
+      // é chamada a cada resposta de RSVP de QUALQUER pessoa do grupo (não só dos padrinhos).
+      // Se o suspense já apareceu (ou já foi aceito), as respostas seguintes das outras
+      // pessoas não podem mexer no selo nem no relógio que já está em andamento.
+      if (aceitou() || jaApareceuSozinho()) return;
+      if (!prontos()) return;
       clearTimeout(espera);
       esconderSelo();
-      if (!prontos() || aceitou() || jaApareceuSozinho()) return;
       marcarSuspense();
       mostrarSelo(voltar); // aparece na hora
       espera = setTimeout(() => {
