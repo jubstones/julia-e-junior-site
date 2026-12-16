@@ -144,8 +144,8 @@ async function carregarProgressoDoFirestore(g) {
   });
   docsPadrinhos.forEach((doc, i) => {
     if (!doc.exists) return;
-    const { aceitouEm, viuEm } = doc.data();
-    progresso.cortejo[g.pessoas[i].nome] = { ...(aceitouEm ? { aceitouEm } : {}), ...(viuEm ? { viuEm } : {}) };
+    const { aceitouEm, viuEm, suspenseEm } = doc.data();
+    progresso.cortejo[g.pessoas[i].nome] = { ...(aceitouEm ? { aceitouEm } : {}), ...(viuEm ? { viuEm } : {}), ...(suspenseEm ? { suspenseEm } : {}) };
   });
   progresso.playlist = musicas.docs.map((x) => { const m = x.data(); return { nome: m.nome, musica: m.musica, artista: m.artista || "" }; });
   progresso.mural = recados.docs.map((x) => { const m = x.data(); return { nome: m.nome, texto: m.texto }; });
@@ -419,25 +419,27 @@ function cortejo() {
     const nos = [];
     if (etapa === "provocacao") {
       nos.push(cera("✦"), criar("p", fmt(C.provocacao), "cortejo-frase"), botao(C.continuar, "", () => abrir("convite")));
-    } else if (etapa === "convite") {
-      const h = criar("h3", fmt(C.titulo)); h.id = "cortejo-titulo";
-      // textoPadrinho pode ser um texto só ou uma lista de parágrafos
+    } else if (etapa === "convite" || etapa === "pedido") {
+      // textoPadrinho pode ser um texto só ou uma lista de parágrafos.
+      // 1ª parte: título + primeiro texto, e o botão Continuar. 2ª parte: o restante + o pedido.
       const textos = [].concat((!plural && alvos[0].textoPadrinho) || C.convite);
       const marca = criar("div", "", "marca-convite");
       marca.innerHTML = LOGO_SVG;
-      nos.push(marca, h, ...textos.map((t) => criar("p", fmt(t), "cortejo-texto")),
-        criar("p", fmt(C.pergunta), "cortejo-pergunta"),
-        botao(C.aceitar, "cortejo-sim", () => {
-          const agora = new Date().toISOString();
-          alvos.forEach((p) => { estado[p.nome] = { ...estado[p.nome], aceitouEm: agora }; });
-          desenharSelos(); avisar("aceitou", agora);
-          abrir("confirmado");
-        }),
-        botao(C.conversar, "cortejo-conversar", () => {
-          avisar("conversar", new Date().toISOString());
-          if (SITE.whatsapp) window.open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(fmt(C.conversarMsg))}`, "_blank", "noopener");
-          abrir("conversando");
-        }));
+      nos.push(marca);
+      if (etapa === "convite") {
+        const h = criar("h3", fmt(C.titulo)); h.id = "cortejo-titulo";
+        nos.push(h, criar("p", fmt(textos[0] || ""), "cortejo-texto"),
+          botao(C.continuar, "cortejo-sim", () => abrir("pedido")));
+      } else {
+        nos.push(...textos.slice(1).map((t) => criar("p", fmt(t), "cortejo-texto")),
+          criar("p", fmt(C.pergunta), "cortejo-pergunta"),
+          botao(C.aceitar, "cortejo-sim", () => aceitarConvite()),
+          botao(C.conversar, "cortejo-conversar", () => {
+            avisar("conversar", new Date().toISOString());
+            if (SITE.whatsapp) window.open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(fmt(C.conversarMsg))}`, "_blank", "noopener");
+            abrir("conversando");
+          }));
+      }
     } else if (etapa === "conversando") {
       nos.push(cera("✦"), criar("p", fmt(C.conversando), "cortejo-frase"), botao(C.fechar, "", fechar));
     } else { // confirmado (logo após aceitar, ou ao tocar num selo)
@@ -460,6 +462,20 @@ function cortejo() {
       novos.forEach((p) => { estado[p.nome] = { ...estado[p.nome], viuEm: agora }; });
       if (novos.length) avisar("viu", agora);
     }
+  }
+
+  // ----- aceite: fogos e só então a tela de confirmação -----
+  function aceitarConvite() {
+    if (dlg.dataset.aceitando) return; // evita dois toques seguidos
+    dlg.dataset.aceitando = "1";
+    const agora = new Date().toISOString();
+    alvos.forEach((p) => { estado[p.nome] = { ...estado[p.nome], aceitouEm: agora }; });
+    desenharSelos(); avisar("aceitou", agora);
+    fogos();
+    setTimeout(() => {
+      delete dlg.dataset.aceitando;
+      abrir("confirmado");
+    }, calmo ? 0 : 1400);
   }
 
   // ----- selo de suspense: aparece depois da confirmação de presença -----
@@ -488,15 +504,28 @@ function cortejo() {
   }
   // quem já viu a provocação volta direto ao convite; quem não viu, começa pela provocação
   const voltar = () => abrir(viuAlgum() ? "convite" : "provocacao");
+  // marca neste aparelho que o selo já apareceu sozinho (para não se repetir)
+  // fica salvo no Firestore, por pessoa (padrinhos/{grupo-nome}), então vale para o login em qualquer aparelho
+  const jaApareceuSozinho = () => alvos.some((p) => estado[p.nome]?.suspenseEm);
+  const marcarSuspense = () => {
+    const agora = new Date().toISOString();
+    alvos.forEach((p) => {
+      estado[p.nome] = { ...estado[p.nome], suspenseEm: agora };
+      enviarParaPlanilha("padrinho", { grupo: grupo.id, nome: p.nome, padrinho: p.padrinho, status: "suspense", data: agora, suspenseEm: agora });
+    });
+  };
 
   cortejoApi = {
     depoisDaConfirmacao() {
       clearTimeout(espera);
       esconderSelo();
-      if (!prontos() || aceitou()) return;
-      if (viuAlgum()) return mostrarSelo(voltar);
-      mostrarSelo(voltar);
-      espera = setTimeout(() => { if (!dlg.open) abrir("provocacao"); }, ESPERA);
+      if (!prontos() || aceitou() || jaApareceuSozinho()) return;
+      // 5 segundos depois da confirmação, o selo aparece sozinho (uma única vez)
+      espera = setTimeout(() => {
+        if (dlg.open || aceitou()) return;
+        marcarSuspense();
+        mostrarSelo(voltar);
+      }, ESPERA);
     }
   };
   // convite fechado sem aceite: o selo continua lá para a pessoa voltar
@@ -504,6 +533,48 @@ function cortejo() {
     if (prontos() && !aceitou()) mostrarSelo(voltar);
   });
   desenharSelos();
+}
+
+// ===== Fogos de artifício: ao aceitar o convite =====
+// Um canvas em camada própria (popover), por cima do pop-up. Some sozinho ao acabar.
+function fogos(duracao = 3000) {
+  if (calmo || !HTMLElement.prototype.showPopover) return;
+  const c = criar("canvas", "", "fogos");
+  c.popover = "manual";
+  c.width = innerWidth; c.height = innerHeight;
+  document.body.append(c);
+  c.showPopover();
+  const g = c.getContext("2d");
+  const cores = ["#762B3A", "#A6533B", "#C6785D", "#87927A", "#E9CDB8", "#F6EFE5", "#D9A441"];
+  const sorte = (a, b) => a + Math.random() * (b - a);
+  let particulas = [];
+  const explodir = () => {
+    const x = sorte(c.width * 0.15, c.width * 0.85), y = sorte(c.height * 0.12, c.height * 0.5);
+    const cor = cores[Math.floor(Math.random() * cores.length)];
+    for (let i = 0; i < 46; i++) {
+      const angulo = (Math.PI * 2 * i) / 46 + Math.random() * 0.2, forca = sorte(1.8, 4.6);
+      particulas.push({ x, y, vx: Math.cos(angulo) * forca, vy: Math.sin(angulo) * forca, vida: 1, cor: Math.random() < 0.2 ? cores[6] : cor });
+    }
+  };
+  const inicio = performance.now();
+  let ultimo = -Infinity;
+  const passo = (agora) => {
+    const decorrido = agora - inicio;
+    if (decorrido < duracao && agora - ultimo > 380) { ultimo = agora; explodir(); }
+    g.clearRect(0, 0, c.width, c.height);
+    particulas = particulas.filter((p) => p.vida > 0);
+    for (const p of particulas) {
+      p.vx *= 0.975; p.vy = p.vy * 0.975 + 0.05;
+      p.x += p.vx; p.y += p.vy; p.vida -= 0.011;
+      g.globalAlpha = Math.max(p.vida, 0);
+      g.fillStyle = p.cor;
+      g.beginPath(); g.arc(p.x, p.y, 2.4, 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 1;
+    if (decorrido < duracao || particulas.length) requestAnimationFrame(passo);
+    else c.remove();
+  };
+  requestAnimationFrame(passo);
 }
 
 // ===== Confirmar presença (RSVP) =====
