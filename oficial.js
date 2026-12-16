@@ -81,9 +81,9 @@ function iniciarFirebase() {
   if (db !== null) return db || null;
   db = false;
   try {
-    if (!window.firebase || !SITE.firebase || !SITE.firebase.projectId) return null;
-    if (!firebase.apps.length) firebase.initializeApp(SITE.firebase);
-    db = firebase.firestore();
+    const app = appDoConvite(); // o mesmo app do login (script.js), com a sessão do convidado
+    if (!app) return null;
+    db = app.firestore();
   } catch (erro) {
     console.error(erro);
     db = false;
@@ -349,6 +349,12 @@ function paralaxeCabeca() {
 // pop-up em duas etapas (provocação → convite). O aceite fica salvo neste aparelho
 // (chave cortejo-<grupo>) e vira um selo no cabeçalho e no cartão de RSVP da pessoa.
 let cortejoApi = null;
+// Mesma logo (anéis entrelaçados) que aparece no topo do site
+const LOGO_SVG = `<svg class="logo" viewBox="0 0 136 114" aria-hidden="true">
+  <path d="M2 112V68a66 66 0 0 1 132 0v44" fill="none" stroke="currentColor" stroke-width="2"/>
+  <path stroke="currentColor" stroke-width="1.6" d="M68 16v30M49 20l11 29M32 30l23 25M20 46l30 16M18 68h30M24 88l24-11M87 20L76 49M104 30L81 55M116 46L86 62M118 68H88M112 88L88 77"/>
+  <path fill="currentColor" d="M68 48q2 19 17 22-15 3-17 44-2-41-17-44 15-3 17-22z"/>
+</svg>`;
 function cortejo() {
   const C0 = SITE.cortejo;
   // a mulher sempre vem primeiro (madrinha antes de padrinho), mantendo a ordem do convite
@@ -417,7 +423,9 @@ function cortejo() {
       const h = criar("h3", fmt(C.titulo)); h.id = "cortejo-titulo";
       // textoPadrinho pode ser um texto só ou uma lista de parágrafos
       const textos = [].concat((!plural && alvos[0].textoPadrinho) || C.convite);
-      nos.push(cera("✦", true), h, ...textos.map((t) => criar("p", fmt(t), "cortejo-texto")),
+      const marca = criar("div", "", "marca-convite");
+      marca.innerHTML = LOGO_SVG;
+      nos.push(marca, h, ...textos.map((t) => criar("p", fmt(t), "cortejo-texto")),
         criar("p", fmt(C.pergunta), "cortejo-pergunta"),
         botao(C.aceitar, "cortejo-sim", () => {
           const agora = new Date().toISOString();
@@ -967,4 +975,4 @@ function abrirSecao(s) {
   $("#secao").showModal();
 }
 $("#fechar").onclick = () => $("#secao").close();
-$("#sair").onclick = () => location.reload();
+$("#sair").onclick = () => sairDoConvite();

@@ -492,6 +492,8 @@ summary{cursor:pointer}
 #cortejo.convite button.cortejo-sim{position:relative;z-index:1;background:linear-gradient(180deg,#8a3646,var(--burgundy));box-shadow:0 12px 22px -10px rgba(118,43,58,.75)}
 #cortejo.convite button.cortejo-conversar{position:relative;z-index:1;border:1px solid var(--navy);color:var(--navy);background:transparent}
 #cortejo.convite button.cortejo-conversar:hover{background:rgba(38,63,83,.06)}
+#cortejo.convite .marca-convite{position:relative;z-index:1;display:flex;justify-content:center;color:var(--burgundy);margin:0 0 6px}
+#cortejo.convite .marca-convite .logo{width:84px;height:70px;animation:surgir .8s both}
 @media (max-width:600px){#cortejo.convite{width:calc(100vw - 34px);padding:40px 22px 26px}}
 
 /* --- nossos momentos: composição editorial, com movimento --- */

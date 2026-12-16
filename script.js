@@ -19,24 +19,34 @@ let grupo = null; // o convite só existe aqui, depois que o Firebase confirma a
 
 // Cada convite tem uma conta no Firebase Authentication (criada pelos noivos), com o e-mail
 // abaixo e a senha do convite. Quem confere a senha é o Firebase, pela internet.
-// Nada (senha, convite ou permissão) é salvo no aparelho.
+// A sessão fica salva neste aparelho até a pessoa tocar em "Sair", então atualizar a
+// página não desloga. Ela usa um app Firebase próprio ("convites"), separado do painel
+// dos noivos, para que um login não derrube o outro no mesmo navegador.
 // Este domínio precisa ser o mesmo de publicar-convites.html e de firestore.rules.
 const DOMINIO_LOGIN = "convites.julia-e-junior.com";
 const emailDoGrupo = (id) => `${id}@${DOMINIO_LOGIN}`;
+const NOME_APP_CONVITES = "convites";
 
-let authConvite = null, dbConvite = null;
-function iniciarAcesso() {
-  if (authConvite) return true;
-  try {
-    if (!window.firebase || !SITE.firebase || !SITE.firebase.projectId) return false;
-    if (!firebase.apps.length) firebase.initializeApp(SITE.firebase);
-    authConvite = firebase.auth();
-    dbConvite = firebase.firestore();
-    return true;
-  } catch (erro) {
-    console.error(erro);
-    return false;
+let authConvite = null, dbConvite = null, prontoAcesso = null;
+// app Firebase exclusivo dos convites (também usado por oficial.js para RSVP, recados etc.)
+function appDoConvite() {
+  if (!window.firebase || !SITE.firebase || !SITE.firebase.projectId) return null;
+  return firebase.apps.find((a) => a.name === NOME_APP_CONVITES)
+    || firebase.initializeApp(SITE.firebase, NOME_APP_CONVITES);
+}
+// Prepara a autenticação uma única vez (depois do carregamento dos scripts do Firebase)
+function prepararAcesso() {
+  if (!prontoAcesso) {
+    prontoAcesso = (async () => {
+      const app = appDoConvite();
+      if (!app) throw new Error("firebase indisponível");
+      authConvite = app.auth();
+      dbConvite = app.firestore();
+      await authConvite.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+    })();
+    prontoAcesso.catch((erro) => { console.error(erro); prontoAcesso = null; });
   }
+  return prontoAcesso;
 }
 
 // Códigos que o Firebase devolve quando a senha (ou o link) não confere
@@ -49,6 +59,45 @@ function mostrarAviso(chave) {
   form.classList.add("treme");
 }
 
+// Carrega o convite deste grupo (já com a sessão válida) e mostra a dedicatória
+async function abrirConvite() {
+  const documento = await dbConvite.collection("convites").doc(idDoLink).get();
+  if (!documento.exists) throw new Error("convite sem dados");
+  grupo = { id: idDoLink, ...documento.data() };
+  adaptarGrupo(grupo); // gênero: ajusta saudação, carinho, mensagem e a carta de abertura
+  voltou = registrarVisita(idDoLink);
+  // progresso (RSVP, padrinhos, músicas) vem do Firestore, para aparecer em qualquer aparelho
+  await carregarProgressoDoFirestore(grupo);
+  mostrarDedicatoria();
+}
+
+// Ao abrir ou atualizar a página: se este aparelho já tem a sessão deste convite, entra direto.
+// Se a sessão for de OUTRO convite, ela é encerrada e a senha deste grupo é pedida.
+async function retomarSessao() {
+  if (!idDoLink) return;
+  try {
+    await prepararAcesso();
+    const usuario = await new Promise((resolver) => {
+      const parar = authConvite.onAuthStateChanged((u) => { parar(); resolver(u); });
+    });
+    if (!usuario) return;
+    if ((usuario.email || "").toLowerCase() !== emailDoGrupo(idDoLink).toLowerCase()) {
+      await authConvite.signOut();
+      return;
+    }
+    await abrirConvite();
+  } catch (erro) {
+    console.error(erro); // sem problema: a tela de senha continua disponível
+  }
+}
+addEventListener("load", retomarSessao); // depois que os scripts do Firebase carregaram
+
+// Botão "Sair": encerra a sessão deste aparelho e volta para a tela de senha
+async function sairDoConvite() {
+  try { if (authConvite) await authConvite.signOut(); } catch (erro) { console.error(erro); }
+  location.reload();
+}
+
 let entrando = false;
 async function entrar(evento) {
   evento.preventDefault();
@@ -56,28 +105,16 @@ async function entrar(evento) {
   const valor = campo.value.trim().toLowerCase();
   if (!valor) return mostrarAviso("vazia");
   if (!idDoLink) return mostrarAviso("semLink");
-  if (!iniciarAcesso()) return mostrarAviso("erro");
 
   entrando = true;
   botaoEntrar.disabled = true;
   try {
-    // NONE: a sessão fica só na memória desta página. Ao atualizar ou fechar, ela some
-    // e a senha precisa ser digitada de novo. Nada é gravado no navegador.
-    await authConvite.setPersistence(firebase.auth.Auth.Persistence.NONE);
+    await prepararAcesso();
     await authConvite.signInWithEmailAndPassword(emailDoGrupo(idDoLink), valor);
-
-    // Só depois do login o Firestore libera o convite deste grupo (ver firestore.rules)
-    const documento = await dbConvite.collection("convites").doc(idDoLink).get();
-    if (!documento.exists) throw new Error("convite sem dados");
-    grupo = { id: idDoLink, ...documento.data() };
-    adaptarGrupo(grupo); // gênero: ajusta saudação, carinho, mensagem e a carta de abertura
-    voltou = registrarVisita(idDoLink);
-    // progresso (RSVP, padrinhos, músicas) vem do Firestore, para aparecer em qualquer aparelho
-    await carregarProgressoDoFirestore(grupo);
-    mostrarDedicatoria();
+    await abrirConvite();
   } catch (erro) {
     grupo = null;
-    if (authConvite.currentUser) await authConvite.signOut().catch(() => {});
+    if (authConvite && authConvite.currentUser) await authConvite.signOut().catch(() => {});
     mostrarAviso(CODIGOS_SENHA_ERRADA.includes(erro.code) ? "errada" : "erro");
   } finally {
     entrando = false;

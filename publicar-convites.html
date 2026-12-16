@@ -99,6 +99,7 @@
       <button class="leve" type="button" id="sel-nenhum">Limpar seleção</button>
       <div class="direita">
         <button type="button" id="atualizar">Atualizar comparação</button>
+        <button class="leve" type="button" id="sair">Sair</button>
       </div>
     </div>
 
@@ -127,7 +128,7 @@
 
     <section id="acessos">
       <h2>Acessos dos convidados (link e e-mail)</h2>
-      <p class="dica">Os links e e-mails são gerados daqui. A senha <b>não é guardada</b> nem enviada pelo painel: digite-a no campo do grupo (copiada do arquivo <code>senhas-convites.csv</code>) só para montar a mensagem. Ela some ao recarregar a página.</p>
+      <p class="dica">Os links e e-mails são gerados daqui. A senha <b>não é guardada</b> nem enviada pelo painel: digite-a no campo do grupo (copiada do arquivo <code>senhas-convites.csv</code>) só para montar a mensagem. Ela não fica salva; só o login de Julia e Junior continua ativo neste aparelho até clicar em Sair.</p>
 
       <p class="dica">Modelo do link: <code id="modelo-link"></code></p>
 
@@ -459,16 +460,27 @@ Julia & Junior</textarea>
   }
 
   // ---- login ----
+  // A sessão fica salva neste aparelho: atualizar a página NÃO desloga. Só o botão Sair encerra.
+  // Assim, ao acrescentar um grupo novo em dados.js, basta recarregar para ele aparecer.
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch((erro) => console.error(erro));
+
+  auth.onAuthStateChanged(async (usuario) => {
+    if (!usuario) {
+      $("#painel").hidden = true;
+      $("#login").hidden = false;
+      return;
+    }
+    $("#login").hidden = true;
+    $("#painel").hidden = false;
+    await carregarComparacao();
+  });
+
   $("#form-login").addEventListener("submit", async (e) => {
     e.preventDefault();
     const botao = e.target.querySelector("button");
     botao.disabled = true;
     try {
-      await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
       await auth.signInWithEmailAndPassword($("#email").value.trim(), $("#senha").value);
-      $("#login").hidden = true;
-      $("#painel").hidden = false;
-      await carregarComparacao();
     } catch (erro) {
       console.error(erro);
       dizer($("#msg-login"), "Não foi possível entrar. Confira o e-mail e a senha.", false);
@@ -476,6 +488,8 @@ Julia & Junior</textarea>
       botao.disabled = false;
     }
   });
+
+  $("#sair").addEventListener("click", () => auth.signOut());
 })();
 </script>
 </body>
