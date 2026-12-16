@@ -62,9 +62,13 @@ function ppIniciais(nome) {
 function ppData() {
   return DATA_CASAMENTO.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
 }
+// a foto vem do dados.js (campo foto), que é controlado por você
+function ppFotoDe(p) {
+  return p.foto || "";
+}
 function ppDados(p) {
   return {
-    numero: ppNumero(p), nome: p.nome, tipo: ppTipo(p), foto: p.foto || "",
+    numero: ppNumero(p), nome: p.nome, tipo: ppTipo(p), foto: ppFotoDe(p), sexo: generoF(p) ? "F" : "M",
     dias: PP.dias.map((d) => ({
       chave: d, nome: PP.nomesDia[d], data: SITE.dias[d].data, faixa: SITE.dias[d].faixa,
       situacao: ppSituacao(p, d)
@@ -81,15 +85,33 @@ function ppHtmlCapa(d) {
   s.querySelector(".pp-capa-nome").textContent = d.nome;
   return s;
 }
-// Faixa tipográfica decorativa, não é um documento oficial ou código de validação.
+// Faixa tipográfica decorativa (formato TD3, 2 x 44 caracteres, com dígitos de controle).
+// Não é um documento oficial nem código de validação.
+function ppDigitoMRZ(txt) {
+  const pesos = [7, 3, 1];
+  const valor = (c) => (c === "<" ? 0 : /\d/.test(c) ? +c : c.charCodeAt(0) - 55);
+  let soma = 0;
+  for (let i = 0; i < txt.length; i++) soma += valor(txt[i]) * pesos[i % 3];
+  return String(soma % 10);
+}
 function ppFaixaLeitura(d) {
-  const nome = String(d.nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z ]/g, "").trim().replace(/ +/g, "<");
-  return [`P<JJ<${nome}`.padEnd(38, "<").slice(0, 38), `${d.numero}<JULIA<JUNIOR<2028`.padEnd(38, "<").slice(0, 38)];
+  const partes = String(d.nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase()
+    .replace(/[^A-Z ]/g, "").trim().split(/\s+/);
+  const sobrenome = partes[partes.length - 1] || "CONVIDADO";
+  const nomes = partes.length > 1 ? partes.slice(0, -1).join("<") : "";
+  const linha1 = `P<BRA${sobrenome}<<${nomes}`.padEnd(44, "<").slice(0, 44);
+  const docno = `BR${d.numero}`.padEnd(9, "<");
+  const nasc = "850615", validade = "331231", pessoal = "<".repeat(14);
+  const c1 = ppDigitoMRZ(docno), c2 = ppDigitoMRZ(nasc), c3 = ppDigitoMRZ(validade), c4 = ppDigitoMRZ(pessoal);
+  const composto = docno + c1 + nasc + c2 + validade + c3 + pessoal + c4;
+  const linha2 = docno + c1 + "BRA" + nasc + c2 + (d.sexo || "F") + validade + c3 + pessoal + c4 + ppDigitoMRZ(composto);
+  return [linha1, linha2];
 }
 function ppHtmlIdentidade(d) {
   const s = criar("section", "", "pp-pagina pp-identidade");
-  s.innerHTML = `<p class="pp-kicker">Identificação</p><div class="pp-documento-topo">${LOGO_SVG}<div><b>Julia &amp; Junior</b><span>Passaporte de casamento</span></div></div><div class="pp-identidade-grade"><div class="pp-foto"></div><div class="pp-campos"><div class="pp-campo"><small>Número / Number</small><p class="pp-numero"></p></div><div class="pp-campo"><small>Nome / Name</small><h3 class="pp-nome"></h3></div><div class="pp-campo"><small>Categoria / Type</small><p class="pp-tipo"></p></div></div></div><div class="pp-campo pp-emissao"><small>Data do casamento / Wedding date</small><p></p></div><p class="pp-leitura" aria-hidden="true"></p><p class="pp-rodape-pag">Apresentar na entrada · a equipe confere foto e número</p><span class="pp-folio">01</span>`;
+  s.innerHTML = `<p class="pp-kicker">Identificação</p><div class="pp-documento-topo">${LOGO_SVG}<div><b>Julia &amp; Junior</b><span>Passaporte de casamento</span></div><em class="pp-num-topo"></em></div><div class="pp-identidade-grade"><div class="pp-foto-col"><div class="pp-foto"></div></div><div class="pp-campos"><div class="pp-campo"><small>Número / Number</small><p class="pp-numero"></p></div><div class="pp-campo"><small>Nome / Name</small><h3 class="pp-nome"></h3></div><div class="pp-campo"><small>Categoria / Type</small><p class="pp-tipo"></p></div></div></div><div class="pp-campo pp-emissao"><small>Data do casamento / Wedding date</small><p></p></div><p class="pp-leitura" aria-hidden="true"></p><p class="pp-rodape-pag">Apresentar na entrada · a equipe confere foto e número</p><span class="pp-folio">01</span>`;
   s.querySelector(".pp-numero").textContent = d.numero;
+  s.querySelector(".pp-num-topo").textContent = `Nº ${d.numero}`;
   s.querySelector(".pp-nome").textContent = d.nome;
   s.querySelector(".pp-tipo").textContent = d.tipo;
   s.querySelector(".pp-emissao p").textContent = ppData();
@@ -128,7 +150,8 @@ function ppHtmlDias(d, p) {
 }
 function ppHtmlVistos(d) {
   const s = criar("section", "", "pp-pagina pp-vistos");
-  s.innerHTML = `<p class="pp-kicker">Vistos</p><div class="pp-carimbos"></div><div class="pp-equipe">Visto da equipe<span></span></div>`;
+  const liberado = d.dias.some((dia) => dia.situacao.tipo === "ok");
+  s.innerHTML = `<p class="pp-kicker">Vistos</p><div class="pp-carimbos"></div><div class="pp-equipe">Visto dos noivos<span></span><i class="pp-visto-selo ${liberado ? "" : "fora"}">Visto</i></div>`;
   const wrap = s.querySelector(".pp-carimbos");
   d.dias.forEach((dia) => {
     const ok = dia.situacao.tipo === "ok";
@@ -169,26 +192,45 @@ function ppEstrutura() {
     </div>
     <p class="pp-aviso" role="status"></p>`;
   corpo.querySelector(".pp-fechar").onclick = () => document.getElementById("passaporte").close();
-  corpo.querySelector(".pp-ant").onclick = () => ppIr(ppPagina - 1);
-  corpo.querySelector(".pp-prox").onclick = () => ppIr(ppPagina + 1);
+  const dlg = document.getElementById("passaporte");
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  corpo.querySelector(".pp-ant").onclick = () => ppIr(ppPagina - 1, "ant");
+  corpo.querySelector(".pp-prox").onclick = () => ppIr(ppPagina + 1, "prox");
   corpo.querySelector(".pp-baixar").onclick = () => ppBaixar([ppPagina]);
   corpo.querySelector(".pp-baixar-todas").onclick = () => ppBaixar(PP.paginas.map((_, i) => i));
   const area = corpo.querySelector(".pp-livro-area");
   area.addEventListener("touchstart", (e) => { ppToque = e.touches[0].clientX; }, { passive: true });
   area.addEventListener("touchend", (e) => {
     const dx = e.changedTouches[0].clientX - ppToque;
-    if (Math.abs(dx) > 40) ppIr(ppPagina + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 40) ppIr(ppPagina + (dx < 0 ? 1 : -1), dx < 0 ? "prox" : "ant");
   }, { passive: true });
+  area.addEventListener("click", (e) => {
+    if (e.target.closest("button,input,label,a")) return;
+    const r = area.querySelector(".pp-livro")?.getBoundingClientRect();
+    if (!r) return;
+    const esquerda = e.clientX - r.left < r.width / 2;
+    ppIr(ppPagina + (esquerda ? -1 : 1), esquerda ? "ant" : "prox");
+  });
   corpo.querySelector(".pp-pontos").replaceChildren(...PP.paginas.map(() => document.createElement("i")));
   return corpo;
 }
 
-function ppIr(i) {
+function ppIr(i, sentido = "") {
   const corpo = ppEstrutura();
   const paginas = corpo.querySelectorAll(".pp-pagina");
   if (!paginas.length) return;
-  ppPagina = Math.min(Math.max(i, 0), paginas.length - 1);
-  paginas.forEach((el, k) => el.classList.toggle("ativa", k === ppPagina));
+  const nova = Math.min(Math.max(i, 0), paginas.length - 1);
+  if (nova === ppPagina && paginas[nova].classList.contains("ativa")) return;
+  ppPagina = nova;
+  paginas.forEach((el, k) => {
+    el.classList.remove("vira-prox", "vira-ant");
+    el.classList.toggle("ativa", k === ppPagina);
+  });
+  if (sentido) {
+    const atual = paginas[ppPagina];
+    void atual.offsetWidth; // reinicia a animação de virar
+    atual.classList.add(sentido === "prox" ? "vira-prox" : "vira-ant");
+  }
   corpo.querySelector(".pp-pos").textContent = `${ppPagina + 1} de ${paginas.length} · ${PP.paginas[ppPagina]}`;
   corpo.querySelector(".pp-ant").disabled = ppPagina === 0;
   corpo.querySelector(".pp-prox").disabled = ppPagina === paginas.length - 1;
@@ -467,9 +509,15 @@ function ppCanvasVistos(ctx, d, W, H) {
   });
   ppRetangulo(ctx, 70, 600, W - 140, 400, 2);
   ctx.strokeStyle = PP.cor.sage; ctx.setLineDash([10, 8]); ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
-  ppTexto(ctx, "VISTO DA EQUIPE", W / 2, 670, 26, PP.cor.navy, { espaco: "6px" });
+  ppTexto(ctx, "VISTO DOS NOIVOS", W / 2, 670, 26, PP.cor.navy, { espaco: "6px" });
   ctx.strokeStyle = PP.cor.sage; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(150, 840); ctx.lineTo(750, 840); ctx.moveTo(150, 920); ctx.lineTo(750, 920); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(150, 840); ctx.lineTo(560, 840); ctx.moveTo(150, 920); ctx.lineTo(560, 920); ctx.stroke();
+  const liberado = d.dias.some((dia) => dia.situacao.tipo === "ok");
+  ctx.save(); ctx.translate(720, 880); ctx.rotate(-0.16); ctx.globalAlpha = liberado ? 0.9 : 0.35;
+  ctx.strokeStyle = liberado ? PP.cor.burgundy : PP.cor.cinza; ctx.lineWidth = 5;
+  ppRetangulo(ctx, -110, -44, 220, 88, 6); ctx.stroke();
+  ppTexto(ctx, "VISTO", 0, 0, 46, liberado ? PP.cor.burgundy : PP.cor.cinza, { estilo: "500", espaco: "6px" });
+  ctx.restore();
   ppTexto(ctx, "Assinatura", 150, 870, 20, PP.cor.sage, { alinhar: "left" });
   ppTexto(ctx, "Data e horário", 150, 950, 20, PP.cor.sage, { alinhar: "left" });
   ppTexto(ctx, PP.marca, W / 2, H - 80, 24, PP.cor.sage, { estilo: "italic" });

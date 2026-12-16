@@ -15,7 +15,7 @@
 .pp-cartao-rotulo{display:block;font:10px Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#8d7050;margin-bottom:5px}
 .passaporte-cartao b{display:block;font-weight:500;font-size:20px;overflow-wrap:anywhere}
 .passaporte-cartao small{display:block;font-size:14px;color:var(--navy);margin-top:4px;line-height:1.35}
-.passaporte-cartao .seta{color:var(--rust);font-size:24px;flex:none}
+.passaporte-cartao .seta{color:var(--rust);font-size:24px;flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;line-height:1;letter-spacing:0;text-indent:0;padding-bottom:3px;box-sizing:border-box}
 #passaporte{margin:auto;width:min(96vw,560px);max-height:98dvh;padding:0;border:0;border-radius:0;background:transparent;color:var(--burgundy);overflow-y:auto;overflow-x:hidden}
 #passaporte::backdrop{background:rgba(22,25,29,.86);backdrop-filter:blur(5px)}
 #passaporte[open]{animation:none}
@@ -24,18 +24,23 @@
 #passaporte-corpo{display:flex;flex-direction:column;gap:10px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}
 #passaporte button{text-indent:0}
 .pp-topo{display:flex;justify-content:space-between;align-items:center;color:var(--ivory);font:11px Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:0 2px}
-.pp-fechar{width:38px;height:38px;margin:0;padding:0;border-radius:50%;border:1px solid #f6efe54d;background:transparent;color:var(--ivory);font-size:24px;line-height:1;cursor:pointer}
+.pp-fechar{width:38px;height:38px;margin:0;padding:0;border-radius:50%;border:1px solid #f6efe54d;background:transparent;color:var(--ivory);font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;letter-spacing:0;text-indent:0}
 .pp-tabs{display:flex;gap:8px;overflow-x:auto;padding:0 2px 4px}
-.pp-tab{flex:none;max-width:100%;width:auto;height:auto;margin:0;padding:8px 14px;border-radius:4px;border:1px solid #f6efe54d;background:transparent;color:var(--ivory);font:inherit;font-size:14px;text-transform:none;letter-spacing:0;cursor:pointer;white-space:normal}
+.pp-tab{flex:none;max-width:100%;width:auto;height:auto;margin:0;padding:8px 14px;display:inline-flex;align-items:center;justify-content:center;letter-spacing:0;text-indent:0;border-radius:4px;border:1px solid #f6efe54d;background:transparent;color:var(--ivory);font:inherit;font-size:14px;text-transform:none;cursor:pointer;white-space:normal;text-align:center}
 .pp-tab.ativa{background:var(--ivory);color:var(--burgundy)}
 .pp-livro-area{display:flex;justify-content:center;padding:4px 6px 8px}
-.pp-livro{position:relative;container-type:inline-size;width:min(100%,calc((100dvh - 300px) * .703));aspect-ratio:900/1280;border-radius:4px 13px 13px 4px;overflow:hidden;background:var(--pp-papel);box-shadow:3px 3px 0 #b6a896,6px 6px 0 #e8dfd2,9px 9px 0 #9b8c7c,0 24px 48px #0006}
+.pp-livro{position:relative;perspective:1600px;container-type:inline-size;width:min(100%,calc((100dvh - 300px) * .703));aspect-ratio:900/1280;border-radius:4px 13px 13px 4px;overflow:hidden;background:var(--pp-papel);box-shadow:3px 3px 0 #b6a896,6px 6px 0 #e8dfd2,9px 9px 0 #9b8c7c,0 24px 48px #0006}
 .pp-livro::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;box-shadow:inset 1.2cqw 0 1.8cqw #321e2926,inset -.5cqw 0 1cqw #321e2912}
 .pp-pagina{position:absolute;inset:0;z-index:1;display:none;flex-direction:column;align-items:center;text-align:center;box-sizing:border-box;padding:7cqw 8cqw 6cqw;color:var(--pp-tinta);background-color:var(--pp-papel);background-image:repeating-radial-gradient(ellipse at 80% 40%,transparent 0 1.8cqw,rgba(135,146,122,.09) 1.9cqw 2cqw,transparent 2.1cqw 3.5cqw),repeating-linear-gradient(115deg,transparent 0 1cqw,#a6533b06 1.1cqw 1.2cqw);isolation:isolate}
 .pp-pagina::before{content:"";position:absolute;inset:3cqw;border:1px solid #87927a50;pointer-events:none;z-index:-1}
-.pp-pagina.ativa{display:flex;animation:ppEntra .3s ease both}
-@keyframes ppEntra{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+.pp-pagina.ativa{display:flex}
+.pp-pagina.vira-prox{animation:ppViraProx .6s cubic-bezier(.4,.1,.3,1) both;transform-origin:left center;backface-visibility:hidden}
+.pp-pagina.vira-ant{animation:ppViraAnt .6s cubic-bezier(.4,.1,.3,1) both;transform-origin:right center;backface-visibility:hidden}
+@keyframes ppViraProx{from{transform:rotateY(62deg);opacity:.25;filter:brightness(.8)}to{transform:none;opacity:1;filter:none}}
+@keyframes ppViraAnt{from{transform:rotateY(-62deg);opacity:.25;filter:brightness(.8)}to{transform:none;opacity:1;filter:none}}
 .pp-pagina p{margin:0}
+.pp-pagina h2,.pp-pagina h3,.pp-pagina h4,.pp-pagina b{text-shadow:0 .12cqw 0 rgba(255,255,255,.55),0 -.08cqw 0 rgba(50,30,41,.06)}
+.pp-pagina .pp-kicker{text-shadow:0 .1cqw 0 rgba(255,255,255,.5)}
 .pp-pagina .pp-kicker{font:500 2.5cqw Arial,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--rust);width:100%;padding-bottom:3cqw;border-bottom:1px solid #a6533b40}
 .pp-edicao{font:2.1cqw Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase}
 /* Capa vinho: lombada, couro fino e impressão dourada. */
@@ -56,18 +61,20 @@
 .pp-documento-topo b{display:block;font-size:4cqw;font-weight:500}
 .pp-documento-topo span{display:block;font:2cqw Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-top:1cqw;color:var(--rust)}
 .pp-identidade-grade{display:grid;grid-template-columns:30cqw minmax(0,1fr);gap:4cqw;width:100%;text-align:left}
-.pp-identidade .pp-foto{width:30cqw;height:40cqw;border:1px solid #603b3566;background:#eee4d5;display:flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box}
+.pp-identidade .pp-foto{width:30cqw;height:40cqw;border:1px solid #603b3566;background:#eee4d5;display:flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box;box-shadow:inset 0 0 0 .5cqw #fffaf2,0 .5cqw 1.2cqw #3216204d;filter:sepia(.08) contrast(1.02)}
+.pp-foto-col{display:flex;flex-direction:column;gap:1.6cqw;min-width:0}
+.pp-num-topo{margin-left:auto;font:500 3.6cqw monospace;font-style:normal;color:var(--burgundy);border:1px solid #762b3a80;padding:1cqw 2cqw;border-radius:2px;white-space:nowrap}
 .pp-identidade .pp-foto img{width:100%;height:100%;object-fit:cover}
 .pp-identidade .pp-foto.sem-foto{color:var(--burgundy);font-size:10cqw;background:repeating-linear-gradient(45deg,#87927a10 0 1px,transparent 1px 5px),#e7ddcd}
 .pp-campos{min-width:0;display:flex;flex-direction:column;gap:3.5cqw}
 .pp-campo{border-bottom:1px solid #603b3530;padding-bottom:2cqw}
 .pp-campo>small{display:block;font:1.9cqw Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--rust);margin-bottom:1.4cqw}
-.pp-identidade .pp-numero{font:500 5cqw monospace;letter-spacing:.09em;color:var(--burgundy);line-height:1.15}
+.pp-identidade .pp-numero{display:block;font:500 5cqw monospace;letter-spacing:.09em;color:var(--burgundy);line-height:1.15}
 .pp-identidade .pp-nome{font-weight:500;font-size:4.5cqw;line-height:1.15;margin:0;color:var(--navy);text-transform:none;letter-spacing:0;overflow-wrap:anywhere}
 .pp-identidade .pp-tipo{font-size:3.4cqw;color:var(--navy)}
 .pp-emissao{width:100%;margin-top:5cqw;text-align:left}
 .pp-emissao p{font-size:3.4cqw;color:var(--navy)}
-.pp-leitura{width:100%;margin-top:auto!important;padding:3cqw 0;border-top:1px solid #603b3550;border-bottom:1px solid #603b3550;font:2.8cqw/1.7 monospace;letter-spacing:.12em;text-align:left;color:#603b35;overflow:hidden;white-space:nowrap}
+.pp-leitura{width:100%;margin-top:auto!important;padding:3cqw 0;border-top:1px solid #603b3550;border-bottom:1px solid #603b3550;font:2.6cqw/1.7 monospace;letter-spacing:.04em;text-align:left;color:#603b35;overflow:hidden;white-space:nowrap}
 .pp-rodape-pag{margin-top:4cqw!important;font:2.1cqw/1.4 Arial,sans-serif;color:#65594e}
 .pp-folio{position:absolute;bottom:4cqw;right:5cqw;font:2cqw monospace;color:#8d7050}
 /* Registro de presença: linhas de documento e tinta de carimbo. */
@@ -87,19 +94,21 @@
 .pp-carimbo small{font:2.2cqw Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:1.4cqw}
 .pp-carimbo b{font:500 2.5cqw/1.3 Arial,sans-serif;text-transform:uppercase;margin-top:2cqw;text-align:center}
 .pp-carimbo.fora{opacity:.5;color:#756c61}
-.pp-equipe{margin-top:auto;margin-bottom:5cqw;width:100%;padding:4cqw 0 0;box-sizing:border-box;border-top:1px solid #87927a70;text-align:left;font:2.3cqw Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--navy)}
+.pp-equipe{position:relative;margin-top:auto;margin-bottom:5cqw;width:100%;padding:4cqw 0 0;box-sizing:border-box;border-top:1px solid #87927a70;text-align:left;font:2.3cqw Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--navy)}
 .pp-equipe span{display:block;height:8cqw;border-bottom:1px solid #87927a70;margin-top:2cqw}
+.pp-visto-selo{position:absolute;right:6cqw;top:-2cqw;padding:2cqw 3.5cqw;border:.5cqw double var(--burgundy);border-radius:2px;color:var(--burgundy);font:500 4.6cqw/1 Arial,sans-serif;letter-spacing:.2em;text-indent:.2em;text-transform:uppercase;transform:rotate(-9deg);opacity:.85;mix-blend-mode:multiply;pointer-events:none}
+.pp-visto-selo.fora{color:#756c61;border-color:#756c61;opacity:.35}
 .pp-nav{display:flex;align-items:center;justify-content:space-between;color:var(--ivory)}
-.pp-nav button{width:44px;height:44px;margin:0;padding:0;border-radius:50%;border:1px solid #f6efe54d;background:transparent;color:var(--ivory);font-size:26px;line-height:1;cursor:pointer}
+.pp-nav button{width:44px;height:44px;margin:0;padding:0 0 3px;border-radius:50%;border:1px solid #f6efe54d;background:transparent;color:var(--ivory);font-size:26px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;letter-spacing:0;text-indent:0}
 .pp-nav button:disabled{opacity:.3;cursor:default}
 .pp-pos{font:10px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-align:center}
 .pp-pontos{display:flex;gap:8px;justify-content:center}
 .pp-pontos i{width:5px;height:5px;border-radius:50%;background:#f6efe54d}
 .pp-pontos i.ativa{background:var(--pp-ouro)}
 .pp-acoes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.pp-acoes button{width:auto;height:auto;margin:0;padding:11px 14px;font:10px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--burgundy);background:var(--ivory);border:1px solid var(--ivory);border-radius:4px;cursor:pointer}
+.pp-acoes button{width:auto;height:auto;margin:0;padding:11px 14px;font:10px Arial,sans-serif;letter-spacing:.08em;text-indent:0;text-transform:uppercase;color:var(--burgundy);background:var(--ivory);border:1px solid var(--ivory);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;line-height:1.2}
 .pp-acoes .pp-baixar-todas{background:transparent;color:var(--ivory);border-color:#f6efe54d}
 .pp-aviso{min-height:1.3em;text-align:center;font-size:13px;color:var(--ivory);font-style:italic}
 #passaporte button:focus-visible{outline:2px solid var(--pp-ouro);outline-offset:3px}
 @media(max-width:380px){#passaporte-corpo{padding-inline:8px}.passaporte-cartao{gap:12px;padding:14px}.pp-acoes button{font-size:9px;padding:10px}.pp-pos{font-size:9px;letter-spacing:.05em}}
-@media(prefers-reduced-motion:reduce){.pp-pagina.ativa{animation:none}.passaporte-cartao{transition:none}}
+@media(prefers-reduced-motion:reduce){.pp-pagina.vira-prox,.pp-pagina.vira-ant{animation:none}.passaporte-cartao{transition:none}}
