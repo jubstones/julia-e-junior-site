@@ -14,7 +14,7 @@ const PP = {
   arquivos: ["capa", "identificacao", "dias", "vistos"],
   largura: 900, altura: 1280, escala: 3, // PNG final: 2700 x 3840 px
   cor: { burgundy: "#762B3A", ivory: "#F6EFE5", navy: "#263F53", sage: "#87927A", rust: "#A6533B",
-         terracota: "#C6785D", vinho: "#8a3646", escuro: "#5a1d29", verde: "#4F6B4A", cinza: "#9a8f86", papel: "#fffaf2" }
+         terracota: "#C6785D", vinho: "#8a3646", escuro: "#5a1d29", verde: "#4F6B4A", cinza: "#9a8f86", papel: "#fffaf2", ouro: "#D6BD83" }
 };
 const PP_LOGO = {
   caminho: "M2 112V68a66 66 0 0 1 132 0v44",
@@ -75,18 +75,27 @@ function ppDados(p) {
 // ----- visualização em tela (HTML) -----
 function ppHtmlCapa(d) {
   const s = criar("section", "", "pp-pagina pp-capa");
-  s.innerHTML = `${LOGO_SVG}<p class="pp-kicker">Passaporte digital</p><h2>Julia &amp; Junior</h2><p class="pp-data"></p><p class="pp-capa-num"></p><p class="pp-capa-nome"></p>`;
+  s.innerHTML = `<p class="pp-edicao">Julia &amp; Junior · 2028</p>${LOGO_SVG}<p class="pp-kicker">Passaporte</p><p class="pp-subtitulo">de casamento</p><h2>Julia &amp; Junior</h2><p class="pp-data"></p><p class="pp-capa-num"></p><p class="pp-capa-nome"></p><svg class="pp-chip" viewBox="0 0 60 40" aria-hidden="true"><rect x="2" y="2" width="56" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="30" cy="20" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 20h18m20 0h18" stroke="currentColor" stroke-width="2"/></svg>`;
   s.querySelector(".pp-data").textContent = ppData();
   s.querySelector(".pp-capa-num").textContent = `Nº ${d.numero}`;
   s.querySelector(".pp-capa-nome").textContent = d.nome;
   return s;
 }
+// Faixa tipográfica decorativa, não é um documento oficial ou código de validação.
+function ppFaixaLeitura(d) {
+  const nome = String(d.nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z ]/g, "").trim().replace(/ +/g, "<");
+  return [`P<JJ<${nome}`.padEnd(38, "<").slice(0, 38), `${d.numero}<JULIA<JUNIOR<2028`.padEnd(38, "<").slice(0, 38)];
+}
 function ppHtmlIdentidade(d) {
   const s = criar("section", "", "pp-pagina pp-identidade");
-  s.innerHTML = `<p class="pp-kicker">Identificação</p><div class="pp-foto"></div><p class="pp-numero"></p><h3 class="pp-nome"></h3><p class="pp-tipo"></p><p class="pp-rodape-pag">Apresentar na entrada · a equipe confere foto e número</p>`;
-  s.querySelector(".pp-numero").textContent = `Nº ${d.numero}`;
+  s.innerHTML = `<p class="pp-kicker">Identificação</p><div class="pp-documento-topo">${LOGO_SVG}<div><b>Julia &amp; Junior</b><span>Passaporte de casamento</span></div></div><div class="pp-identidade-grade"><div class="pp-foto"></div><div class="pp-campos"><div class="pp-campo"><small>Número / Number</small><p class="pp-numero"></p></div><div class="pp-campo"><small>Nome / Name</small><h3 class="pp-nome"></h3></div><div class="pp-campo"><small>Categoria / Type</small><p class="pp-tipo"></p></div></div></div><div class="pp-campo pp-emissao"><small>Data do casamento / Wedding date</small><p></p></div><p class="pp-leitura" aria-hidden="true"></p><p class="pp-rodape-pag">Apresentar na entrada · a equipe confere foto e número</p><span class="pp-folio">01</span>`;
+  s.querySelector(".pp-numero").textContent = d.numero;
   s.querySelector(".pp-nome").textContent = d.nome;
   s.querySelector(".pp-tipo").textContent = d.tipo;
+  s.querySelector(".pp-emissao p").textContent = ppData();
+  const faixa = s.querySelector(".pp-leitura");
+  const linhas = ppFaixaLeitura(d);
+  faixa.append(document.createTextNode(linhas[0]), document.createElement("br"), document.createTextNode(linhas[1]));
   const area = s.querySelector(".pp-foto");
   const semFoto = () => { area.textContent = ppIniciais(d.nome); area.classList.add("sem-foto"); };
   if (!d.foto) semFoto();
@@ -114,7 +123,7 @@ function ppHtmlDias(d, p) {
   });
   const nota = criar("p", "", "pp-nota");
   nota.textContent = ppOpcao(p) ? "Resposta registrada no RSVP." : "Presença ainda não confirmada no RSVP.";
-  s.append(nota);
+  s.append(nota, criar("span", "02", "pp-folio"));
   return s;
 }
 function ppHtmlVistos(d) {
@@ -129,6 +138,7 @@ function ppHtmlVistos(d) {
     c.querySelector("b").textContent = dia.situacao.texto;
     wrap.append(c);
   });
+  s.append(criar("span", "03", "pp-folio"));
   return s;
 }
 function ppMontarLivro(p) {
@@ -232,8 +242,13 @@ function montarAreaPassaportes() {
     const texto = criar("span", "", "pp-cartao-texto");
     const titulo = criar("b", `Nº ${ppNumero(p)} · ${p.nome}`);
     const sub = criar("small", ppResumoPresenca(p));
-    texto.append(titulo, sub);
-    b.append(texto, criar("span", "▸", "seta"));
+    texto.append(criar("span", "Passaporte de casamento", "pp-cartao-rotulo"), titulo, sub);
+    const mini = criar("span", "", "pp-mini");
+    mini.setAttribute("aria-hidden", "true");
+    mini.innerHTML = LOGO_SVG;
+    const seta = criar("span", "›", "seta");
+    seta.setAttribute("aria-hidden", "true");
+    b.append(mini, texto, seta);
     b.onclick = () => abrirPassaporte(p);
     lista.append(b);
   });
@@ -289,12 +304,13 @@ function ppRetangulo(ctx, x, y, w, h, r) {
 }
 function ppPilula(ctx, txt, xDir, yc, cor) {
   ctx.save();
-  ctx.font = `400 26px ${PP.fonte}`;
-  const w = ctx.measureText(txt).width + 44;
-  ppRetangulo(ctx, xDir - w, yc - 24, w, 48, 24);
-  ctx.fillStyle = cor; ctx.fill();
+  ctx.font = `500 22px ${PP.fonte}`;
+  const w = Math.min(340, ctx.measureText(txt.toUpperCase()).width + 40);
+  ctx.translate(xDir - w / 2, yc); ctx.rotate(-.06);
+  ppRetangulo(ctx, -w / 2, -32, w, 64, 2);
+  ctx.strokeStyle = cor; ctx.lineWidth = 3; ctx.stroke();
+  ppTexto(ctx, txt.toUpperCase(), 0, 0, 22, cor, { estilo: "500" });
   ctx.restore();
-  ppTexto(ctx, txt, xDir - w / 2, yc, 26, PP.cor.ivory);
 }
 function ppMarcaDagua(ctx, W, H, cor) {
   ctx.save();
@@ -346,50 +362,80 @@ function ppFoto(ctx, foto, nome, x, y, w, h) {
 const PP_COR_STATUS = { ok: PP.cor.verde, pendente: PP.cor.rust, nao: PP.cor.burgundy, sem: PP.cor.cinza };
 
 function ppCanvasCapa(ctx, d, W, H) {
-  const g = ctx.createRadialGradient(W / 2, 0, 60, W / 2, 0, H);
-  g.addColorStop(0, PP.cor.vinho); g.addColorStop(0.55, PP.cor.burgundy); g.addColorStop(1, PP.cor.escuro);
+  const g = ctx.createLinearGradient(0, 0, W, 0);
+  g.addColorStop(0, "#32101b"); g.addColorStop(.08, PP.cor.escuro); g.addColorStop(.5, PP.cor.burgundy); g.addColorStop(1, "#52202e");
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  ppMarcaDagua(ctx, W, H, PP.cor.ivory);
-  ctx.strokeStyle = "rgba(246,239,229,.55)"; ctx.lineWidth = 2;
-  ctx.strokeRect(36, 36, W - 72, H - 72);
-  ppLogo(ctx, W / 2, 170, 190, PP.cor.ivory);
-  ppTexto(ctx, "PASSAPORTE DIGITAL", W / 2, 440, 26, PP.cor.ivory, { espaco: "8px" });
-  ppTexto(ctx, "Julia & Junior", W / 2, 570, 104, PP.cor.ivory, { estilo: "italic" });
-  ctx.strokeStyle = "rgba(246,239,229,.6)"; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(280, 625); ctx.lineTo(400, 625); ctx.moveTo(500, 625); ctx.lineTo(620, 625); ctx.stroke();
-  ppTexto(ctx, "✦", W / 2, 625, 26, PP.cor.ivory);
-  ppTexto(ctx, ppData(), W / 2, 690, 34, PP.cor.ivory);
-  ppTexto(ctx, "NÚMERO", W / 2, 930, 24, PP.cor.ivory, { espaco: "8px" });
-  ppTexto(ctx, `Nº ${d.numero}`, W / 2, 1040, 130, PP.cor.ivory, { estilo: "500" });
-  ppParagrafo(ctx, d.nome, W / 2, 1130, 760, 56, 48, PP.cor.ivory, { estilo: "italic" });
-  ppTexto(ctx, d.tipo.toUpperCase(), W / 2, 1200, 24, PP.cor.ivory, { espaco: "6px" });
+  // Textura de couro determinística, sem imagem externa.
+  ctx.fillStyle = "rgba(246,239,229,.055)";
+  for (let y = 0; y < H; y += 5) for (let x = 0; x < W; x += 5) ctx.fillRect(x + (y % 7), y, 1, 2);
+  ctx.strokeStyle = PP.cor.ouro; ctx.lineWidth = 1.5;
+  ppRetangulo(ctx, 45, 36, W - 81, H - 72, 10); ctx.stroke();
+  ctx.globalAlpha = .4; ppRetangulo(ctx, 56, 47, W - 103, H - 94, 8); ctx.stroke(); ctx.globalAlpha = 1;
+  ppTexto(ctx, "JULIA & JUNIOR · 2028", W / 2, 125, 21, PP.cor.ouro, { espaco: "4px" });
+  ppLogo(ctx, W / 2, 230, 225, PP.cor.ouro);
+  ppTexto(ctx, "PASSAPORTE", W / 2, 500, 60, PP.cor.ouro, { estilo: "500", espaco: "9px" });
+  ppTexto(ctx, "DE CASAMENTO", W / 2, 554, 23, PP.cor.ouro, { espaco: "7px" });
+  ppTexto(ctx, "Julia & Junior", W / 2, 700, 76, PP.cor.ouro, { estilo: "italic" });
+  ppTexto(ctx, ppData(), W / 2, 778, 32, PP.cor.ouro);
+  ppTexto(ctx, `Nº ${d.numero}`, W / 2, 1020, 32, PP.cor.ouro, { espaco: "4px" });
+  ppParagrafo(ctx, d.nome, W / 2, 1080, 700, 38, 36, PP.cor.ouro);
+  ctx.strokeStyle = PP.cor.ouro; ctx.lineWidth = 2;
+  ppRetangulo(ctx, W / 2 - 40, 1180, 80, 50, 4); ctx.stroke();
+  ctx.beginPath(); ctx.arc(W / 2, 1205, 14, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W / 2 - 40, 1205); ctx.lineTo(W / 2 - 14, 1205); ctx.moveTo(W / 2 + 14, 1205); ctx.lineTo(W / 2 + 40, 1205); ctx.stroke();
+}
+function ppCanvasPapel(ctx, W, H, titulo, folio) {
+  ctx.fillStyle = PP.cor.ivory; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.strokeStyle = "rgba(135,146,122,.12)"; ctx.lineWidth = 1;
+  for (let r = 18; r < 1800; r += 25) {
+    ctx.beginPath(); ctx.ellipse(W * .8, H * .4, r, r * .7, -.3, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.strokeStyle = "rgba(135,146,122,.4)"; ctx.lineWidth = 1; ctx.strokeRect(27, 27, W - 54, H - 54);
+  const sombra = ctx.createLinearGradient(0, 0, 55, 0); sombra.addColorStop(0, "rgba(50,30,41,.18)"); sombra.addColorStop(1, "rgba(50,30,41,0)");
+  ctx.fillStyle = sombra; ctx.fillRect(0, 0, 55, H);
+  ppTexto(ctx, titulo, W / 2, 90, 24, PP.cor.rust, { espaco: "6px" });
+  ctx.strokeStyle = "rgba(166,83,59,.35)"; ctx.beginPath(); ctx.moveTo(72, 125); ctx.lineTo(W - 72, 125); ctx.stroke();
+  ppTexto(ctx, folio, W - 55, H - 48, 20, PP.cor.rust);
 }
 function ppCanvasIdentidade(ctx, d, foto, W, H) {
-  ctx.fillStyle = PP.cor.ivory; ctx.fillRect(0, 0, W, H);
-  ppMarcaDagua(ctx, W, H, PP.cor.burgundy);
-  ppTexto(ctx, "IDENTIFICAÇÃO", W / 2, 110, 26, PP.cor.rust, { espaco: "8px" });
-  ctx.strokeStyle = PP.cor.sage; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(260, 140); ctx.lineTo(640, 140); ctx.stroke();
-  ppFoto(ctx, foto, d.nome, 250, 180, 400, 500);
-  ppTexto(ctx, "NÚMERO DE IDENTIFICAÇÃO", W / 2, 745, 22, PP.cor.sage, { espaco: "5px" });
-  ppTexto(ctx, `Nº ${d.numero}`, W / 2, 835, 124, PP.cor.burgundy, { estilo: "500" });
-  const y = ppParagrafo(ctx, d.nome, W / 2, 940, 800, 70, 60, PP.cor.navy, { estilo: "italic" });
-  ctx.font = `400 26px ${PP.fonte}`;
-  const w = ctx.measureText(d.tipo.toUpperCase()).width + 60;
-  ppRetangulo(ctx, W / 2 - w / 2, y + 60, w, 50, 25);
-  ctx.fillStyle = PP.cor.burgundy; ctx.fill();
-  ppTexto(ctx, d.tipo.toUpperCase(), W / 2, y + 85, 26, PP.cor.ivory, { espaco: "5px" });
-  ppTexto(ctx, "Apresentar na entrada · a equipe confere foto e número", W / 2, H - 80, 26, PP.cor.sage);
+  ppCanvasPapel(ctx, W, H, "IDENTIFICAÇÃO", "01");
+  ppLogo(ctx, 117, 178, 90, PP.cor.burgundy);
+  ppTexto(ctx, "Julia & Junior", 190, 205, 40, PP.cor.burgundy, { estilo: "500", alinhar: "left" });
+  ppTexto(ctx, "PASSAPORTE DE CASAMENTO", 190, 250, 19, PP.cor.rust, { alinhar: "left", espaco: "3px" });
+  ppFoto(ctx, foto, d.nome, 72, 325, 270, 360);
+  const campo = (rotulo, y) => {
+    ppTexto(ctx, rotulo, 380, y, 18, PP.cor.rust, { alinhar: "left", espaco: "2px" });
+    ctx.strokeStyle = "rgba(96,59,53,.2)"; ctx.lineWidth = 1;
+  };
+  campo("NÚMERO / NUMBER", 337);
+  ppTexto(ctx, d.numero, 380, 393, 50, PP.cor.burgundy, { estilo: "500", alinhar: "left", espaco: "3px" });
+  ctx.beginPath(); ctx.moveTo(380, 435); ctx.lineTo(828, 435); ctx.stroke();
+  campo("NOME / NAME", 467);
+  // Ajusta só a tipografia para acomodar nomes compridos, sem cortar os dados.
+  let tam = 42;
+  while (tam > 22) {
+    ctx.font = `500 ${tam}px ${PP.fonte}`;
+    if (ctx.measureText(d.nome).width <= 448 * 2.6) break;
+    tam -= 2;
+  }
+  const yNome = ppParagrafo(ctx, d.nome, 380, 512, 448, tam * 1.12, tam, PP.cor.navy, { estilo: "500", alinhar: "left" });
+  const yTipo = Math.max(622, yNome + 55);
+  campo("CATEGORIA / TYPE", yTipo);
+  ppTexto(ctx, d.tipo, 380, yTipo + 40, 32, PP.cor.navy, { alinhar: "left" });
+  ppTexto(ctx, "DATA DO CASAMENTO / WEDDING DATE", 72, 780, 18, PP.cor.rust, { alinhar: "left", espaco: "2px" });
+  ppTexto(ctx, ppData(), 72, 830, 32, PP.cor.navy, { alinhar: "left" });
+  ctx.strokeStyle = "rgba(96,59,53,.3)"; ctx.beginPath(); ctx.moveTo(72, 875); ctx.lineTo(828, 875); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(72, 1030); ctx.lineTo(828, 1030); ctx.moveTo(72, 1140); ctx.lineTo(828, 1140); ctx.stroke();
+  ctx.save(); ctx.font = "25px monospace"; ctx.fillStyle = "#603b35"; ctx.textAlign = "left";
+  ppFaixaLeitura(d).forEach((linha, i) => ctx.fillText(linha, 72, 1073 + i * 42)); ctx.restore();
+  ppTexto(ctx, "Apresentar na entrada · a equipe confere foto e número", W / 2, H - 90, 21, "#65594e");
 }
 function ppCanvasDias(ctx, d, W, H, p) {
-  ctx.fillStyle = PP.cor.ivory; ctx.fillRect(0, 0, W, H);
-  ppMarcaDagua(ctx, W, H, PP.cor.burgundy);
-  ppTexto(ctx, "DIAS E PRESENÇA", W / 2, 110, 26, PP.cor.rust, { espaco: "8px" });
-  ctx.strokeStyle = PP.cor.sage; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(260, 140); ctx.lineTo(640, 140); ctx.stroke();
+  ppCanvasPapel(ctx, W, H, "DIAS E PRESENÇA", "02");
   d.dias.forEach((dia, i) => {
     const y = 200 + i * 265;
-    ppRetangulo(ctx, 70, y, W - 140, 225, 26);
+    ppRetangulo(ctx, 70, y, W - 140, 225, 2);
     ctx.fillStyle = PP.cor.papel; ctx.fill();
     ctx.strokeStyle = "rgba(135,146,122,.7)"; ctx.lineWidth = 2; ctx.stroke();
     ppTexto(ctx, dia.nome, 115, y + 75, 50, PP.cor.burgundy, { estilo: "italic", alinhar: "left" });
@@ -401,11 +447,7 @@ function ppCanvasDias(ctx, d, W, H, p) {
   ppTexto(ctx, "Resposta registrada no RSVP", W / 2, H - 120, 22, PP.cor.sage);
 }
 function ppCanvasVistos(ctx, d, W, H) {
-  ctx.fillStyle = PP.cor.ivory; ctx.fillRect(0, 0, W, H);
-  ppMarcaDagua(ctx, W, H, PP.cor.burgundy);
-  ppTexto(ctx, "VISTOS", W / 2, 110, 26, PP.cor.rust, { espaco: "8px" });
-  ctx.strokeStyle = PP.cor.sage; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(260, 140); ctx.lineTo(640, 140); ctx.stroke();
+  ppCanvasPapel(ctx, W, H, "VISTOS", "03");
   d.dias.forEach((dia, i) => {
     const ok = dia.situacao.tipo === "ok";
     const cx = 225 + i * 225, cy = 400;
@@ -423,7 +465,7 @@ function ppCanvasVistos(ctx, d, W, H) {
     ppTexto(ctx, PP.rotulo[dia.chave], cx, cy - 46, 22, cor, { espaco: "3px" });
     ppParagrafo(ctx, dia.situacao.texto.toUpperCase(), cx, cy + 4, 150, 30, 24, cor, { estilo: "500" });
   });
-  ppRetangulo(ctx, 70, 600, W - 140, 400, 26);
+  ppRetangulo(ctx, 70, 600, W - 140, 400, 2);
   ctx.strokeStyle = PP.cor.sage; ctx.setLineDash([10, 8]); ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
   ppTexto(ctx, "VISTO DA EQUIPE", W / 2, 670, 26, PP.cor.navy, { espaco: "6px" });
   ctx.strokeStyle = PP.cor.sage; ctx.lineWidth = 2;
