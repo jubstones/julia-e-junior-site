@@ -135,7 +135,7 @@
       <p class="dica">Você pode editar o texto. Use <code>{saudacao}</code>, <code>{link}</code>, <code>{email}</code> e <code>{senha}</code>.</p>
       <textarea id="modelo" spellcheck="true">{saudacao}
 
-É com muita alegria que convidamos você para o nosso casamento.
+É com muita alegria que convidamos {voce} para o nosso casamento.
 
 Para abrir o seu convite, acesse o link abaixo e digite a senha:
 {link}
@@ -369,9 +369,20 @@ Julia & Junior</textarea>
     if (b.dataset.copiar === "email") return copiar(emailDoGrupo(g.id), b);
     const senha = document.querySelector(`input[data-senha="${i}"]`).value;
     if (!senha) return alert("Digite a senha deste grupo antes de copiar a mensagem.");
-    const saudacao = g.saudacao;
+    // mesma regra de gênero do site (oficial.js)
+    const pessoas = g.pessoas || [];
+    const plural = pessoas.length > 1;
+    const fem = pessoas.length > 0 && pessoas.every((p) => /^f/i.test(p.genero || p.padrinho || ""));
+    const fim = (fem ? "a" : "o") + (plural ? "s" : "");
+    const saudacao = String(g.saudacao || "")
+      .replace(/(querid|convidad|bem-vind|noss|amig)(?:o\(a\)|a\(o\)|o\/a)s?/gi, (_, r) => r + fim)
+      .replace(/\{(querido|convidado|bemvindo|nosso|obrigado)\}/gi, (_, k) => {
+        const base = k.toLowerCase() === "bemvindo" ? "bem-vind" : k.toLowerCase().slice(0, -1);
+        return (k[0] === k[0].toUpperCase() ? base[0].toUpperCase() + base.slice(1) : base) + fim;
+      });
     const texto = $("#modelo").value
       .replaceAll("{saudacao}", saudacao)
+      .replaceAll("{voce}", plural ? "vocês" : "você")
       .replaceAll("{link}", linkDoGrupo(g.id))
       .replaceAll("{email}", emailDoGrupo(g.id))
       .replaceAll("{senha}", senha);

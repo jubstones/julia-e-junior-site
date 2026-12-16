@@ -1,7 +1,7 @@
 // ===== PÁGINA OFICIAL: EDITE TEXTOS E DATAS AQUI =====
 // Data do sábado — o dia da cerimônia e recepção (mês começa em 0: 3 = abril).
 // CONFIRME O ANO: usada na contagem regressiva e para liberar a cápsula do tempo.
-const DATA_CASAMENTO = new Date(2027, 3, 29);
+const DATA_CASAMENTO = new Date(2028, 3, 29);
 
 const SITE = {
   subtitulo: "NOSSO CASAMENTO",
@@ -46,7 +46,7 @@ const SITE = {
     conversar: "Preciso conversar com vocês",
     conversarMsg: "Oi! Aqui é {nome}. Recebi o convite para ser {titulo} e preciso conversar com vocês. 💛",
     confirmado: "Você aceitou ser {nosso} {titulo} em {data}.",
-    obrigado: "{Obrigado} por dizer sim, {nome}. Vamos viver cada instante desse caminho juntos.",
+    obrigado: "Obrigado por dizer sim, {nome}. Vamos viver cada instante desse caminho juntos.",
     // contagem regressiva para o casamento ({dias} = dias que faltam). Apague se não quiser.
     contagem: "Faltam {dias} dias para o grande dia.",
     fechar: "Fechar",
@@ -67,7 +67,7 @@ const SITE = {
       conversar: "Precisamos conversar com vocês",
       conversarMsg: "Oi! Aqui é {nome}. Recebemos o convite para sermos {titulo} e precisamos conversar com vocês. 💛",
       confirmado: "Vocês aceitaram ser {nosso} {titulo} em {data}.",
-      obrigado: "{Obrigado} por dizerem sim, {nome}. Vamos viver cada instante desse caminho juntos.",
+      obrigado: "Obrigado por dizerem sim, {nome}. Vamos viver cada instante desse caminho juntos.",
       conversando: "Combinado! Vamos esperar a mensagem de vocês. 💛"
     }
   },
@@ -118,7 +118,7 @@ const SITE = {
     }
   },
   aviso: {
-    titulo: "UM PEDIDO CARINHOSORRRR",
+    titulo: "UM PEDIDO CARINHOSO",
     texto: "A experiência completa (com a chegada na sexta-feira e a hospedagem no resort) foi preparada com muito carinho para um grupo restrito de pessoas muito especiais para nós. Por isso, pedimos que mantenha os detalhes dessa programação entre nós, preservando a surpresa para os demais convidados."
   },
   frase: { comFimDeSemana: "“Será uma alegria ter você conosco, do início ao fim.”", somenteSabado: "“Será uma alegria ter você conosco.”" },
@@ -141,7 +141,7 @@ const SITE = {
       fotos: ["img/traje-1.jpg","img/traje-2.jpg","img/traje-3.jpg","img/traje-4.jpg"] },
     { icone: "duvida", nome: "Dúvidas", perguntas: [
       ["Posso levar acompanhante?", "O convite é válido para as pessoas nomeadas nele."],
-      ["Quando posso confirmar presença?", "A confirmação será aberta em breve."]
+      ["Quando posso confirmar presença?", "Você já pode confirmar na seção Presença, aqui no site."]
     ]},
     { icone: "brilho", nome: "Padrinhos e Madrinhas", permissao: "padrinhos", texto: ["Um espaço especial para vocês, em breve."] },
     { icone: "musica", nome: "Participação Especial", permissao: "participacaoEspecial", texto: ["Os detalhes do louvor ou da palavra serão combinados em breve."] }

@@ -139,7 +139,16 @@ $("#ir-direto").addEventListener("click", () => mostrarOficial());
 const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function petalas(n) {
   if (calmo) return;
-  const onde = document.querySelector("dialog[open]") || document.body;
+  let onde = document.body;
+  // com pop-up aberto, as pétalas caem numa camada própria: dentro do <dialog> elas criavam barra de rolagem
+  if (document.querySelector("dialog[open]")) {
+    onde = criar("div", "", "chuva");
+    if (!onde.showPopover) return;
+    onde.popover = "manual";
+    document.body.append(onde);
+    onde.showPopover();
+    setTimeout(() => onde.remove(), 10000);
+  }
   const cores = ["#762B3A", "#A6533B", "#C6785D", "#87927A"];
   for (let i = 0; i < n; i++) {
     const p = criar("i", "", "petala");

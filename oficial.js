@@ -35,7 +35,7 @@ const generoF = (p) => /^f/i.test(String(p?.genero || p?.padrinho || ""));
 // Troca os marcadores pela forma certa: {Querido} {obrigado} {convidado} {bemvindo} {nosso} {especial}.
 // Marcadores desconhecidos (ex.: {nome}) ficam como estão, para serem tratados depois.
 function adaptarGenero(texto, pessoas) {
-  if (typeof texto !== "string" || !texto.includes("{")) return texto;
+  if (typeof texto !== "string") return texto;
   const lista = pessoas && pessoas.length ? pessoas : [{}];
   const plural = lista.length > 1;
   const fem = lista.every(generoF);
@@ -48,7 +48,10 @@ function adaptarGenero(texto, pessoas) {
     nosso: `noss${fim}`,
     especial: plural ? "especiais" : "especial"
   };
-  return texto.replace(/\{(\w+)\}/g, (marca, chave) => {
+  // também resolve "Querido(a)", "convidado(a)", "bem-vindo/a" escritos à mão
+  const comum = texto.replace(/(querid|convidad|bem-vind|obrigad|noss|amig)(?:o\(a\)|a\(o\)|o\/a)(s?)(?![a-zà-ú])/gi,
+    (_, raiz, s) => raiz + (fem ? "a" : "o") + (s || (plural ? "s" : "")));
+  return comum.replace(/\{(\w+)\}/g, (marca, chave) => {
     const forma = formas[chave.toLowerCase()];
     if (!forma) return marca;
     return chave[0] === chave[0].toUpperCase() ? forma.charAt(0).toUpperCase() + forma.slice(1) : forma;
@@ -213,7 +216,7 @@ function mostrarOficial() {
     return `<article class="card surge"><img src="img/${d}.webp" alt="" onerror="this.closest('.card').classList.add('sem-imagem');this.remove()">
       <span class="selo">${i.data}</span><h3>${i.titulo}</h3><p>${i.descricao}</p>
       <ul>${i.momentos.map(([ic, t]) => `<li>${icone(ic)}<span>${t}</span></li>`).join("")}</ul>
-      ${varios ? `<p class="quem">Convidados: <b>${com(d).map((x) => x.nome).join(" e ")}</b></p>` : ""}
+      ${varios ? `<p class="quem">${com(d).every(generoF) ? "Convidadas" : "Convidados"}: <b>${com(d).map((x) => x.nome).join(" e ")}</b></p>` : ""}
       </article>`;
   }).join("");
 
@@ -438,6 +441,10 @@ function cortejo() {
     corpo.replaceChildren(...nos);
     dlg.classList.toggle("convite", etapa !== "provocacao" && etapa !== "conversando");
     if (!dlg.open) dlg.showModal();
+    // o foco fica no pop-up (e não no botão lá embaixo), para o convite abrir sempre do começo
+    dlg.tabIndex = -1;
+    dlg.focus({ preventScroll: true });
+    dlg.scrollTop = 0;
     if (etapa === "convite" || (etapa === "confirmado" && !calmo)) petalas(etapa === "convite" ? 26 : 16);
     if (etapa === "provocacao") {
       const agora = new Date().toISOString();
@@ -765,7 +772,7 @@ function capsulaDoTempo() {
     const c = estado();
     if (!c) {
       corpo.innerHTML = `<p class="capsula-intro">Escreva algo para Julia &amp; Junior — um desejo, uma memória ou um conselho. Vamos guardar sua mensagem lacrada até o dia do casamento.</p>
-        <textarea id="capsula-texto" maxlength="400" placeholder="Querida Julia e Junior..."></textarea>
+        <textarea id="capsula-texto" maxlength="400" placeholder="Queridos Julia e Junior..."></textarea>
         <button id="capsula-selar" type="button">LACRAR CÁPSULA 🔏</button>`;
       $("#capsula-selar").onclick = () => {
         const texto = $("#capsula-texto").value.trim();
@@ -790,7 +797,7 @@ function capsulaDoTempo() {
     } else {
       corpo.innerHTML = `<div class="capsula-aberta">
         <p class="capsula-selo">✦ Chegou o grande dia! ✦</p>
-        <blockquote>${c.texto}</blockquote>
+        <blockquote>${escaparHtml(c.texto)}</blockquote>
         <p class="capsula-data">Escrita em ${new Date(c.em).toLocaleDateString("pt-BR")}</p>
       </div>`;
       petalas(24);
