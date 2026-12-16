@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Julia &amp; Junior</title>
+<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="oficial.css?v=13">
+<link rel="stylesheet" href="extras.css?v=7">
+<link rel="stylesheet" href="paleta.css?v=1">
+</head>
+<body>
+<main class="pagina">
+  <!-- Ilustrações usadas em telas estreitas ou quadradas -->
+  <img class="deco topo" src="img/flor-topo.webp" alt="">
+  <img class="deco praia" src="img/praia.webp" alt="">
+  <img class="deco base" src="img/flor-base.webp" alt="">
+
+  <section class="conteudo" id="entrada">
+    <svg class="logo" viewBox="0 0 136 114" aria-hidden="true">
+      <path d="M2 112V68a66 66 0 0 1 132 0v44" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path stroke="currentColor" stroke-width="1.6" d="M68 16v30M49 20l11 29M32 30l23 25M20 46l30 16M18 68h30M24 88l24-11M87 20L76 49M104 30L81 55M116 46L86 62M118 68H88M112 88L88 77"/>
+      <path fill="currentColor" d="M68 48q2 19 17 22-15 3-17 44-2-41-17-44 15-3 17-22z"/>
+    </svg>
+
+    <!-- TEXTOS EDITÁVEIS -->
+    <p class="nomes">JULIA &amp; JUNIOR</p>
+    <div class="divisor"><span>✦</span></div>
+    <h1>Bem-vindo(a)</h1>
+    <p class="instrucao">Digite a senha que chegou com o seu convite.</p>
+
+    <form id="form" novalidate>
+      <div class="campo-senha">
+        <input id="senha" type="password" placeholder="Senha do convite" aria-label="Senha do convite" autocomplete="off">
+        <button type="button" id="olho" aria-label="Mostrar senha">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="olho-aberto" d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+            <circle class="olho-aberto" cx="12" cy="12" r="3.2"/>
+            <path class="olho-fechado" d="M3 3l18 18M10.6 10.7a3.2 3.2 0 0 0 4.5 4.5M7.3 7.5C4.5 9 2.6 11.3 2 12c0 0 4 7 11 7 1.9 0 3.6-.4 5.1-1.1M17.5 17a14.6 14.6 0 0 0 4.5-5c0 0-2.1-3.7-6-5.6"/>
+          </svg>
+        </button>
+      </div>
+      <button type="submit">ENTRAR</button>
+      <p id="aviso" role="alert"></p>
+    </form>
+  </section>
+  <!-- DEDICATÓRIA (textos de cada convite vêm do Firestore, depois do login) -->
+  <section class="conteudo" id="dedicatoria" hidden>
+    <svg class="logo" viewBox="0 0 136 114" aria-hidden="true">
+      <path d="M2 112V68a66 66 0 0 1 132 0v44" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path stroke="currentColor" stroke-width="1.6" d="M68 16v30M49 20l11 29M32 30l23 25M20 46l30 16M18 68h30M24 88l24-11M87 20L76 49M104 30L81 55M116 46L86 62M118 68H88M112 88L88 77"/>
+      <path fill="currentColor" d="M68 48q2 19 17 22-15 3-17 44-2-41-17-44 15-3 17-22z"/>
+    </svg>
+    <p class="nomes">JULIA &amp; JUNIOR</p>
+    <div class="divisor"><span>✦</span></div>
+    <h2 id="saudacao"></h2>
+    <p id="carinho"></p>
+    <div class="divisor"><span>✦</span></div>
+    <div id="mensagem"></div>
+    <div class="divisor"><span>✦</span></div>
+    <button id="abrir" type="button"><span class="envelope">✉</span> ABRIR CONVITE</button>
+    <!-- Só a partir da 2ª visita: escolha entre ver a abertura de novo ou ir direto às informações -->
+    <div id="opcoes-retorno" hidden>
+      <button id="reabrir" type="button"><span class="envelope">✉</span> ABRIR O CONVITE DE NOVO</button>
+      <button id="ir-direto" type="button" class="secundario">IR DIRETO PARA AS INFORMAÇÕES</button>
+    </div>
+  </section>
+</main>
+
+<!-- Abertura do convite: envelope grande e interativo (animação em extras.js / extras.css) -->
+<div id="transicao" hidden role="dialog" aria-label="Abrir o convite">
+  <div class="poeira" aria-hidden="true"></div>
+  <div class="palco">
+    <div class="bob"><div class="inclina">
+      <div class="env" id="env">
+        <div class="env-fundo"></div>
+        <div class="env-carta" id="env-carta"><div class="carta-int"><svg class="logo" viewBox="0 0 136 114" aria-hidden="true"><path d="M2 112V68a66 66 0 0 1 132 0v44" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="1.6" d="M68 16v30M49 20l11 29M32 30l23 25M20 46l30 16M18 68h30M24 88l24-11M87 20L76 49M104 30L81 55M116 46L86 62M118 68H88M112 88L88 77"/><path fill="currentColor" d="M68 48q2 19 17 22-15 3-17 44-2-41-17-44 15-3 17-22z"/></svg><small>JULIA &amp; JUNIOR</small><span class="carta-div">✦</span><i id="carta-nome"></i><em>você é nosso convidado especial</em></div></div>
+        <div class="env-frente"></div>
+        <div class="env-aba"></div>
+        <button class="env-selo" id="env-selo" type="button" aria-label="Quebrar o lacre e abrir o convite">J&amp;J</button>
+      </div>
+    </div></div>
+    <p class="dica">Toque no lacre para abrir ✦</p>
+  </div>
+</div>
+
+<!-- PÁGINA OFICIAL (textos e datas em conteudo.js) -->
+<div id="oficial" hidden>
+  <nav class="barra">
+    <span class="progresso" aria-hidden="true"></span>
+    <a href="#inicio">Início</a><a href="#dias">Os dias</a><a href="#rsvp">Presença</a><a href="#mural">Mural</a><a href="#playlist">Playlist</a><a href="#programacao">Programação</a><a href="#mais">Mais informações</a>
+    <button id="sair" type="button">Sair</button>
+  </nav>
+  <header class="cabeca" id="inicio">
+    <img class="arte e" src="img/topo-esq.webp" alt=""><img class="arte d" src="img/topo-dir.webp" alt="">
+    <div>
+      <svg class="logo" viewBox="0 0 136 114" aria-hidden="true">
+      <path d="M2 112V68a66 66 0 0 1 132 0v44" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path stroke="currentColor" stroke-width="1.6" d="M68 16v30M49 20l11 29M32 30l23 25M20 46l30 16M18 68h30M24 88l24-11M87 20L76 49M104 30L81 55M116 46L86 62M118 68H88M112 88L88 77"/>
+      <path fill="currentColor" d="M68 48q2 19 17 22-15 3-17 44-2-41-17-44 15-3 17-22z"/>
+    </svg>
+      <h1>JULIA &amp; JUNIOR</h1>
+      <p id="subtitulo"></p>
+      <p id="abertura"></p>
+      <h2 id="nome"></h2>
+      <p id="texto"></p>
+      <blockquote id="versiculo" class="versiculo"></blockquote>
+      <div id="selos-cortejo" class="selos-cortejo"></div>
+      <div id="contagem" class="contagem" hidden></div>
+      <div id="agendar" class="agendar" hidden></div>
+    </div>
+  </header>
+  <main class="miolo">
+    <section id="dias"><div id="cards"></div><aside id="pedido" class="surge"></aside></section>
+    <section id="fotos-casal" class="surge"><h2 class="titulo">NOSSOS MOMENTOS</h2><div class="fotos-mural"><figure class="foto-mural" data-n="1"><img src="img/casal-1.jpg" alt="Foto 1 do casal" loading="lazy" onerror="var f=this.parentNode;this.remove();f.classList.add('vazia');f.textContent=f.dataset.n"></figure><figure class="foto-mural" data-n="2"><img src="img/casal-2.jpg" alt="Foto 2 do casal" loading="lazy" onerror="var f=this.parentNode;this.remove();f.classList.add('vazia');f.textContent=f.dataset.n"></figure><figure class="foto-mural" data-n="3"><img src="img/casal-3.jpg" alt="Foto 3 do casal" loading="lazy" onerror="var f=this.parentNode;this.remove();f.classList.add('vazia');f.textContent=f.dataset.n"></figure><figure class="foto-mural" data-n="4"><img src="img/casal-4.jpg" alt="Foto 4 do casal" loading="lazy" onerror="var f=this.parentNode;this.remove();f.classList.add('vazia');f.textContent=f.dataset.n"></figure></div></section>
+    <section id="rsvp" class="surge"><h2 class="titulo">CONFIRME SUA PRESENÇA</h2><p class="rsvp-intro">Cada pessoa do convite confirma a sua própria presença, individualmente.</p><p id="rsvp-progresso" class="rsvp-progresso" aria-live="polite"></p><div id="rsvp-lista"></div><p id="rsvp-status" role="status"></p><p id="rsvp-zap"></p></section>
+    <section id="mural" class="surge">
+      <h2 class="titulo">MURAL DE RECADOS</h2>
+      <p class="mural-intro">Deixe um recadinho, um desejo ou uma lembrança para Julia &amp; Junior.</p>
+      <form id="mural-form" novalidate>
+        <input id="mural-nome" type="text" placeholder="Seu nome" maxlength="30" required>
+        <div class="campo-textarea">
+          <textarea id="mural-texto" placeholder="Escreva aqui..." maxlength="220" required></textarea>
+          <span class="contador" id="mural-contador" aria-hidden="true">0/220</span>
+        </div>
+        <button type="submit">DEIXAR NO MURAL</button>
+        <p id="mural-aviso" class="form-aviso" role="alert"></p>
+      </form>
+      <div id="mural-lista" class="mural-lista"></div>
+    </section>
+    <section id="playlist" class="surge">
+      <h2 class="titulo">PLAYLIST DA FESTA</h2>
+      <p class="playlist-intro">Sugira um louvor que não pode faltar!</p>
+      <form id="playlist-form" novalidate>
+        <input id="playlist-nome" type="text" placeholder="Seu nome" maxlength="30" required>
+        <input id="playlist-musica" type="text" placeholder="Nome da música" maxlength="60" required>
+        <input id="playlist-artista" type="text" placeholder="Artista (opcional)" maxlength="60">
+        <button type="submit">SUGERIR LOUVOR</button>
+        <p id="playlist-aviso" class="form-aviso" role="alert"></p>
+      </form>
+      <div id="playlist-lista" class="playlist-lista"></div>
+    </section>
+    <section id="programacao" class="surge"><h2 class="titulo">PROGRAMAÇÃO GERAL</h2><p class="programacao-intro">Os horários marcados como "A definir" ainda vão ser confirmados — fique de olho.</p><div id="agenda"></div></section>
+    <section id="mais" class="surge"><nav id="atalhos" aria-label="Mais informações"></nav></section>
+  </main>
+  <footer>
+    <p id="frase"></p><p class="ass">JULIA &amp; JUNIOR</p>
+    <p id="hashtag" class="selo-hashtag"></p>
+    <img src="img/praia.webp" alt="">
+  </footer>
+</div>
+<button id="topo" type="button" aria-label="Voltar ao topo">↑</button>
+<button id="abrir-capsula" type="button" aria-label="Cápsula do tempo" hidden>
+  <span id="capsula-icone">✉</span>
+</button>
+
+<dialog id="secao">
+  <h3 id="secao-titulo"></h3>
+  <div id="secao-texto"></div>
+  <button id="fechar" type="button">VOLTAR</button>
+</dialog>
+
+<dialog id="paleta" aria-labelledby="paleta-titulo"><div id="paleta-corpo"></div></dialog>
+
+<dialog id="cortejo" aria-labelledby="cortejo-titulo">
+  <div id="cortejo-corpo"></div>
+</dialog>
+
+<dialog id="capsula">
+  <h3>CÁPSULA DO TEMPO</h3>
+  <div id="capsula-corpo"></div>
+  <button id="fechar-capsula" type="button">FECHAR</button>
+</dialog>
+<script src="conteudo.js?v=8"></script>
+<script src="script.js?v=12"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="oficial.js?v=11"></script>
+<script src="extras.js?v=8"></script>
+<script src="fundo.js?v=2"></script>
+<script src="paleta.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Publicar convites</title>
+<style>
+  :root{--burgundy:#762B3A;--ivory:#fbf8f4;--sage:#87927A;--navy:#263F53;--rust:#A6533B;--terracotta:#C6785D;--branco:#fff}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;color:var(--navy);background:var(--ivory)}
+  h1{font-size:1.4rem;color:var(--burgundy);margin-bottom:4px}
+  h2{font-size:1.05rem;color:var(--burgundy);margin:0 0 10px}
+  p.lead{color:#555;margin-top:0}
+  input,button,select{font:inherit}
+  input{padding:10px;margin:4px 0;width:100%;border:1px solid rgba(118,43,58,.35);border-radius:6px}
+  button{background:var(--burgundy);color:#fff;border:0;border-radius:6px;cursor:pointer;padding:10px 16px}
+  button.leve{background:transparent;color:var(--burgundy);border:1px solid rgba(118,43,58,.4)}
+  button.verde{background:var(--sage)}
+  button.perigo{background:var(--rust)}
+  button:disabled{opacity:.5;cursor:default}
+  code{background:#f2ece6;padding:1px 4px;border-radius:3px;word-break:break-all;font-size:.85em}
+  section{margin-bottom:24px}
+  .ok{color:#2e6b3a}
+  .erro{color:#9b2226}
+  [hidden]{display:none!important}
+
+  #login{max-width:380px;margin:12vh auto}
+  #login form{display:grid;gap:8px}
+
+  .barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+  .barra .direita{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .resumo{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .pill{background:var(--branco);border-radius:999px;padding:6px 14px;font-size:.85rem;box-shadow:0 2px 6px rgba(118,43,58,.08)}
+  .pill b{color:var(--burgundy)}
+
+  table{width:100%;border-collapse:collapse;background:var(--branco);border-radius:10px;overflow:hidden;box-shadow:0 4px 14px rgba(118,43,58,.08)}
+  th,td{padding:10px 12px;border-bottom:1px solid rgba(135,146,122,.3);text-align:left;vertical-align:top;font-size:.92rem}
+  th{background:#f8e2d3;color:var(--burgundy)}
+  tr.removido td{opacity:.6}
+  .tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;white-space:nowrap}
+  .tag.novo{background:rgba(135,146,122,.3);color:#3d4a35}
+  .tag.alterado{background:rgba(198,120,93,.22);color:var(--rust)}
+  .tag.igual{background:#eee;color:#777}
+  .tag.removido{background:rgba(166,83,59,.15);color:var(--rust)}
+  .diff{margin:6px 0 0;padding-left:16px;font-size:.82rem;color:#555}
+  .diff li{margin:2px 0}
+  .diff .campo{color:var(--burgundy);font-weight:600}
+  .diff del{color:#9b2226;text-decoration:line-through;background:#fbeaea}
+  .diff ins{color:#2e6b3a;text-decoration:none;background:#eaf5ec}
+  details summary{cursor:pointer;color:var(--burgundy);font-size:.85rem}
+
+  dialog{border:none;border-radius:14px;padding:22px;max-width:560px;width:92vw;background:var(--branco);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  dialog::backdrop{background:rgba(38,63,83,.55)}
+  dialog h3{margin:0 0 8px;color:var(--burgundy)}
+  dialog ul{max-height:40vh;overflow:auto;padding-left:18px}
+  dialog .botoes{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+
+  #relatorio{background:var(--branco);border-radius:10px;padding:14px 16px;box-shadow:0 4px 14px rgba(118,43,58,.08)}
+  #acessos{margin-top:28px}
+  #modelo{width:100%;min-height:200px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;padding:10px;border:1px solid rgba(118,43,58,.35);border-radius:6px;background:var(--branco);color:var(--navy);box-sizing:border-box}
+  .grupo-acesso{background:var(--branco);border-radius:10px;padding:12px 14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(118,43,58,.06)}
+  .grupo-acesso .linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}
+  .grupo-acesso .linha code{flex:1 1 auto;font-size:.8rem}
+  .grupo-acesso .linha input{flex:1 1 180px;width:auto;margin:0}
+  .grupo-acesso button{padding:6px 12px;font-size:.85rem}
+  .dica{font-size:.82rem;color:#555;margin:4px 0 10px}
+  #relatorio .erro-item{color:#9b2226}
+  #relatorio .ok-item{color:#2e6b3a}
+</style>
+</head>
+<body>
+<h1>Publicar convites</h1>
+<p class="lead">Só para Julia e Junior. Esta página compara <code>dados.js</code> com o que já está publicado no Firestore e deixa você escolher o que publicar. Não divulgue este link.</p>
+
+<section id="login">
+  <form id="form-login">
+    <input id="email" type="email" placeholder="E-mail de Julia ou Junior" required autocomplete="username">
+    <input id="senha" type="password" placeholder="Senha" required autocomplete="current-password">
+    <button type="submit">Entrar</button>
+  </form>
+  <p id="msg-login" role="alert"></p>
+</section>
+
+<section id="painel" hidden>
+
+  <h2>1. Carregando comparação</h2>
+  <p id="msg-carregando">Comparando <code>dados.js</code> com o Firestore…</p>
+
+  <div id="conteudo" hidden>
+
+    <div class="resumo" id="resumo"></div>
+
+    <div class="barra">
+      <button class="leve" type="button" id="sel-pendentes">Selecionar novos e alterados</button>
+      <button class="leve" type="button" id="sel-todos">Selecionar todos</button>
+      <button class="leve" type="button" id="sel-nenhum">Limpar seleção</button>
+      <div class="direita">
+        <button type="button" id="atualizar">Atualizar comparação</button>
+      </div>
+    </div>
+
+    <table>
+      <thead><tr><th></th><th>Grupo</th><th>Status</th><th>Pessoas</th><th>O que mudou</th></tr></thead>
+      <tbody id="lista"></tbody>
+    </table>
+
+    <p id="aviso-removidos" class="erro" hidden></p>
+
+    <div class="barra" style="margin-top:18px">
+      <button type="button" id="abrir-previa">Pré-visualizar e publicar seleção</button>
+    </div>
+
+    <section id="relatorio" hidden>
+      <h2>Resultado da última publicação</h2>
+      <div id="relatorio-corpo"></div>
+    </section>
+
+    <section id="acessos">
+      <h2>Acessos dos convidados (link e e-mail)</h2>
+      <p class="dica">Os links e e-mails são gerados daqui. A senha <b>não é guardada</b> nem enviada pelo painel: digite-a no campo do grupo (copiada do arquivo <code>senhas-convites.csv</code>) só para montar a mensagem. Ela some ao recarregar a página.</p>
+
+      <p class="dica">Modelo do link: <code id="modelo-link"></code></p>
+
+      <h3 style="font-size:.95rem;color:var(--burgundy);margin:14px 0 6px">Modelo da mensagem</h3>
+      <p class="dica">Você pode editar o texto. Use <code>{saudacao}</code>, <code>{link}</code>, <code>{email}</code> e <code>{senha}</code>.</p>
+      <textarea id="modelo" spellcheck="true">{saudacao}
+
+É com muita alegria que convidamos você para o nosso casamento.
+
+Para abrir o seu convite, acesse o link abaixo e digite a senha:
+{link}
+
+E-mail de acesso: {email}
+Senha: {senha}
+
+Com carinho,
+Julia & Junior</textarea>
+
+      <h3 style="font-size:.95rem;color:var(--burgundy);margin:18px 0 6px">Grupos</h3>
+      <div id="lista-acessos"></div>
+    </section>
+  </div>
+</section>
+
+<dialog id="dialogo-previa">
+  <h3>Confirmar publicação</h3>
+  <p id="previa-resumo"></p>
+  <ul id="previa-lista"></ul>
+  <p style="font-size:.85rem;color:#555">Isto só grava os campos públicos do convite (saudação, mensagem, pessoas, etc.). Nunca mexe em respostas de RSVP nem em senhas de acesso.</p>
+  <div class="botoes">
+    <button class="leve" type="button" id="previa-cancelar">Cancelar</button>
+    <button type="button" id="previa-confirmar">Publicar selecionados</button>
+  </div>
+</dialog>
+
+<script src="conteudo.js?v=8"></script>
+<script src="dados.js?v=10"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(() => {
+  const DOMINIO_LOGIN = "convites.julia-e-junior.com"; // igual ao de script.js
+  const emailDoGrupo = (id) => `${id}@${DOMINIO_LOGIN}`;
+  const $ = (s) => document.querySelector(s);
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const dizer = (el, texto, ok) => { el.textContent = texto; el.className = ok ? "ok" : "erro"; };
+
+  firebase.initializeApp(SITE.firebase);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  // Só estes campos sobem para o Firestore. Assim, nenhuma senha vai para o banco,
+  // mesmo que alguém deixe um campo extra em dados.js. E a confirmação de presença
+  // (RSVP) nunca é tocada aqui porque vive numa coleção totalmente separada
+  // ("rsvp"), que esta página nem lê nem escreve.
+  const dadosPublicos = (g) => JSON.parse(JSON.stringify({
+    saudacao: g.saudacao,
+    carinho: g.carinho,
+    mensagem: g.mensagem,
+    convite: g.convite,
+    pessoas: g.pessoas
+  }));
+
+  // remove campos de controle (timestamp) antes de comparar com dados.js
+  const semControle = (d) => {
+    if (!d) return null;
+    const { atualizadoEm, ...resto } = d;
+    return resto;
+  };
+
+  const iguais = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+  // ---- diff simples, campo a campo, só para mostrar "o que mudou" ----
+  function diferencas(antigo, novo, caminho = "") {
+    const linhas = [];
+    if (antigo === undefined && novo !== undefined) { linhas.push({ caminho, antigo: undefined, novo }); return linhas; }
+    if (novo === undefined && antigo !== undefined) { linhas.push({ caminho, antigo, novo: undefined }); return linhas; }
+    const saoObjetos = (v) => v && typeof v === "object";
+    if (saoObjetos(antigo) && saoObjetos(novo) && !Array.isArray(antigo) && !Array.isArray(novo)) {
+      const chaves = new Set([...Object.keys(antigo), ...Object.keys(novo)]);
+      chaves.forEach((k) => linhas.push(...diferencas(antigo[k], novo[k], caminho ? `${caminho}.${k}` : k)));
+      return linhas;
+    }
+    if (Array.isArray(antigo) && Array.isArray(novo)) {
+      const max = Math.max(antigo.length, novo.length);
+      for (let i = 0; i < max; i++) linhas.push(...diferencas(antigo[i], novo[i], `${caminho}[${i}]`));
+      return linhas;
+    }
+    if (!iguais(antigo, novo)) linhas.push({ caminho, antigo, novo });
+    return linhas;
+  }
+
+  const curto = (v) => {
+    if (v === undefined) return "<i>(vazio)</i>";
+    const t = typeof v === "string" ? v : JSON.stringify(v);
+    return esc(t.length > 60 ? t.slice(0, 57) + "…" : t);
+  };
+
+  // ---- estado ----
+  let existentes = {};       // id -> dados já publicados (sem controle)
+  let comparacao = [];       // [{id, grupo, status, diffs, pessoas}]
+  const selecionados = new Set();
+
+  async function carregarComparacao() {
+    $("#conteudo").hidden = true;
+    $("#msg-carregando").hidden = false;
+    $("#msg-carregando").textContent = "Comparando dados.js com o Firestore…";
+    try {
+      const snap = await db.collection("convites").get();
+      existentes = {};
+      snap.forEach((doc) => { existentes[doc.id] = semControle(doc.data()); });
+
+      comparacao = GRUPOS.map((g) => {
+        const novo = dadosPublicos(g);
+        const antigo = existentes[g.id];
+        let status;
+        if (antigo === undefined) status = "novo";
+        else if (iguais(antigo, novo)) status = "igual";
+        else status = "alterado";
+        return {
+          id: g.id,
+          novo,
+          antigo,
+          status,
+          diffs: status === "alterado" ? diferencas(antigo, novo) : [],
+          pessoas: (g.pessoas || []).map((p) => p.nome).join(", ")
+        };
+      });
+
+      const idsAtuais = new Set(GRUPOS.map((g) => g.id));
+      const removidos = Object.keys(existentes).filter((id) => !idsAtuais.has(id));
+
+      selecionados.clear();
+      comparacao.forEach((c) => { if (c.status !== "igual") selecionados.add(c.id); });
+
+      desenhar(removidos);
+      $("#msg-carregando").hidden = true;
+      $("#conteudo").hidden = false;
+    } catch (erro) {
+      console.error(erro);
+      $("#msg-carregando").textContent = "Não foi possível comparar com o Firestore: " + erro.message;
+    }
+  }
+
+  function desenhar(removidos) {
+    desenharAcessos();
+    const n = (s) => comparacao.filter((c) => c.status === s).length;
+    $("#resumo").innerHTML = [
+      `<span class="pill"><b>${comparacao.length}</b> grupo(s) em dados.js</span>`,
+      `<span class="pill"><b>${n("novo")}</b> novo(s)</span>`,
+      `<span class="pill"><b>${n("alterado")}</b> alterado(s)</span>`,
+      `<span class="pill"><b>${n("igual")}</b> sem mudança</span>`
+    ].join("");
+
+    $("#lista").innerHTML = comparacao.map((c) => {
+      const marcado = selecionados.has(c.id) ? "checked" : "";
+      const rotulo = { novo: "Novo", alterado: "Alterado", igual: "Sem mudança" }[c.status];
+      let mudou = "—";
+      if (c.status === "novo") {
+        mudou = "<span>Ainda não existe no Firestore.</span>";
+      } else if (c.status === "alterado") {
+        mudou = `<details><summary>${c.diffs.length} campo(s) mudaram</summary><ul class="diff">` +
+          c.diffs.map((d) => `<li><span class="campo">${esc(d.caminho || "(tudo)")}</span>: <del>${curto(d.antigo)}</del> → <ins>${curto(d.novo)}</ins></li>`).join("") +
+          `</ul></details>`;
+      }
+      return `<tr>
+        <td><input type="checkbox" data-id="${esc(c.id)}" ${marcado} ${c.status === "igual" ? "" : ""}></td>
+        <td><code>${esc(c.id)}</code></td>
+        <td><span class="tag ${c.status}">${rotulo}</span></td>
+        <td>${esc(c.pessoas)}</td>
+        <td>${mudou}</td>
+      </tr>`;
+    }).join("");
+
+    if (removidos.length) {
+      $("#aviso-removidos").hidden = false;
+      $("#aviso-removidos").innerHTML = `Atenção: ${removidos.map((id) => `<code>${esc(id)}</code>`).join(", ")} ` +
+        `${removidos.length > 1 ? "estão" : "está"} publicado(s) no Firestore mas não ${removidos.length > 1 ? "existem mais" : "existe mais"} em dados.js. ` +
+        `Esta página nunca apaga nada sozinha — se quiser remover, faça isso direto no Firebase Console.`;
+    } else {
+      $("#aviso-removidos").hidden = true;
+    }
+
+    $("#lista").querySelectorAll("input[type=checkbox]").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        if (cb.checked) selecionados.add(cb.dataset.id); else selecionados.delete(cb.dataset.id);
+      });
+    });
+  }
+
+  // ---- acessos: link do convite, e-mail e mensagem pronta para copiar ----
+  const linkDoGrupo = (id) => new URL(`index.html?c=${encodeURIComponent(id)}`, location.href).href;
+
+  async function copiar(texto, botao) {
+    try {
+      await navigator.clipboard.writeText(texto);
+      const antigo = botao.textContent;
+      botao.textContent = "Copiado ✔";
+      setTimeout(() => { botao.textContent = antigo; }, 1500);
+    } catch (erro) {
+      console.error(erro);
+      alert("Não consegui copiar automaticamente. Selecione o texto e copie manualmente.");
+    }
+  }
+
+  function desenharAcessos() {
+    $("#modelo-link").textContent = linkDoGrupo("<id-do-grupo>");
+    $("#lista-acessos").innerHTML = GRUPOS.map((g, i) => {
+      const email = emailDoGrupo(g.id);
+      const link = linkDoGrupo(g.id);
+      const nomes = (g.pessoas || []).map((p) => p.nome).join(", ");
+      return `<div class="grupo-acesso" data-indice="${i}">
+        <div><b>${esc(nomes)}</b> <span class="dica">· grupo <code>${esc(g.id)}</code></span></div>
+        <div class="linha"><span class="dica" style="margin:0;min-width:52px">Link</span><code>${esc(link)}</code>
+          <button type="button" class="leve" data-copiar="link" data-indice="${i}">Copiar link</button></div>
+        <div class="linha"><span class="dica" style="margin:0;min-width:52px">E-mail</span><code>${esc(email)}</code>
+          <button type="button" class="leve" data-copiar="email" data-indice="${i}">Copiar e-mail</button></div>
+        <div class="linha"><span class="dica" style="margin:0;min-width:52px">Senha</span>
+          <input type="password" autocomplete="off" placeholder="Digite a senha deste grupo (não é salva)" data-senha="${i}">
+          <button type="button" data-copiar="mensagem" data-indice="${i}">Copiar mensagem</button></div>
+      </div>`;
+    }).join("");
+  }
+
+  $("#lista-acessos").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-copiar]");
+    if (!b) return;
+    const i = Number(b.dataset.indice);
+    const g = GRUPOS[i];
+    if (b.dataset.copiar === "link") return copiar(linkDoGrupo(g.id), b);
+    if (b.dataset.copiar === "email") return copiar(emailDoGrupo(g.id), b);
+    const senha = document.querySelector(`input[data-senha="${i}"]`).value;
+    if (!senha) return alert("Digite a senha deste grupo antes de copiar a mensagem.");
+    const saudacao = g.saudacao;
+    const texto = $("#modelo").value
+      .replaceAll("{saudacao}", saudacao)
+      .replaceAll("{link}", linkDoGrupo(g.id))
+      .replaceAll("{email}", emailDoGrupo(g.id))
+      .replaceAll("{senha}", senha);
+    copiar(texto, b);
+  });
+
+  $("#sel-pendentes").addEventListener("click", () => {
+    selecionados.clear();
+    comparacao.forEach((c) => { if (c.status !== "igual") selecionados.add(c.id); });
+    desenharSelecao();
+  });
+  $("#sel-todos").addEventListener("click", () => {
+    selecionados.clear();
+    comparacao.forEach((c) => selecionados.add(c.id));
+    desenharSelecao();
+  });
+  $("#sel-nenhum").addEventListener("click", () => { selecionados.clear(); desenharSelecao(); });
+  function desenharSelecao() {
+    $("#lista").querySelectorAll("input[type=checkbox]").forEach((cb) => { cb.checked = selecionados.has(cb.dataset.id); });
+  }
+
+  $("#atualizar").addEventListener("click", carregarComparacao);
+
+  // ---- prévia + confirmação ----
+  $("#abrir-previa").addEventListener("click", () => {
+    const itens = comparacao.filter((c) => selecionados.has(c.id));
+    if (!itens.length) { dizer($("#msg-carregando"), "", true); alert("Nenhum convite selecionado."); return; }
+    $("#previa-resumo").textContent = `${itens.length} convite(s) serão gravados no Firestore:`;
+    $("#previa-lista").innerHTML = itens.map((c) =>
+      `<li><code>${esc(c.id)}</code> — <span class="tag ${c.status}">${c.status === "novo" ? "Novo" : "Alterado"}</span></li>`).join("");
+    $("#dialogo-previa").showModal();
+  });
+  $("#previa-cancelar").addEventListener("click", () => $("#dialogo-previa").close());
+
+  $("#previa-confirmar").addEventListener("click", async () => {
+    const botao = $("#previa-confirmar");
+    botao.disabled = true;
+    const itens = comparacao.filter((c) => selecionados.has(c.id));
+    const resultado = { sucesso: [], falha: [] };
+    try {
+      const lote = db.batch();
+      itens.forEach((c) => {
+        lote.set(db.collection("convites").doc(c.id), {
+          ...c.novo,
+          atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+      });
+      await lote.commit();
+      resultado.sucesso = itens.map((c) => c.id);
+    } catch (erro) {
+      console.error(erro);
+      resultado.falha = itens.map((c) => c.id);
+      resultado.erro = erro.message;
+    }
+    $("#dialogo-previa").close();
+    botao.disabled = false;
+    mostrarRelatorio(resultado);
+    await carregarComparacao();
+  });
+
+  function mostrarRelatorio(r) {
+    $("#relatorio").hidden = false;
+    const partes = [];
+    if (r.sucesso.length) {
+      partes.push(`<p class="ok-item">✔ ${r.sucesso.length} convite(s) publicado(s) com sucesso: ${r.sucesso.map((id) => `<code>${esc(id)}</code>`).join(", ")}</p>`);
+    }
+    if (r.falha.length) {
+      partes.push(`<p class="erro-item">✘ Não foi possível publicar: ${r.falha.map((id) => `<code>${esc(id)}</code>`).join(", ")} — ${esc(r.erro || "")}</p>`);
+    }
+    if (!r.sucesso.length && !r.falha.length) partes.push(`<p>Nada foi publicado.</p>`);
+    $("#relatorio-corpo").innerHTML = partes.join("");
+    $("#relatorio").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  // ---- login ----
+  $("#form-login").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const botao = e.target.querySelector("button");
+    botao.disabled = true;
+    try {
+      await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+      await auth.signInWithEmailAndPassword($("#email").value.trim(), $("#senha").value);
+      $("#login").hidden = true;
+      $("#painel").hidden = false;
+      await carregarComparacao();
+    } catch (erro) {
+      console.error(erro);
+      dizer($("#msg-login"), "Não foi possível entrar. Confira o e-mail e a senha.", false);
+    } finally {
+      botao.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

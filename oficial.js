@@ -1,0 +1,907 @@
+// Armazenamento à prova de falhas: se o navegador bloquear o localStorage (aba privada,
+// navegador embutido de apps etc.), guarda em memória e o site continua funcionando.
+const LS = (() => {
+  const mem = {};
+  return {
+    getItem: (k) => { try { const v = localStorage.getItem(k); if (v !== null) return v; } catch {} return k in mem ? mem[k] : null; },
+    setItem: (k, v) => { mem[k] = String(v); try { localStorage.setItem(k, v); } catch {} }
+  };
+})();
+function lerJson(chave, padrao) { try { return JSON.parse(LS.getItem(chave) || "null") ?? padrao; } catch { return padrao; } }
+const ICONES = {
+  sol:'<path d="M6 22h20M10 22a6 6 0 0 1 12 0M16 7v4M6 12l3 3M26 12l-3 3M4 27h24"/>',
+  talher:'<path d="M9 4v24M5 4v7a4 4 0 0 0 8 0V4M23 28V16M23 16c-7 0-6-12 0-12s7 12 0 12"/>',
+  onda:'<path d="M3 17q4-5 7 0t6 0 6 0 7 0M3 24q4-5 7 0t6 0 6 0 7 0M9 12l7-7 7 7"/>',
+  arvore:'<path d="M16 29V16M11 23h10M9 21c-7 0-6-9 0-9-1-11 15-11 14 0 6 0 7 9 0 9z"/>',
+  aliancas:'<circle cx="11" cy="19" r="8"/><circle cx="21" cy="19" r="8"/><path d="M8 7h6l-3 4z"/>',
+  jantar:'<path d="M3 24h26M6 24a10 10 0 0 1 20 0M16 14v-4M13 9h6"/>',
+  musica:'<path d="M12 24V7l14-3v17"/><circle cx="8" cy="24" r="4"/><circle cx="22" cy="21" r="4"/>',
+  brilho:'<path d="M14 5q2 10 11 12-9 2-11 12-2-10-11-12 9-2 11-12zM25 3v8M21 7h8"/>',
+  livro:'<path d="M16 8Q10 3 3 6v19q7-3 13 2 6-5 13-2V6q-7-3-13 2v19"/>',
+  cama:'<path d="M4 7v20M28 14v13M4 22h24M4 16h24M8 16v-5h16v5"/>',
+  local:'<path d="M16 29S6 18 6 12a10 10 0 0 1 20 0c0 6-10 17-10 17z"/><circle cx="16" cy="12" r="4"/>',
+  cabide:'<path d="M12 9a4 4 0 1 1 4 4v4l13 9H3l13-9"/>',
+  duvida:'<circle cx="16" cy="16" r="13"/><path d="M12 12c0-6 10-5 8 1-1 2-4 2-4 6M16 23v1"/>',
+  agenda:'<path d="M4 7h24v21H4zM4 13h24M10 3v7M22 3v7M9 18h2M15 18h2M21 18h2M9 23h2M15 23h2"/>',
+  cadeado:'<path d="M6 14h20v15H6zM10 14V9a6 6 0 0 1 12 0v5M16 20v4"/>'
+};
+const icone = (n) => `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true">${ICONES[n]}</svg>`;
+// pessoas do grupo que têm a permissão
+const com = (p) => grupo.pessoas.filter((x) => x[p]);
+// escapa texto digitado pelos convidados antes de inserir no HTML (mural, playlist)
+const escaparHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ===== FIREBASE (RSVP, recados, músicas e padrinhos) =====
+// Configuração em conteudo.js (SITE.firebase). Sem ela, o site continua funcionando
+// e os envios ficam só no aparelho de quem enviou.
+let db = null;
+function iniciarFirebase() {
+  if (db !== null) return db || null;
+  db = false;
+  try {
+    if (!window.firebase || !SITE.firebase || !SITE.firebase.projectId) return null;
+    if (!firebase.apps.length) firebase.initializeApp(SITE.firebase);
+    db = firebase.firestore();
+  } catch (erro) {
+    console.error(erro);
+    db = false;
+  }
+  return db || null;
+}
+
+// id de documento estável: mesma pessoa = mesmo registro (não duplica ao mudar de ideia)
+const chaveDoc = (...partes) => partes.join("-").toLowerCase()
+  .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").slice(0, 150);
+
+// Mantém o nome antigo para não mexer nas chamadas espalhadas pelo site
+function enviarParaPlanilha(tipo, dados) {
+  const d = iniciarFirebase();
+  if (!d) return;
+  const agora = firebase.firestore.FieldValue.serverTimestamp();
+  let envio = null;
+  if (tipo === "rsvp") {
+    envio = d.collection("rsvp").doc(chaveDoc(dados.grupo, dados.nome))
+      .set({ ...dados, atualizadoEm: agora }, { merge: true });
+  } else if (tipo === "padrinho") {
+    envio = d.collection("padrinhos").doc(chaveDoc(dados.grupo, dados.nome))
+      .set({ ...dados, atualizadoEm: agora }, { merge: true });
+  } else if (tipo === "mural") {
+    envio = d.collection("mural").add({ ...dados, mostrar: true, criadoEm: agora });
+  } else if (tipo === "playlist") {
+    envio = d.collection("playlist").add({ ...dados, status: "pendente", criadoEm: agora });
+  }
+  if (envio) envio.catch((erro) => console.error(erro));
+}
+
+// E-mail da conta do convite (mesmo domínio de script.js e firestore.rules)
+const emailDoConvite = (id) => `${id}@convites.julia-e-junior.com`;
+
+// Progresso do convidado vem SÓ do Firestore, lido logo após o login.
+// Se a leitura falhar, lança erro: o login é recusado e nada é mostrado vazio por engano.
+const RESPOSTA_DO_RSVP = (r) => r.resposta === "nao" ? "nao"
+  : r.tipoParticipacao === "completa" ? "tres"
+  : r.tipoParticipacao === "sabado" ? "sabado" : null;
+
+let progresso = null;
+async function carregarProgressoDoFirestore(g) {
+  const d = iniciarFirebase();
+  if (!d) throw new Error("firebase indisponível");
+  const email = emailDoConvite(g.id);
+  const [docsRsvp, docsPadrinhos, musicas, recados, capsula] = await Promise.all([
+    Promise.all(g.pessoas.map((p) => d.collection("rsvp").doc(chaveDoc(g.id, p.nome)).get())),
+    Promise.all(g.pessoas.map((p) => d.collection("padrinhos").doc(chaveDoc(g.id, p.nome)).get())),
+    d.collection("playlist").where("convite", "==", email).get(),
+    d.collection("mural").where("convite", "==", email).get(),
+    d.collection("capsulas").doc(g.id).get()
+  ]);
+  progresso = { rsvp: {}, cortejo: {}, playlist: [], mural: [], capsula: null };
+  docsRsvp.forEach((doc, i) => {
+    if (!doc.exists) return;
+    const opcao = RESPOSTA_DO_RSVP(doc.data());
+    if (opcao) progresso.rsvp[g.pessoas[i].nome] = { opcao };
+  });
+  docsPadrinhos.forEach((doc, i) => {
+    if (!doc.exists) return;
+    const { aceitouEm, viuEm } = doc.data();
+    progresso.cortejo[g.pessoas[i].nome] = { ...(aceitouEm ? { aceitouEm } : {}), ...(viuEm ? { viuEm } : {}) };
+  });
+  progresso.playlist = musicas.docs.map((x) => { const m = x.data(); return { nome: m.nome, musica: m.musica, artista: m.artista || "" }; });
+  progresso.mural = recados.docs.map((x) => { const m = x.data(); return { nome: m.nome, texto: m.texto }; });
+  if (capsula.exists) progresso.capsula = { texto: capsula.data().texto, em: capsula.data().em };
+}
+
+// Lê só o que pode aparecer no site: recados visíveis e músicas aprovadas.
+// A programação ainda não vem do banco: sem itens, vale o conteudo.js.
+async function buscarDaPlanilha(tipo) {
+  const d = iniciarFirebase();
+  if (!d) return [];
+  try {
+    if (tipo === "mural") {
+      const s = await d.collection("mural").where("mostrar", "==", true).get();
+      return s.docs.map((x) => x.data());
+    }
+    if (tipo === "playlist") {
+      const s = await d.collection("playlist").where("status", "==", "aprovado").get();
+      return s.docs.map((x) => x.data());
+    }
+    return [];
+  } catch (erro) {
+    console.error(erro);
+    return [];
+  }
+}
+
+const NOMES_DIA = { sexta: "Sexta-feira", sabado: "Sábado", domingo: "Domingo" };
+function desenharAgenda(dias) {
+  $("#agenda").innerHTML = dias.map((d) => {
+    const i = SITE.dias[d];
+    return `<article class="dia-programacao dia-${d}">
+      <header><span class="dia-nome">${NOMES_DIA[d]}</span><span class="dia-data">${i.data.split(", ")[1] || ""}</span></header>
+      <p class="dia-faixa">${i.faixa || i.resumo}</p>
+      <ul>${i.horarios.map(([hora, atividade]) => `<li><span class="hora${hora === "A definir" ? " indefinido" : ""}">${escaparHtml(hora)}</span><span class="atividade">${escaparHtml(atividade)}</span></li>`).join("")}</ul>
+    </article>`;
+  }).join("");
+}
+
+// Se a planilha tiver a aba "programacao" preenchida, ela manda nos horários
+// (colunas: Dia | Horário | Atividade | Mostrar?). Sem planilha, vale o conteudo.js.
+async function carregarProgramacaoDaPlanilha(dias) {
+  const itens = await buscarDaPlanilha("programacao");
+  if (!itens.length) return;
+  dias.forEach((d) => {
+    const doDia = itens.filter((x) => String(x.dia).toLowerCase() === d).map((x) => [x.hora || "A definir", x.atividade]);
+    if (doDia.length) SITE.dias[d].horarios = doDia;
+  });
+  desenharAgenda(dias);
+  try { revelarAoRolar(); } catch {}
+}
+
+function mostrarOficial() {
+  const dias = ["sexta", "sabado", "domingo"].filter((d) => com(d).length);
+  const varios = grupo.pessoas.length > 1;
+  $("#subtitulo").textContent = SITE.subtitulo;
+  $("#abertura").textContent = SITE.abertura;
+  $("#nome").textContent = grupo.saudacao;
+  $("#texto").textContent = grupo.convite || SITE.convite[varios ? "varios" : "um"];
+  if (SITE.versiculo && SITE.versiculo.texto) {
+    $("#versiculo").innerHTML = `“${SITE.versiculo.texto}”<cite>${SITE.versiculo.ref}</cite>`;
+  }
+
+  $("#cards").innerHTML = dias.map((d) => {
+    const i = SITE.dias[d];
+    // se não existir uma foto própria do dia (img/${d}.webp), o card não quebra:
+    // o onerror esconde a tag e a classe "sem-imagem" assume um fundo elegante no lugar
+    return `<article class="card surge"><img src="img/${d}.webp" alt="" onerror="this.closest('.card').classList.add('sem-imagem');this.remove()">
+      <span class="selo">${i.data}</span><h3>${i.titulo}</h3><p>${i.descricao}</p>
+      <ul>${i.momentos.map(([ic, t]) => `<li>${icone(ic)}<span>${t}</span></li>`).join("")}</ul>
+      ${varios ? `<p class="quem">Convidados: <b>${com(d).map((x) => x.nome).join(" e ")}</b></p>` : ""}
+      </article>`;
+  }).join("");
+
+  // "experiência completa" = quem tem acesso à sexta (chegada) e domingo (saída) com hospedagem
+  const temFimDeSemana = dias.includes("sexta");
+  $("#pedido").hidden = !temFimDeSemana;
+  $("#pedido").innerHTML = temFimDeSemana ? `${icone("cadeado")}<div><h4>${SITE.aviso.titulo}</h4><p>${SITE.aviso.texto}</p></div>` : "";
+
+  // Programação Geral: um bloco por dia, com a lista de horários (edite em conteudo.js
+  // ou na aba "programacao" da planilha)
+  desenharAgenda(dias);
+  carregarProgramacaoDaPlanilha(dias);
+
+  const secoes = SITE.secoes.filter((s) => !s.permissao || com(s.permissao).length);
+  $("#atalhos").replaceChildren(...secoes.map((s) => {
+    const b = criar("button", "");
+    b.type = "button";
+    b.innerHTML = icone(s.icone) + `<span>${s.nome}</span>`;
+    b.onclick = () => abrirSecao(s);
+    return b;
+  }));
+  $("#frase").textContent = SITE.frase[temFimDeSemana ? "comFimDeSemana" : "somenteSabado"];
+
+  $(".pagina").hidden = true;
+  $("#oficial").hidden = false;
+  window.scrollTo(0, 0);
+  petalas(30);
+  const olho = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("visivel"); olho.unobserve(e.target); }
+  }), { threshold: 0.1 });
+  document.querySelectorAll(".surge").forEach((el) => olho.observe(el));
+
+  // cada parte é iniciada isolada: se uma falhar, o resto do site segue funcionando
+  [rsvp, cortejo, contagem, () => agendaDoEvento(temFimDeSemana), navegacao, hashtagRodape, botaoTopo, mural, playlist, capsulaDoTempo, tiltNosCards, paralaxeCabeca]
+    .forEach((f) => { try { f(); } catch (erro) { console.error(erro); } });
+  try { revelarAoRolar(); } catch (erro) { console.error(erro); }
+}
+
+// ===== Tudo vai aparecendo conforme a pessoa desce a página =====
+// Cada item ganha uma entrada própria (de baixo, dos lados ou com zoom) e, dentro de
+// um grupo, os itens entram um depois do outro. Se o navegador não suportar, tudo
+// simplesmente fica visível.
+function revelarAoRolar() {
+  if (!("IntersectionObserver" in window) || calmo) return;
+  const grupos = [
+    ["#oficial .cabeca > div > *", "cima", true],
+    ["#oficial .titulo", "cima"],
+    [".rsvp-intro, .rsvp-progresso", "cima"],
+    [".rsvp-pessoa", "cima", true],
+    [".mural-intro, #mural-form, .playlist-intro, #playlist-form, .programacao-intro", "cima"],
+    [".dia-programacao", "cima", true],
+    [".dia-programacao li", "esq", true],
+    ["#atalhos button", "zoom", true],
+    ["#oficial footer > *", "cima", true]
+  ];
+  const olho = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    el.classList.add("rev-ok");
+    olho.unobserve(el);
+    // depois de aparecer, devolve o elemento ao normal (para o efeito de hover funcionar)
+    setTimeout(() => { el.classList.remove("rev", "rev-cima", "rev-esq", "rev-zoom", "rev-ok"); el.style.removeProperty("--d"); }, 1500);
+  }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+  grupos.forEach(([seletor, variante, escalonar]) => {
+    const itens = [...document.querySelectorAll(seletor)].filter((el) => !el.dataset.rv);
+    itens.forEach((el, n) => {
+      el.dataset.rv = "1";
+      el.classList.add("rev", `rev-${variante}`);
+      el.style.setProperty("--d", escalonar ? `${Math.min(n, 6) * 110}ms` : "0ms");
+      olho.observe(el);
+    });
+  });
+}
+
+// ===== INTERAÇÃO: cards dos dias respondem ao mouse com um "tilt" 3D discreto e suave =====
+// (a inclinação segue o cursor com amortecimento — por rAF — em vez de "grudar" na posição exata,
+// o que evita um efeito seco/artificial e dá uma sensação mais refinada)
+function tiltNosCards() {
+  if (calmo) return;
+  $("#cards").querySelectorAll(".card").forEach((card) => {
+    let alvoX = 0, alvoY = 0, atualX = 0, atualY = 0, ativo = false;
+
+    const passo = () => {
+      atualX += (alvoX - atualX) * 0.12;
+      atualY += (alvoY - atualY) * 0.12;
+      const elevar = card.classList.contains("tilt-ativo") ? -6 : 0;
+      card.style.transform = `perspective(900px) rotateX(${atualY.toFixed(2)}deg) rotateY(${atualX.toFixed(2)}deg) translateY(${elevar}px)`;
+      if (Math.abs(alvoX - atualX) > 0.02 || Math.abs(alvoY - atualY) > 0.02) {
+        requestAnimationFrame(passo);
+      } else if (!card.classList.contains("tilt-ativo")) {
+        card.style.transform = "";
+        ativo = false;
+      } else {
+        ativo = false;
+      }
+    };
+    const animar = () => { if (!ativo) { ativo = true; requestAnimationFrame(passo); } };
+
+    card.addEventListener("mouseenter", () => card.classList.add("tilt-ativo"));
+    card.addEventListener("mousemove", (e) => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      alvoX = px * 5;
+      alvoY = -py * 3.5;
+      animar();
+    });
+    card.addEventListener("mouseleave", () => {
+      card.classList.remove("tilt-ativo");
+      alvoX = 0; alvoY = 0;
+      animar();
+    });
+  });
+}
+
+// ===== INTERAÇÃO: ilustrações do cabeçalho se movem sutilmente ao rolar a página =====
+function paralaxeCabeca() {
+  if (calmo) return;
+  const esq = document.querySelector(".cabeca .arte.e"), dir = document.querySelector(".cabeca .arte.d");
+  if (!esq || !dir) return;
+  addEventListener("scroll", () => {
+    const y = Math.min(scrollY, 420) * 0.15;
+    esq.style.transform = `translateY(${y}px)`;
+    dir.style.transform = `translateY(${y}px)`;
+  }, { passive: true });
+}
+
+// ===== CORTEJO: surpresa de padrinhos e madrinhas =====
+// Quem tem `padrinho: "f"|"m"` em dados.js recebe, logo depois de confirmar presença, um
+// pop-up em duas etapas (provocação → convite). O aceite fica salvo neste aparelho
+// (chave cortejo-<grupo>) e vira um selo no cabeçalho e no cartão de RSVP da pessoa.
+let cortejoApi = null;
+function cortejo() {
+  const C0 = SITE.cortejo;
+  // a mulher sempre vem primeiro (madrinha antes de padrinho), mantendo a ordem do convite
+  const alvos = grupo.pessoas.filter((p) => p.padrinho).sort((a, b) => (a.padrinho === "f" ? 0 : 1) - (b.padrinho === "f" ? 0 : 1));
+  if (!C0 || !alvos.length) return;
+  const plural = alvos.length > 1;
+  const C = plural ? { ...C0, ...C0.casal } : C0;
+  const chave = `cortejo-${grupo.id}`;
+  // ?refazer na URL zera o aceite deste aparelho (útil pra testar a surpresa de novo)
+  const refazer = new URLSearchParams(location.search).has("refazer");
+  const estado = progresso.cortejo; // do Firestore
+  if (refazer) for (const k of Object.keys(estado)) delete estado[k]; // só limpa a tela
+  const dlg = $("#cortejo"), corpo = $("#cortejo-corpo");
+
+  const unir = (l) => l.length > 1 ? l.slice(0, -1).join(", ") + " e " + l[l.length - 1] : l[0];
+  const soMulheres = alvos.every((p) => p.padrinho === "f");
+  const generoDe = (p) => p.padrinho === "f"
+    ? { titulo: "madrinha", Titulo: "Madrinha", nosso: "nossa" }
+    : { titulo: "padrinho", Titulo: "Padrinho", nosso: "nosso" };
+  const generoTodos = plural
+    ? (soMulheres ? { titulo: "madrinhas", Titulo: "Madrinhas", nosso: "nossas" } : { titulo: "padrinhos", Titulo: "Padrinhos", nosso: "nossos" })
+    : generoDe(alvos[0]);
+  const dataCurta = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+  const aceitou = () => alvos.every((p) => estado[p.nome]?.aceitouEm);
+  const fmt = (t) => t.replace(/\{(\w+)\}/g, (m, k) => {
+    const v = { nome: unir(alvos.map((p) => p.nome)), ...generoTodos, data: estado[alvos[0].nome]?.aceitouEm ? dataCurta(estado[alvos[0].nome].aceitouEm) : "" }[k];
+    return v ?? m;
+  });
+  const cera = (txt, grande) => criar("div", txt, `cera${grande ? " grande" : ""}`);
+  // aceitouEm/viuEm ficam em campos separados: "conversar" depois do aceite não apaga o aceite
+  const avisar = (status, data) => alvos.forEach((p) => {
+    const extra = status === "aceitou" ? { aceitouEm: data } : status === "viu" ? { viuEm: data } : {};
+    enviarParaPlanilha("padrinho", { grupo: grupo.id, nome: p.nome, padrinho: p.padrinho, status, data, ...extra });
+  });
+
+  // ----- selos (cabeçalho + cartão de RSVP de cada pessoa) -----
+  function desenharSelos() {
+    document.querySelectorAll(".selo-padrinho").forEach((el) => el.remove());
+    if (!aceitou()) return;
+    alvos.forEach((p) => {
+      const mk = (comNome) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "selo-padrinho";
+        b.setAttribute("aria-label", `${generoDe(p).Titulo} — ver meu aceite`);
+        b.append(cera("✦"), criar("span", (comNome ? p.nome + " · " : "") + generoDe(p).Titulo));
+        b.onclick = () => abrir("confirmado");
+        return b;
+      };
+      $("#selos-cortejo").append(mk(grupo.pessoas.length > 1));
+      const topoRsvp = $("#rsvp-lista").children[grupo.pessoas.indexOf(p)]?.querySelector(".rsvp-topo");
+      if (topoRsvp) topoRsvp.insertBefore(mk(false), topoRsvp.querySelector(".rsvp-selo"));
+    });
+  }
+
+  // ----- pop-up -----
+  function abrir(etapa) {
+    const botao = (txt, classe, fn) => { const b = criar("button", txt, classe); b.type = "button"; b.onclick = fn; return b; };
+    const fechar = () => dlg.close();
+    const nos = [];
+    if (etapa === "provocacao") {
+      nos.push(cera("✦"), criar("p", fmt(C.provocacao), "cortejo-frase"), botao(C.continuar, "", () => abrir("convite")));
+    } else if (etapa === "convite") {
+      const h = criar("h3", fmt(C.titulo)); h.id = "cortejo-titulo";
+      const textos = (!plural && alvos[0].textoPadrinho) || C.convite;
+      nos.push(h, ...textos.map((t) => criar("p", fmt(t), "cortejo-texto")),
+        criar("p", fmt(C.pergunta), "cortejo-pergunta"),
+        botao(C.aceitar, "cortejo-sim", () => {
+          const agora = new Date().toISOString();
+          alvos.forEach((p) => { estado[p.nome] = { ...estado[p.nome], aceitouEm: agora }; });
+          desenharSelos(); avisar("aceitou", agora);
+          abrir("confirmado");
+        }),
+        botao(C.conversar, "cortejo-conversar", () => {
+          avisar("conversar", new Date().toISOString());
+          if (SITE.whatsapp) window.open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(fmt(C.conversarMsg))}`, "_blank", "noopener");
+          abrir("conversando");
+        }));
+    } else if (etapa === "conversando") {
+      nos.push(cera("✦"), criar("p", fmt(C.conversando), "cortejo-frase"), botao(C.fechar, "", fechar));
+    } else { // confirmado (logo após aceitar, ou ao tocar num selo)
+      const h = criar("h3", fmt(C.confirmado)); h.id = "cortejo-titulo";
+      nos.push(cera(generoTodos.Titulo, true), h, criar("p", fmt(C.obrigado), "cortejo-texto"), botao(C.fechar, "", fechar));
+    }
+    corpo.replaceChildren(...nos);
+    dlg.classList.toggle("convite", etapa !== "provocacao" && etapa !== "conversando");
+    if (!dlg.open) dlg.showModal();
+    if (etapa === "convite" || (etapa === "confirmado" && !calmo)) petalas(etapa === "convite" ? 26 : 16);
+    if (etapa === "provocacao") {
+      const agora = new Date().toISOString();
+      const novos = alvos.filter((p) => !estado[p.nome]?.viuEm);
+      novos.forEach((p) => { estado[p.nome] = { ...estado[p.nome], viuEm: agora }; });
+      if (novos.length) avisar("viu", agora);
+    }
+  }
+
+  // ----- suspense: um selo pulsando na tela enquanto a surpresa "se prepara" -----
+  const ESPERA = 5000;
+  let espera = null;
+  function suspense() {
+    let el = $("#suspense-cortejo");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "suspense-cortejo"; el.setAttribute("role", "status");
+      document.body.append(el);
+    }
+    el.replaceChildren(cera("✦"), criar("span", C0.suspense));
+    el.hidden = false;
+    return el;
+  }
+
+  cortejoApi = {
+    // quando há casal, espera TODOS confirmarem presença (e ninguém recusar) antes do suspense
+    depoisDaConfirmacao() {
+      clearTimeout(espera);
+      const rs = progresso.rsvp;
+      const ok = alvos.every((p) => rs[p.nome]?.opcao && rs[p.nome].opcao !== "nao");
+      const el = $("#suspense-cortejo"); if (el) el.hidden = true;
+      if (!ok || aceitou()) return;
+      suspense();
+      espera = setTimeout(() => {
+        $("#suspense-cortejo").hidden = true;
+        if (!dlg.open) abrir("provocacao");
+      }, ESPERA);
+    }
+  };
+  desenharSelos();
+}
+
+// ===== Confirmar presença (RSVP) =====
+// Simples: cada pessoa do convite tem o botão "Confirmar presença", que abre três opções:
+//   • somente no sábado (cerimônia e recepção)
+//   • nos três dias (sexta, sábado e domingo, com hospedagem)
+//   • não poderei comparecer
+// O botão é um <details> nativo e as opções são "radios" nativos: funcionam mesmo se o
+// JavaScript falhar em algum detalhe. O JavaScript só salva, atualiza o resumo e envia.
+function rsvp() {
+  const estado = progresso.rsvp; // do Firestore
+  const lista = $("#rsvp-lista");
+
+  const OPCOES = [
+    ["sabado", "Participarei somente no sábado", "Cerimônia e recepção."],
+    ["tres", "Participarei nos três dias", "Sexta a partir das 14h, sábado e domingo, com hospedagem no resort."],
+    ["nao", "Não poderei comparecer", ""]
+  ];
+  const RESUMO = {
+    sabado: "✓ Confirmado: somente o sábado — cerimônia e recepção.",
+    tres: "✓ Confirmado: os três dias — sexta (a partir das 14h), sábado e domingo, com hospedagem no resort.",
+    nao: "Anotado: você avisou que não poderá comparecer. 💛"
+  };
+  const SELO = { sabado: ["Confirmado", "sim"], tres: ["Confirmado", "sim"], nao: ["Não poderá ir", "nao"] };
+
+  // respostas salvas por versões anteriores do site continuam valendo
+  const opcaoDe = (r) => r.opcao || (r.presenca === "nao" ? "nao" : r.presenca === "sim" && r.tipo === "completa" ? "tres" : r.presenca === "sim" && r.tipo === "sabado" ? "sabado" : null);
+
+  lista.innerHTML = grupo.pessoas.map((p, i) => {
+    const atual = opcaoDe(estado[p.nome] || {});
+    return `<div class="rsvp-pessoa" data-i="${i}">
+      <div class="rsvp-topo"><h4>${escaparHtml(p.nome)}</h4><span class="rsvp-selo"></span></div>
+      <details class="rsvp-det">
+        <summary><span class="rsvp-abrir">Confirmar presença</span></summary>
+        <div class="rsvp-opcoes">
+          ${OPCOES.map(([v, t, sub]) => `<label class="rsvp-r rsvp-opcao"><input type="radio" name="p${i}-opcao" data-k="opcao" value="${v}"${atual === v ? " checked" : ""}><span><strong>${t}</strong>${sub ? `<em>${sub}</em>` : ""}</span></label>`).join("")}
+        </div>
+      </details>
+      <p class="rsvp-resumo"></p>
+    </div>`;
+  }).join("");
+
+  const atualizar = (i) => {
+    const el = lista.children[i];
+    const op = opcaoDe(estado[grupo.pessoas[i].nome] || {});
+    const [t, c] = op ? SELO[op] : ["Aguardando", "espera"];
+    const s = el.querySelector(".rsvp-selo");
+    s.textContent = t; s.className = `rsvp-selo ${c}`;
+    const re = el.querySelector(".rsvp-resumo");
+    re.textContent = op ? RESUMO[op] : "";
+    re.classList.toggle("recusado", op === "nao");
+    el.querySelector(".rsvp-abrir").textContent = op ? "Alterar minha resposta" : "Confirmar presença";
+    el.classList.toggle("respondido", !!op);
+    const feitas = grupo.pessoas.filter((x) => opcaoDe(estado[x.nome] || {})).length;
+    $("#rsvp-progresso").textContent = grupo.pessoas.length > 1 ? `${feitas} de ${grupo.pessoas.length} respostas concluídas` : "";
+  };
+  grupo.pessoas.forEach((_, i) => atualizar(i));
+
+  const concluirEnvio = (nome, op) => {
+    const status = $("#rsvp-status");
+    status.textContent = SITE.planilha ? "Resposta enviada. Obrigado por avisar! 💛" : "Resposta registrada neste dispositivo. Obrigado por avisar! 💛";
+    try { petalas(op === "nao" ? 3 : 8); } catch {}
+    clearTimeout(rsvp._t);
+    rsvp._t = setTimeout(() => (status.textContent = ""), 4000);
+
+    // "nos três dias" = chega na sexta, se hospeda e sai no domingo (a planilha registra assim)
+    // "tipoParticipacao" (e não "tipo") de propósito: "tipo" já diz "isto é um rsvp"
+    const tres = op === "tres";
+    enviarParaPlanilha("rsvp", {
+      grupo: grupo.id, nome, padrinho: (grupo.pessoas.find((x) => x.nome === nome) || {}).padrinho || "",
+      resposta: op === "nao" ? "nao" : "sim",
+      tipoParticipacao: op === "nao" ? "" : tres ? "completa" : "sabado",
+      hospedagem: tres ? "sim" : "", chegadaSexta: tres ? "sim" : "", saidaDomingo: tres ? "sim" : ""
+    });
+
+    const zap = $("#rsvp-zap");
+    if (!zap || !SITE.whatsapp) return;
+    const msg = op === "nao" ? `Oi! Aqui é ${nome}. Infelizmente não vou conseguir ir, mas agradeço muito o convite. 💛`
+      : tres ? `Oi! Aqui é ${nome}. Confirmando: vou participar dos três dias (sexta, sábado e domingo)! 🎉`
+      : `Oi! Aqui é ${nome}. Confirmando: vou participar da cerimônia e recepção de sábado! 🎉`;
+    zap.innerHTML = `<a href="https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Avisar também por WhatsApp ▸</a>`;
+  };
+
+  lista.addEventListener("change", (e) => {
+    const inp = e.target;
+    if (!inp || !inp.dataset || inp.dataset.k !== "opcao") return;
+    const pessoaEl = inp.closest(".rsvp-pessoa");
+    const i = Number(pessoaEl.dataset.i);
+    const nome = grupo.pessoas[i].nome;
+    estado[nome] = { opcao: inp.value };
+    atualizar(i);
+    concluirEnvio(nome, inp.value);
+    // surpresa do cortejo: só abre para quem confirmou presença (nunca para "não poderei")
+    if (inp.value !== "nao" && cortejoApi) cortejoApi.depoisDaConfirmacao();
+    setTimeout(() => { const d = pessoaEl.querySelector("details"); if (d) d.open = false; }, 350); // recolhe após escolher
+  });
+}
+
+// ===== NOVA FUNÇÃO 2: Mural de Recados =====
+// Um corkboard de bilhetes: cada convidado deixa uma mensagem, que aparece
+// com leve rotação aleatória, como num mural de verdade. Fica salvo no
+// navegador de quem escreveu (não há servidor neste site estático).
+function mural() {
+  const chave = "mural-recados", chaveLikes = "mural-curtidas";
+  const form = $("#mural-form"), lista = $("#mural-lista"), aviso = $("#mural-aviso");
+  const campoTexto = $("#mural-texto"), contador = $("#mural-contador");
+  const ler = () => progresso.mural; // do Firestore
+  const lerLikes = () => JSON.parse(LS.getItem(chaveLikes) || "{}");
+  const salvarLikes = (l) => LS.setItem(chaveLikes, JSON.stringify(l));
+  const cores = ["#f8e2d3", "#efe3d0", "#f1e6e4", "#e9e8d6"];
+  // identifica cada recado por nome+texto (em vez de posição no array), já que a
+  // lista exibida combina "o que eu escrevi" com "o que veio da planilha" e a
+  // ordem pode mudar quando a planilha responde
+  const chaveDoRecado = (r) => `${r.nome}|${r.texto}`;
+  let compartilhados = []; // vindos da planilha (já aprovados por Julia & Junior)
+
+  const combinar = () => {
+    const meus = ler();
+    const vistos = new Set();
+    const todos = [];
+    [...compartilhados, ...meus].forEach((r) => {
+      const k = chaveDoRecado(r);
+      if (!vistos.has(k)) { vistos.add(k); todos.push(r); }
+    });
+    return todos;
+  };
+
+  const atualizarContador = () => (contador.textContent = `${campoTexto.value.length}/220`);
+  atualizarContador();
+  campoTexto.addEventListener("input", atualizarContador);
+  form.addEventListener("input", () => (aviso.textContent = ""));
+
+  const desenhar = () => {
+    const recados = combinar();
+    const likes = lerLikes();
+    lista.innerHTML = recados.length
+      ? recados.map((r, i) => {
+          const k = chaveDoRecado(r);
+          return `<blockquote class="bilhete" style="--rot:${(i % 2 ? 1 : -1) * (3 + (i % 3) * 2)}deg;background:${cores[i % cores.length]}" data-chave="${encodeURIComponent(k)}">
+            <p>${escaparHtml(r.texto)}</p><cite>— ${escaparHtml(r.nome)}</cite>
+            <button type="button" class="curtir" aria-label="Gostei deste recado">♥ <span>${likes[k] || 0}</span></button>
+          </blockquote>`;
+        }).reverse().join("")
+      : `<p class="mural-vazio">Seja a primeira pessoa a deixar um recado ✦</p>`;
+  };
+  desenhar();
+
+  // Busca na planilha os recados que Julia & Junior deixaram visíveis para todo mundo
+  buscarDaPlanilha("mural").then((itens) => {
+    if (!itens.length) return;
+    compartilhados = itens;
+    desenhar();
+  });
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const nome = $("#mural-nome").value.trim();
+    const texto = campoTexto.value.trim();
+    if (!nome || !texto) {
+      aviso.textContent = "Preencha seu nome e escreva uma mensagem antes de enviar.";
+      return;
+    }
+    aviso.textContent = "";
+    ler().push({ nome, texto });
+    enviarParaPlanilha("mural", { nome, texto, convite: emailDoConvite(grupo.id) });
+    form.reset();
+    atualizarContador();
+    desenhar();
+    petalas(14);
+    lista.firstElementChild?.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  // Coração para reagir a um recado (curtida fica só neste navegador, não é enviada à planilha)
+  lista.addEventListener("click", (e) => {
+    const b = e.target.closest(".curtir");
+    if (!b) return;
+    const k = decodeURIComponent(b.closest(".bilhete").dataset.chave);
+    const likes = lerLikes();
+    likes[k] = (likes[k] || 0) + 1;
+    salvarLikes(likes);
+    desenhar();
+  });
+}
+
+// ===== NOVA FUNÇÃO: Playlist da Festa =====
+// Cada convidado sugere uma música para a pista. Fica salvo no navegador de quem
+// sugeriu (mesmo esquema do Mural) e cada sugestão ganha um link para ouvir no Spotify.
+function playlist() {
+  const chave = "playlist-festa";
+  const form = $("#playlist-form"), lista = $("#playlist-lista"), aviso = $("#playlist-aviso");
+  const ler = () => progresso.playlist; // do Firestore
+  // identifica cada sugestão por nome+música+artista (não por posição), pelo mesmo
+  // motivo do mural: a lista combina sugestões minhas com as aprovadas na planilha
+  const chaveDaMusica = (m) => `${m.nome}|${m.musica}|${m.artista || ""}`;
+  let compartilhadas = []; // já aprovadas por Julia & Junior na planilha
+
+  const combinar = () => {
+    const minhas = ler();
+    const vistos = new Set();
+    const todas = [];
+    [...compartilhadas, ...minhas].forEach((m) => {
+      const k = chaveDaMusica(m);
+      if (!vistos.has(k)) { vistos.add(k); todas.push(m); }
+    });
+    return todas;
+  };
+
+  const desenhar = () => {
+    const musicas = combinar();
+    lista.innerHTML = musicas.length
+      ? musicas.map((m) => `<div class="musica">
+          <span class="disco" aria-hidden="true"></span>
+          <div class="info">
+            <p class="titulo-musica">${escaparHtml(m.musica)}</p>
+            ${m.artista ? `<p class="artista">${escaparHtml(m.artista)}</p>` : ""}
+            <p class="musica-quem">sugestão de ${escaparHtml(m.nome)}</p>
+          </div>
+          <a class="ouvir" href="https://open.spotify.com/search/${encodeURIComponent([m.musica, m.artista].filter(Boolean).join(" "))}" target="_blank" rel="noopener">Ouvir ▸</a>
+        </div>`).reverse().join("")
+      : `<p class="playlist-vazio">Seja a primeira pessoa a sugerir uma música ♪</p>`;
+  };
+  desenhar();
+  form.addEventListener("input", () => (aviso.textContent = ""));
+
+  // Busca na planilha as músicas que Julia & Junior já aprovaram para mostrar a todos
+  buscarDaPlanilha("playlist").then((itens) => {
+    if (!itens.length) return;
+    compartilhadas = itens;
+    desenhar();
+  });
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const nome = $("#playlist-nome").value.trim();
+    const musica = $("#playlist-musica").value.trim();
+    const artista = $("#playlist-artista").value.trim();
+    if (!nome || !musica) {
+      aviso.textContent = "Preencha seu nome e o nome da música antes de enviar.";
+      return;
+    }
+    aviso.textContent = "";
+    ler().push({ nome, musica, artista });
+    enviarParaPlanilha("playlist", { nome, musica, artista, convite: emailDoConvite(grupo.id) });
+    form.reset();
+    desenhar();
+    petalas(10);
+    lista.firstElementChild?.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
+
+// ===== NOVA FUNÇÃO 3: Cápsula do Tempo =====
+// O convidado escreve uma mensagem para o casal e a cápsula é lacrada.
+// Ela só pode ser aberta a partir da data do casamento (DATA_CASAMENTO),
+// com um pequeno ritual de lacre e revelação.
+function mostrarAvisoCapsula() {
+  const a = $("#capsula-corpo");
+  if (a) a.insertAdjacentHTML("beforeend", '<p class="capsula-intro">Não foi possível lacrar agora. Tente de novo em instantes.</p>');
+}
+function capsulaDoTempo() {
+  const chave = `capsula-${grupo.id}`;
+  const botao = $("#abrir-capsula"), icone = $("#capsula-icone"), corpo = $("#capsula-corpo");
+  botao.hidden = false;
+
+  const estado = () => progresso.capsula; // do Firestore
+  const liberada = () => new Date() >= DATA_CASAMENTO;
+
+  const atualizarIcone = () => {
+    const c = estado();
+    icone.textContent = !c ? "✉" : liberada() ? "🎉" : "💌";
+  };
+  atualizarIcone();
+
+  const render = () => {
+    const c = estado();
+    if (!c) {
+      corpo.innerHTML = `<p class="capsula-intro">Escreva algo para Julia &amp; Junior — um desejo, uma memória ou um conselho. Vamos guardar sua mensagem lacrada até o dia do casamento.</p>
+        <textarea id="capsula-texto" maxlength="400" placeholder="Querida Julia e Junior..."></textarea>
+        <button id="capsula-selar" type="button">LACRAR CÁPSULA 🔏</button>`;
+      $("#capsula-selar").onclick = () => {
+        const texto = $("#capsula-texto").value.trim();
+        if (!texto) return;
+        const em = new Date().toISOString();
+        progresso.capsula = { texto, em };
+        iniciarFirebase().collection("capsulas").doc(grupo.id)
+          .set({ grupo: grupo.id, texto, em })
+          .catch((erro) => { console.error(erro); progresso.capsula = null; render(); mostrarAvisoCapsula(); });
+        atualizarIcone();
+        render();
+        petalas(18);
+      };
+    } else if (!liberada()) {
+      const falta = DATA_CASAMENTO - new Date();
+      const d = Math.max(0, Math.floor(falta / 864e5));
+      corpo.innerHTML = `<div class="capsula-lacrada">
+        <div class="lacre">🔏</div>
+        <p>Sua cápsula está lacrada e será aberta automaticamente no dia do casamento.</p>
+        <p class="capsula-contagem">Faltam <b>${d}</b> dia${d === 1 ? "" : "s"}.</p>
+      </div>`;
+    } else {
+      corpo.innerHTML = `<div class="capsula-aberta">
+        <p class="capsula-selo">✦ Chegou o grande dia! ✦</p>
+        <blockquote>${c.texto}</blockquote>
+        <p class="capsula-data">Escrita em ${new Date(c.em).toLocaleDateString("pt-BR")}</p>
+      </div>`;
+      petalas(24);
+    }
+  };
+
+  botao.onclick = () => { render(); $("#capsula").showModal(); };
+  $("#fechar-capsula").onclick = () => $("#capsula").close();
+}
+
+// Contagem regressiva em "cartões" (dias, horas, minutos e segundos), ao vivo
+let cronometro;
+function contagem() {
+  const el = $("#contagem");
+  const data = DATA_CASAMENTO.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  el.innerHTML = `<p class="contagem-titulo">Faltam para o nosso grande dia</p>
+    <div class="contagem-relogio" role="timer" aria-label="Contagem regressiva para o casamento">
+      ${[["d", "dias"], ["h", "horas"], ["m", "minutos"], ["s", "segundos"]].map(([k, r], i) =>
+        `${i ? '<span class="contagem-sep" aria-hidden="true">✦</span>' : ""}<div class="un"><span class="num" data-k="${k}">00</span><span class="rot">${r}</span></div>`).join("")}
+    </div>
+    <p class="contagem-data">${data.charAt(0).toUpperCase() + data.slice(1)}</p>`;
+  const nums = {};
+  el.querySelectorAll(".num").forEach((n) => (nums[n.dataset.k] = n));
+  const pad = (n) => String(n).padStart(2, "0");
+  const atualizar = () => {
+    const falta = DATA_CASAMENTO - new Date();
+    if (falta <= 0) {
+      el.classList.add("chegou");
+      el.innerHTML = `<p class="contagem-titulo">Chegou o grande dia</p><p class="contagem-festa">✦ Hoje é dia de celebrar ✦</p>`;
+      clearInterval(cronometro);
+      return;
+    }
+    const v = { d: Math.floor(falta / 864e5), h: Math.floor((falta % 864e5) / 36e5), m: Math.floor((falta % 36e5) / 6e4), s: Math.floor((falta % 6e4) / 1e3) };
+    for (const k in v) {
+      const novo = k === "d" && v.d > 99 ? String(v.d) : pad(v[k]);
+      if (nums[k].textContent === novo) continue;
+      nums[k].textContent = novo;
+      if (!calmo) { nums[k].classList.remove("tic"); void nums[k].offsetWidth; nums[k].classList.add("tic"); }
+    }
+  };
+  atualizar();
+  el.hidden = false;
+  clearInterval(cronometro);
+  cronometro = setInterval(atualizar, 1000);
+}
+
+// Botões "salvar na agenda": link do Google Agenda e link direto para Apple/iOS (sem baixar arquivo .ics)
+function agendaDoEvento(temFimDeSemana) {
+  const box = $("#agendar");
+  const ymd = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  const dia = (n) => new Date(DATA_CASAMENTO.getFullYear(), DATA_CASAMENTO.getMonth(), DATA_CASAMENTO.getDate() + n);
+  const ini = ymd(dia(temFimDeSemana ? -1 : 0)), fim = ymd(dia(temFimDeSemana ? 2 : 1)); // o fim do dia inteiro é exclusivo
+  const titulo = "Casamento Julia & Junior", local = SITE.endereco;
+  const google = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(titulo)}&dates=${ini}/${fim}&location=${encodeURIComponent(local)}`;
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Julia e Junior//Casamento//PT", "BEGIN:VEVENT", `UID:casamento-${ini}@juliaejunior`, `DTSTAMP:${ymd(new Date())}T000000Z`,
+    `DTSTART;VALUE=DATE:${ini}`, `DTEND;VALUE=DATE:${fim}`, `SUMMARY:${titulo}`, `LOCATION:${local.replace(/,/g, "\\,")}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  // Link direto (sem download forçado) para que iOS/Apple Calendar abra o convite de evento nativamente
+  const apple = `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
+  box.innerHTML = `<a class="agendar-btn" href="${google}" target="_blank" rel="noopener">Salvar no Google Agenda</a><a class="agendar-btn" id="agendar-ios" href="${apple}" rel="noopener">Adicionar à Agenda (iPhone)</a>`;
+  $("#agendar-ios").onclick = () => petalas(8);
+  box.hidden = false;
+}
+
+// Linha do tempo em aquarela (Nossa História)
+function linhaDoTempo(itens) {
+  return `<ol class="tempo">${itens.map(([ano, t]) => `<li><span class="ano">${ano}</span><span class="ponto"></span><span class="fato">${t}</span></li>`).join("")}</ol>`;
+}
+
+// Hashtag exibida no rodapé (apenas decorativa, sem ação de copiar)
+function hashtagRodape() {
+  const el = $("#hashtag");
+  if (!SITE.hashtag) { el.hidden = true; return; }
+  el.textContent = SITE.hashtag;
+}
+
+function avisoFlutuante(el, msg) {
+  const d = criar("span", msg, "flutua");
+  el.style.position = "relative";
+  el.append(d);
+  setTimeout(() => d.remove(), 1600);
+}
+
+// Botão flutuante de voltar ao topo
+function botaoTopo() {
+  const b = $("#topo");
+  addEventListener("scroll", () => b.classList.toggle("ver", scrollY > 500), { passive: true });
+  b.onclick = () => scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// Menu: destaca a seção visível e mostra o progresso da leitura
+function navegacao() {
+  const links = [...document.querySelectorAll(".barra a")];
+  const alvos = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  const olho = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    links.forEach((a) => a.classList.toggle("ativo", a.getAttribute("href") === "#" + e.target.id));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  alvos.forEach((el) => olho.observe(el));
+
+  const progresso = document.querySelector(".progresso");
+  addEventListener("scroll", () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progresso.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  }, { passive: true });
+}
+
+// ===== Ampliar foto ao tocar (com X para fechar) =====
+function ampliarFoto(src, alt) {
+  let z = document.getElementById("zoom");
+  if (!z) {
+    z = document.createElement("dialog");
+    z.id = "zoom";
+    z.innerHTML = '<button type="button" class="zoom-x" aria-label="Fechar foto">×</button><img alt="">';
+    z.addEventListener("click", (e) => { if (e.target === z || e.target.closest(".zoom-x")) z.close(); });
+    document.body.append(z);
+  }
+  const img = z.querySelector("img");
+  img.src = src; img.alt = alt || "";
+  z.showModal();
+}
+document.addEventListener("click", (e) => {
+  const img = e.target.closest(".fotos-resort img, .fotos-mural img");
+  if (img && img.getAttribute("src")) ampliarFoto(img.src, img.alt);
+});
+
+function abrirSecao(s) {
+  $("#secao-titulo").textContent = s.nome;
+  // remove ações (ex.: "Abrir no Google Maps") deixadas por uma seção aberta antes,
+  // para que apareçam só na aba que realmente tem relação com elas
+  document.querySelectorAll("#secao .secao-acoes").forEach((el) => el.remove());
+  const nos = [
+    ...(s.texto || []).map((t) => criar("p", t)),
+    ...(s.perguntas || []).map(([q, r]) => {
+      const d = document.createElement("details");
+      d.append(criar("summary", q), criar("p", r));
+      return d;
+    })
+  ];
+  if (s.fotos) {
+    const grade = criar("div", "", "fotos-resort");
+    s.fotos.forEach((src, i) => {
+      const fig = criar("figure", "", "foto-resort");
+      const img = document.createElement("img");
+      img.alt = `${s.nome} — foto ${i + 1}`;
+      img.loading = "lazy";
+      // sem arquivo ainda: o quadro tracejado com o número fica no lugar
+      img.onerror = () => { img.remove(); fig.classList.add("vazia"); fig.textContent = i + 1; };
+      img.src = src;
+      fig.append(img);
+      grade.append(fig);
+    });
+    nos.push(grade);
+  }
+  if (s.linha) {
+    const div = document.createElement("div");
+    div.innerHTML = linhaDoTempo(s.linha);
+    nos.push(div.firstChild);
+  }
+  $("#secao-texto").replaceChildren(...nos);
+  if (s.link) {
+    const acoes = criar("div", "", "secao-acoes");
+    const a = criar("a", s.link[0], "mapa");
+    a.href = s.link[1]; a.target = "_blank"; a.rel = "noopener";
+    acoes.append(a);
+    $("#secao-texto").after(acoes);
+  }
+  $("#secao").showModal();
+}
+$("#fechar").onclick = () => $("#secao").close();
+$("#sair").onclick = () => location.reload();

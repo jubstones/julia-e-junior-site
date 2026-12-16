@@ -1,0 +1,42 @@
+/* ===== PALETA DA CELEBRAÇÃO: editorial, elegante, no tom do convite ===== */
+#paleta{margin:auto;width:min(92vw,560px);max-height:90dvh;padding:0;border-radius:6px 6px 26px 26px;text-align:left;color:var(--burgundy);background:var(--ivory);border:1px solid var(--terracotta);overflow:hidden}
+#paleta::before{display:none}
+#paleta[open]{animation:abrir .5s cubic-bezier(.2,.7,.2,1) both}
+#paleta::backdrop{background:rgba(38,63,83,.62)}
+#paleta-corpo{display:flex;flex-direction:column;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
+
+.pa-capa{padding:32px 28px 24px;text-align:center;color:var(--ivory);background:radial-gradient(120% 90% at 50% 0%,#8a3646 0%,var(--burgundy) 55%,#5a1d29 100%)}
+.pa-kicker{font-size:11px;letter-spacing:.38em;text-transform:uppercase;opacity:.85;margin-bottom:8px}
+#paleta-titulo{font-style:italic;font-weight:400;font-size:clamp(28px,6vw,40px);line-height:1.1;margin:0 0 10px}
+.pa-capa p:last-child{font-size:16px;line-height:1.35;opacity:.92}
+
+/* faixa com as seis cores, como um leque de amostras de tinta */
+.pa-faixa{display:flex;height:86px;flex:none}
+.pa-faixa i{flex:1}
+
+.pa-lista{list-style:none;padding:8px 26px 4px}
+.pa-lista li{display:flex;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid rgba(135,146,122,.5);animation:surgir .5s var(--d,0ms) both}
+.pa-lista li:last-child{border-bottom:0}
+.pa-bolinha{flex:none;width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(118,43,58,.18),0 4px 10px rgba(118,43,58,.15)}
+.pa-lista strong{display:inline-block;font-weight:500;font-size:19px;letter-spacing:.02em;margin-right:10px}
+.pa-hex{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--rust)}
+.pa-lista p{font-size:15px;line-height:1.35;color:var(--navy);margin-top:3px}
+
+.pa-rodape{padding:18px 26px 4px;font-style:italic;font-size:14px;line-height:1.4;text-align:center;color:var(--navy)}
+.pa-acoes{display:flex;justify-content:center;padding:16px 26px calc(24px + env(safe-area-inset-bottom,0px))}
+.pa-acoes button{width:auto;height:auto;margin:0;padding:12px 30px;font:inherit;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--ivory);background:var(--burgundy);border:0;border-radius:99px;cursor:pointer}
+
+.pa-abrir{display:inline-flex;align-items:center;gap:10px;margin-top:18px;width:auto;height:auto;padding:14px 26px;font:inherit;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--ivory);background:var(--rust);border:0;border-radius:99px;cursor:pointer;box-shadow:0 8px 18px rgba(118,43,58,.25);transition:transform .2s,background .2s}
+.pa-abrir:hover{background:#8a4530;transform:translateY(-2px)}
+
+/* CELULAR: tela toda, com rolagem própria e área segura */
+@media (max-width:600px){
+  #paleta{position:fixed;inset:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;border:0}
+  #paleta-corpo{max-height:100dvh;height:100dvh}
+  .pa-capa{padding:calc(26px + env(safe-area-inset-top,0px)) 20px 20px}
+  #paleta-titulo{font-size:28px}
+  .pa-faixa{height:64px}
+  .pa-lista{padding:6px 20px 4px}
+  .pa-bolinha{width:38px;height:38px}
+  .pa-lista strong{font-size:17px}
+}

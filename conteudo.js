@@ -1,0 +1,144 @@
+// ===== PÁGINA OFICIAL: EDITE TEXTOS E DATAS AQUI =====
+// Data do sábado — o dia da cerimônia e recepção (mês começa em 0: 3 = abril).
+// CONFIRME O ANO: usada na contagem regressiva e para liberar a cápsula do tempo.
+const DATA_CASAMENTO = new Date(2027, 3, 29);
+
+const SITE = {
+  subtitulo: "NOSSO CASAMENTO",
+  versiculo: {
+    texto: "Por isso, o homem deixa o seu pai e a sua mãe e se une à sua mulher, tornando-se os dois uma só carne.",
+    ref: "Gênesis 2:24"
+  },
+  hashtag: "#JuliaEJuniorSeAmam",
+  endereco: "Itamambuca Eco Resort — Ubatuba, SP",
+  // Número de WhatsApp dos noivos (com código do país, só dígitos, ex: "5511999999999").
+  // Se preencher, depois de confirmar presença aparece um link pronto para avisar
+  // de verdade por WhatsApp — sem isso, a confirmação fica só salva no celular do
+  // convidado e nunca chega até vocês.
+  whatsapp: "",
+  // Firebase (veja COMO-CONFIGURAR-FIREBASE.txt). Preencha com os dados do seu projeto.
+  firebase: {
+    apiKey: "AIzaSyA1SGp6G1PEQd6T_lg9Dh3Qc-k_XblDJvU",
+    authDomain: "jesusjuniorjulia.firebaseapp.com",
+    projectId: "jesusjuniorjulia",
+    storageBucket: "jesusjuniorjulia.firebasestorage.app",
+    messagingSenderId: "395697020013",
+    appId: "1:395697020013:web:5008b03c52e330dd5f3364"
+  },
+  abertura: "Com muito carinho,",
+  // ===== CORTEJO: textos da surpresa de padrinhos e madrinhas =====
+  // {nome} vira o nome da pessoa; {titulo} vira "madrinha" ou "padrinho" ({Titulo} com inicial maiúscula); {nosso} vira "nossa" ou "nosso"; {data} = dia do aceite.
+  // (TEXTOS PROVISÓRIOS — troque pelos de vocês, ou use textoPadrinho em dados.js por pessoa)
+  cortejo: {
+    provocacao: "Achou mesmo que seria apenas um convidado comum, {nome}?",
+    continuar: "Continuar",
+    selo: "J&J",
+    titulo: "Um convite muito especial",
+    convite: [
+      "{nome}, entre tantas pessoas queridas, escolhemos você para estar ao nosso lado no dia mais importante das nossas vidas.",
+      "Queremos que você seja {nosso} {titulo}. Sua história com a gente tornou este pedido inevitável."
+    ],
+    pergunta: "Você aceita?",
+    aceitar: "Aceito com todo o coração",
+    conversar: "Preciso conversar com vocês",
+    conversarMsg: "Oi! Aqui é {nome}. Recebi o convite para ser {titulo} e preciso conversar com vocês. 💛",
+    confirmado: "Você aceitou ser {nosso} {titulo} em {data}.",
+    obrigado: "Obrigado por dizer sim, {nome}. Vamos viver cada instante desse caminho juntos.",
+    fechar: "Fechar",
+    conversando: "Combinado! Vamos esperar a sua mensagem. 💛",
+    suspense: "Hmm… tem algo no ar",
+    // quando o convite tem 2 ou mais padrinhos/madrinhas (casal), a surpresa só abre depois que
+    // TODOS confirmarem presença, e vale o texto abaixo (a mulher é citada primeiro).
+    // {nome} = "Jennifer e Emanuel"; {titulo} = "padrinhos"/"madrinhas"; {nosso} = "nossos"/"nossas".
+    // (TEXTOS PROVISÓRIOS — troque pelos de vocês)
+    casal: {
+      provocacao: "Acharam mesmo que seriam apenas convidados comuns, {nome}?",
+      convite: [
+        "{nome}, entre tantas pessoas queridas, escolhemos vocês para estar ao nosso lado no dia mais importante das nossas vidas.",
+        "Queremos que vocês sejam {nosso} {titulo}. A história de vocês com a gente tornou este pedido inevitável."
+      ],
+      pergunta: "Vocês aceitam?",
+      aceitar: "Aceitamos com todo o coração",
+      conversar: "Precisamos conversar com vocês",
+      conversarMsg: "Oi! Aqui é {nome}. Recebemos o convite para sermos {titulo} e precisamos conversar com vocês. 💛",
+      confirmado: "Vocês aceitaram ser {nosso} {titulo} em {data}.",
+      obrigado: "Obrigado por dizerem sim, {nome}. Vamos viver cada instante desse caminho juntos.",
+      conversando: "Combinado! Vamos esperar a mensagem de vocês. 💛"
+    }
+  },
+  // cada grupo pode ter o seu próprio "convite" em dados.js
+  convite: {
+    um: "É um prazer imenso te convidar para viver conosco este tempo tão especial, cheio de comunhão, celebração e alegria.",
+    varios: "É um prazer imenso convidar vocês para viver conosco este tempo tão especial, cheio de comunhão, celebração e alegria."
+  },
+  // ===== PROGRAMAÇÃO: EDITE OS HORÁRIOS AQUI =====
+  // Datas provisórias, copiadas da imagem de referência. Confirme antes de enviar.
+  // Cada dia tem uma lista de "horarios" no formato [horário, atividade].
+  // Troque "A definir" pelo horário real assim que estiver combinado (ex.: "17h30").
+  // Para incluir uma atividade nova, copie uma linha; para tirar, apague a linha.
+  // Dica: também dá para preencher tudo pela aba "programacao" da planilha, sem
+  // mexer nestes arquivos (veja COMO-CONFIGURAR-A-PLANILHA.txt).
+  dias: {
+    sexta: {
+      data: "Sexta-feira, 28 de abril", faixa: "Início da experiência · 14h", titulo: "Chegada e Início da Experiência",
+      descricao: "A partir das 14h, a chegada de quem vai viver o fim de semana inteiro com a gente.",
+      resumo: "Chegada e Check-in", local: "(Itamambuca Eco Resort)",
+      momentos: [["sol","Chegada e acolhida"],["talher","Welcome drink"],["onda","Lazer livre"],["arvore","Descanso"]],
+      horarios: [
+        ["14h", "Chegada e check-in dos hóspedes"],
+        ["A definir", "Welcome drink"],
+        ["A definir", "Jantar de boas-vindas"]
+      ]
+    },
+    sabado: {
+      data: "Sábado, 29 de abril", faixa: "Cerimônia e recepção", titulo: "O Nosso Casamento",
+      descricao: "A celebração do nosso sim — cerimônia e recepção.",
+      resumo: "Cerimônia e Recepção", local: "(Itamambuca Eco Resort)",
+      momentos: [["aliancas","Cerimônia"],["jantar","Jantar"],["musica","Celebração"],["brilho","Festa"]],
+      horarios: [
+        ["A definir", "Cerimônia"],
+        ["A definir", "Recepção e jantar"],
+        ["A definir", "Festa"]
+      ]
+    },
+    domingo: {
+      data: "Domingo, 30 de abril", faixa: "Encerramento e despedida", titulo: "Despedida",
+      descricao: "Encerramento da estadia e partida, com calma.",
+      resumo: "Encerramento", local: "(saída do resort)",
+      momentos: [["sol","Café da manhã"],["onda","Manhã livre"],["arvore","Despedida"]],
+      horarios: [
+        ["A definir", "Café da manhã"],
+        ["A definir", "Check-out"]
+      ]
+    }
+  },
+  aviso: {
+    titulo: "UM PEDIDO CARINHOSO",
+    texto: "A experiência completa (com a chegada na sexta-feira e a hospedagem no resort) foi preparada com muito carinho para um grupo restrito de pessoas muito especiais para nós. Por isso, pedimos que mantenha os detalhes dessa programação entre nós, preservando a surpresa para os demais convidados."
+  },
+  frase: { comFimDeSemana: "“Será uma alegria ter você conosco, do início ao fim.”", somenteSabado: "“Será uma alegria ter você conosco.”" },
+  // "permissao" limita a seção a quem tem aquela permissão em dados.js
+  secoes: [
+    { icone: "livro", nome: "Nossa História", texto: ["Em breve contaremos aqui a nossa história."],
+      linha: [
+        ["2019", "Nos conhecemos"],
+        ["2021", "Começamos a namorar"],
+        ["2027", "O pedido"],
+        ["2028", "O nosso \u201csim\u201d"]
+      ] },
+    { icone: "cama", nome: "Hospedagem", permissao: "hospedagem", grande: true, texto: ["As informações sobre a hospedagem serão publicadas em breve."],
+      // 8 espaços para fotos do resort: coloque as imagens em img/ com estes nomes
+      // (ex.: img/resort-1.jpg). Enquanto não existirem, aparece um quadro tracejado.
+      fotos: ["img/resort-1.jpg","img/resort-2.jpg","img/resort-3.jpg","img/resort-4.jpg","img/resort-5.jpg","img/resort-6.jpg","img/resort-7.jpg","img/resort-8.jpg"] },
+    { icone: "local", nome: "Como Chegar", texto: ["Itamambuca Eco Resort.", "As orientações de chegada serão publicadas em breve."], link: ["Abrir no Google Maps", "https://www.google.com/maps/search/?api=1&query=Itamambuca+Eco+Resort"] },
+    { icone: "cabide", nome: "Traje", paleta: true, texto: ["A orientação de traje será publicada em breve."],
+      // 4 espaços para fotos de referência de traje: salve em img/ como traje-1.jpg a traje-4.jpg
+      fotos: ["img/traje-1.jpg","img/traje-2.jpg","img/traje-3.jpg","img/traje-4.jpg"] },
+    { icone: "duvida", nome: "Dúvidas", perguntas: [
+      ["Posso levar acompanhante?", "O convite é válido para as pessoas nomeadas nele."],
+      ["Quando posso confirmar presença?", "A confirmação será aberta em breve."]
+    ]},
+    { icone: "brilho", nome: "Padrinhos e Madrinhas", permissao: "padrinhos", texto: ["Um espaço especial para vocês, em breve."] },
+    { icone: "musica", nome: "Participação Especial", permissao: "participacaoEspecial", texto: ["Os detalhes do louvor ou da palavra serão combinados em breve."] }
+  ]
+};

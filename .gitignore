@@ -1,0 +1,6 @@
+admin/senhas-convites.csv
+admin/chave-de-servico.json
+admin/node_modules/
+node_modules/
+*.csv
+.firebase/

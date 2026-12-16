@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-ancestors 'none'; base-uri 'self'; form-action 'none'">
+<title>Painel · Julia & Junior</title>
+<style>
+  :root{--burgundy:#762B3A;--ivory:#F6EFE5;--sage:#87927A;--navy:#263F53;--rust:#A6533B;--terracotta:#C6785D;--branco:#fffdf9}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,"Garamond",serif;background:var(--ivory);color:var(--navy);min-height:100vh}
+  h1,h2,h3{margin:0;font-weight:500;color:var(--burgundy)}
+  h1{font-size:22px;letter-spacing:.06em}
+  h2{font-size:20px;margin-bottom:14px}
+  button,select,input{font:inherit}
+  button{cursor:pointer;border:0;border-radius:99px;padding:9px 18px;background:var(--burgundy);color:var(--ivory);transition:transform .15s,opacity .2s}
+  button:hover{transform:translateY(-1px)}
+  button.leve{background:transparent;color:var(--burgundy);border:1px solid rgba(118,43,58,.4)}
+  button.perigo{background:var(--rust)}
+  button.verde{background:var(--sage)}
+  button:disabled{opacity:.5;cursor:default;transform:none}
+  input,select{padding:11px 14px;border:1px solid rgba(118,43,58,.5);border-radius:10px;background:var(--branco);color:var(--navy);width:100%}
+  input:focus,select:focus{outline:2px solid var(--terracotta);outline-offset:1px}
+  [hidden]{display:none!important}
+
+  /* LOGIN */
+  .login{max-width:380px;margin:12vh auto;padding:34px 26px;background:var(--branco);border-radius:22px;box-shadow:0 12px 30px rgba(118,43,58,.14);border-top:5px solid var(--terracotta);text-align:center}
+  .login form{display:grid;gap:12px;margin-top:20px;text-align:left}
+  .login .sub{font-style:italic;color:var(--sage);margin:6px 0 0}
+  .erro{color:var(--rust);min-height:1.2em;font-size:14px;margin:0;text-align:center}
+
+  /* TOPO */
+  header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 22px;background:var(--branco);border-bottom:3px solid var(--terracotta);box-shadow:0 4px 14px rgba(118,43,58,.08)}
+  .quem{display:flex;align-items:center;gap:10px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--burgundy);color:var(--ivory);display:flex;align-items:center;justify-content:center;font-size:17px}
+  .quem small{display:block;color:var(--sage);font-size:12px}
+
+  nav{display:flex;flex-wrap:wrap;gap:8px;padding:16px 22px 0}
+  nav button{background:transparent;color:var(--burgundy);border:1px solid rgba(118,43,58,.35)}
+  nav button.ativa{background:var(--burgundy);color:var(--ivory);border-color:var(--burgundy)}
+
+  main{padding:18px 22px 60px;max-width:1200px;margin:0 auto}
+
+  /* INDICADORES */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px}
+  .card-num{background:var(--branco);border-radius:16px;padding:16px 18px;box-shadow:0 6px 16px rgba(118,43,58,.08);position:relative;overflow:hidden;border-top:4px solid var(--terracotta)}
+  .card-num.v{border-top-color:var(--sage)}
+  .card-num.b{border-top-color:var(--burgundy)}
+  .card-num.n{border-top-color:var(--navy)}
+  .card-num b{display:block;font-size:30px;color:var(--burgundy);font-weight:500}
+  .card-num span{font-size:13px;color:var(--navy)}
+  .card-num::after{content:"";position:absolute;right:-18px;bottom:-18px;width:70px;height:70px;border-radius:50%;background:rgba(198,120,93,.12)}
+
+  /* BARRA DE FERRAMENTAS */
+  .ferramentas{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+  .ferramentas input{flex:1 1 240px;max-width:360px}
+  .ferramentas select{flex:0 1 200px;max-width:220px}
+  .ferramentas .direita{margin-left:auto;display:flex;gap:8px}
+
+  /* TABELA */
+  .tabela{overflow-x:auto;background:var(--branco);border-radius:16px;box-shadow:0 6px 16px rgba(118,43,58,.08)}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{padding:11px 12px;border-bottom:1px solid rgba(135,146,122,.35);text-align:left;vertical-align:middle;white-space:nowrap}
+  th{background:#f8e2d3;color:var(--burgundy);font-weight:600;position:sticky;top:0}
+  tr:hover td{background:rgba(248,226,211,.35)}
+  .tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12.5px;background:#eef1ea;color:var(--navy)}
+  .tag.vai{background:rgba(135,146,122,.25);color:#3d4a35}
+  .tag.nao{background:rgba(166,83,59,.15);color:var(--rust)}
+  .tag.tres{background:rgba(118,43,58,.12);color:var(--burgundy)}
+  .tag.ok{background:rgba(135,146,122,.25)}
+  .tag.pend{background:rgba(198,120,93,.2);color:var(--rust)}
+  .vazio{font-style:italic;color:var(--sage);text-align:center;padding:24px}
+
+  /* CARTÕES (recados, músicas) */
+  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+  .item{background:var(--branco);border-radius:16px;padding:16px 18px;box-shadow:0 6px 16px rgba(118,43,58,.08);display:flex;flex-direction:column;gap:8px}
+  .item.oculto{opacity:.55}
+  .item .meta{font-size:12.5px;color:var(--sage)}
+  .item p{margin:0;white-space:pre-wrap;line-height:1.45}
+  .item .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+  .item .acoes button{padding:7px 14px;font-size:14px}
+
+  /* AVISO (toast) */
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--burgundy);color:var(--ivory);padding:12px 20px;border-radius:99px;box-shadow:0 10px 24px rgba(0,0,0,.25);transition:opacity .3s,transform .3s;pointer-events:none;z-index:20}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* CONFIRMAÇÃO */
+  dialog{border:none;border-radius:18px;padding:26px;max-width:380px;width:90vw;background:var(--branco);color:var(--navy);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  dialog::backdrop{background:rgba(38,63,83,.55)}
+  dialog h3{margin-bottom:8px}
+  dialog .botoes{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+
+  @media (max-width:640px){
+    header{padding:12px 16px}
+    main{padding:14px 14px 50px}
+    .ferramentas .direita{margin-left:0;width:100%}
+    .ferramentas input,.ferramentas select{max-width:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="entrar" class="login">
+  <h1>Painel</h1>
+  <p class="sub">Julia &amp; Junior</p>
+  <form id="form-entrar" autocomplete="on">
+    <input id="email" type="email" placeholder="E-mail" autocomplete="username" required>
+    <input id="senha" type="password" placeholder="Senha" autocomplete="current-password" required>
+    <button type="submit" id="btn-entrar">Entrar</button>
+    <p id="erro" class="erro" role="alert"></p>
+  </form>
+</div>
+
+<div id="painel" hidden>
+  <header>
+    <div class="quem">
+      <div class="avatar" id="avatar">♥</div>
+      <div><h1 id="saudacao">Painel</h1><small id="horario"></small></div>
+    </div>
+    <button id="sair" class="leve" type="button">Sair</button>
+  </header>
+
+  <nav id="abas">
+    <button type="button" class="ativa" data-aba="visao">Visão geral</button>
+    <button type="button" data-aba="confirmacoes">Confirmações</button>
+    <button type="button" data-aba="padrinhos">Padrinhos</button>
+    <button type="button" data-aba="recados">Recados</button>
+    <button type="button" data-aba="musicas">Músicas</button>
+  </nav>
+
+  <main>
+    <!-- VISÃO GERAL -->
+    <section id="visao">
+      <div class="cards" id="indicadores"></div>
+      <h2>Últimas movimentações</h2>
+      <div class="grade" id="ultimas"></div>
+    </section>
+
+    <!-- CONFIRMAÇÕES -->
+    <section id="confirmacoes" hidden>
+      <div class="ferramentas">
+        <input id="busca" type="search" placeholder="Buscar por nome ou grupo…" aria-label="Buscar">
+        <select id="filtro" aria-label="Filtrar">
+          <option value="todos">Todas as respostas</option>
+          <option value="vai">Vão</option>
+          <option value="nao">Não vão</option>
+          <option value="completa">Três dias</option>
+          <option value="sabado">Só sábado</option>
+          <option value="hospedados">Hospedados</option>
+        </select>
+        <div class="direita">
+          <button id="baixar" class="verde" type="button">Baixar planilha (CSV)</button>
+        </div>
+      </div>
+      <div class="tabela"><table>
+        <thead><tr><th>Grupo</th><th>Nome</th><th>Resposta</th><th>Participação</th><th>Hospedagem</th><th>Chegada sexta</th><th>Saída domingo</th><th>Padrinho/madrinha</th><th></th></tr></thead>
+        <tbody id="tab-confirmacoes"></tbody>
+      </table></div>
+    </section>
+
+    <!-- PADRINHOS -->
+    <section id="padrinhos" hidden>
+      <div class="ferramentas">
+        <input id="busca-padrinhos" type="search" placeholder="Buscar padrinho ou madrinha…" aria-label="Buscar padrinhos">
+      </div>
+      <div class="tabela"><table>
+        <thead><tr><th>Grupo</th><th>Nome</th><th>Padrinho/madrinha</th><th>Situação</th><th>Quando</th></tr></thead>
+        <tbody id="tab-padrinhos"></tbody>
+      </table></div>
+    </section>
+
+    <!-- RECADOS -->
+    <section id="recados" hidden>
+      <div class="ferramentas">
+        <select id="filtro-recados" aria-label="Filtrar recados">
+          <option value="todos">Todos os recados</option>
+          <option value="visiveis">Visíveis no site</option>
+          <option value="ocultos">Ocultos</option>
+        </select>
+      </div>
+      <div class="grade" id="lista-recados"></div>
+    </section>
+
+    <!-- MÚSICAS -->
+    <section id="musicas" hidden>
+      <div class="ferramentas">
+        <select id="filtro-musicas" aria-label="Filtrar músicas">
+          <option value="todos">Todas</option>
+          <option value="pendente">Pendentes</option>
+          <option value="aprovado">Aprovadas</option>
+          <option value="recusado">Recusadas</option>
+        </select>
+      </div>
+      <div class="grade" id="lista-musicas"></div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dialogo">
+  <h3 id="dialogo-titulo">Tem certeza?</h3>
+  <p id="dialogo-texto"></p>
+  <div class="botoes">
+    <button class="leve" type="button" id="dialogo-nao">Cancelar</button>
+    <button class="perigo" type="button" id="dialogo-sim">Confirmar</button>
+  </div>
+</dialog>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ===== CONFIGURAÇÃO (mesma do conteudo.js) =====
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA1SGp6G1PEQd6T_lg9Dh3Qc-k_XblDJvU",
+  authDomain: "jesusjuniorjulia.firebaseapp.com",
+  projectId: "jesusjuniorjulia",
+  storageBucket: "jesusjuniorjulia.firebasestorage.app",
+  messagingSenderId: "395697020013",
+  appId: "1:395697020013:web:5008b03c52e330dd5f3364"
+};
+// Só estas contas entram no painel (mesmos e-mails de firestore.rules)
+const DONOS = {
+  "juliadvmello20@gmail.com": "Julia",
+  "juniorlima.gjlj@gmail.com": "Junior"
+};
+const SESSAO_MINUTOS = 20; // sai sozinho depois de tanto tempo parado
+
+firebase.initializeApp(FIREBASE_CONFIG);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// ===== AJUDANTES =====
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ts = (t) => (t && t.toDate ? t.toDate() : null);
+const fmtData = (t) => { const d = ts(t); return d ? d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—"; };
+const simNao = (v) => (String(v).toLowerCase() === "sim" ? "Sim" : "—");
+const nomeDoDono = (email) => DONOS[(email || "").toLowerCase()];
+
+function avisar(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(avisar._t);
+  avisar._t = setTimeout(() => t.classList.remove("on"), 2600);
+}
+
+function perguntar(titulo, texto, rotuloSim = "Confirmar") {
+  return new Promise((resolve) => {
+    const d = $("#dialogo");
+    $("#dialogo-titulo").textContent = titulo;
+    $("#dialogo-texto").textContent = texto;
+    $("#dialogo-sim").textContent = rotuloSim;
+    const fechar = (valor) => { d.close(); resolve(valor); };
+    $("#dialogo-sim").onclick = () => fechar(true);
+    $("#dialogo-nao").onclick = () => fechar(false);
+    d.showModal();
+  });
+}
+
+// ===== ENTRAR / SAIR =====
+$("#form-entrar").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("#erro").textContent = "";
+  $("#btn-entrar").disabled = true;
+  try {
+    await auth.signInWithEmailAndPassword($("#email").value.trim(), $("#senha").value);
+  } catch (erro) {
+    $("#erro").textContent = "E-mail ou senha incorretos.";
+    $("#senha").value = "";
+  } finally {
+    $("#btn-entrar").disabled = false;
+  }
+});
+
+$("#sair").addEventListener("click", () => auth.signOut());
+
+// Sai sozinho se ficar parado (protege caso alguém use o computador depois)
+let timerSessao = null;
+function reiniciarSessao() {
+  clearTimeout(timerSessao);
+  timerSessao = setTimeout(() => {
+    avisar("Sessão encerrada por inatividade.");
+    auth.signOut();
+  }, SESSAO_MINUTOS * 60 * 1000);
+}
+["click", "keydown", "pointerdown", "scroll"].forEach((ev) => document.addEventListener(ev, () => {
+  if (!$("#painel").hidden) reiniciarSessao();
+}, { passive: true }));
+
+let pararOuvintes = [];
+function limparOuvintes() { pararOuvintes.forEach((f) => f()); pararOuvintes = []; }
+
+auth.onAuthStateChanged((user) => {
+  limparOuvintes();
+  clearTimeout(timerSessao);
+  const nome = user && nomeDoDono(user.email);
+  if (user && !nome) {
+    auth.signOut();
+    $("#erro").textContent = "Esta conta não tem acesso ao painel.";
+    return;
+  }
+  $("#entrar").hidden = !!user;
+  $("#painel").hidden = !user;
+  if (!user) { $("#senha").value = ""; return; }
+  $("#saudacao").textContent = `Olá, ${nome}`;
+  $("#avatar").textContent = nome[0];
+  reiniciarSessao();
+  ouvirTudo();
+});
+
+// relógio no topo
+setInterval(() => {
+  $("#horario").textContent = new Date().toLocaleString("pt-BR", { weekday: "long", day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" });
+}, 30000);
+$("#horario").textContent = new Date().toLocaleString("pt-BR", { weekday: "long", day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" });
+
+// ===== ABAS =====
+document.querySelectorAll("#abas button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll("#abas button").forEach((x) => x.classList.toggle("ativa", x === b));
+  document.querySelectorAll("main > section").forEach((s) => (s.hidden = s.id !== b.dataset.aba));
+}));
+
+// ===== ESTADO (dados em tempo real) =====
+const estado = { rsvp: [], padrinhos: [], mural: [], playlist: [] };
+
+function ouvirTudo() {
+  const ouvir = (colecao, ordenar) => db.collection(colecao).onSnapshot((snap) => {
+    estado[colecao] = snap.docs.map((d) => ({ ...d.data(), __id: d.id }))
+      .sort(ordenar || ((a, b) => String(a.nome).localeCompare(String(b.nome))));
+    desenhar();
+  }, (erro) => { console.error(erro); avisar("Erro ao carregar " + colecao); });
+
+  const porCriacao = (a, b) => (ts(b.criadoEm)?.getTime() || 0) - (ts(a.criadoEm)?.getTime() || 0);
+  pararOuvintes.push(ouvir("rsvp"));
+  pararOuvintes.push(ouvir("padrinhos"));
+  pararOuvintes.push(ouvir("mural", porCriacao));
+  pararOuvintes.push(ouvir("playlist", porCriacao));
+}
+
+// ===== DESENHAR =====
+function desenhar() {
+  desenharIndicadores();
+  desenharUltimas();
+  desenharConfirmacoes();
+  desenharPadrinhos();
+  desenharRecados();
+  desenharMusicas();
+}
+
+function contagens() {
+  const vao = estado.rsvp.filter((r) => r.resposta === "sim");
+  const naoVao = estado.rsvp.filter((r) => r.resposta === "nao");
+  const tres = vao.filter((r) => r.tipoParticipacao === "completa");
+  const hosp = vao.filter((r) => r.hospedagem === "sim");
+  const pad = estado.padrinhos;
+  return {
+    vao: vao.length, naoVao: naoVao.length, tres: tres.length, sabado: vao.length - tres.length,
+    hosp: hosp.length, sexta: vao.filter((r) => r.chegadaSexta === "sim").length,
+    domingo: vao.filter((r) => r.saidaDomingo === "sim").length,
+    aceitaram: pad.filter((p) => String(p.status).indexOf("Aceitou") === 0).length,
+    naoViram: pad.filter((p) => p.status === "Ainda não viu").length,
+    faltaAceitar: pad.filter((p) => String(p.status).indexOf("Viu") === 0 || p.status === "Quer conversar").length,
+    recados: estado.mural.length, recadosOcultos: estado.mural.filter((m) => !m.mostrar).length,
+    musicasPend: estado.playlist.filter((m) => m.status === "pendente").length,
+  };
+}
+
+function desenharIndicadores() {
+  const c = contagens();
+  const itens = [
+    ["v", c.vao, "Vão ao casamento"],
+    ["n", c.naoVao, "Não vão"],
+    ["b", c.tres, "Três dias (com hospedagem)"],
+    ["", c.sabado, "Só o sábado"],
+    ["", c.hosp, "Hospedados"],
+    ["", c.sexta, "Chegam na sexta"],
+    ["", c.domingo, "Saem no domingo"],
+    ["v", c.aceitaram, "Padrinhos que aceitaram"],
+    ["n", c.naoViram, "Padrinhos que não viram"],
+    ["b", c.faltaAceitar, "Viram, falta aceitar"],
+    ["", c.recados, "Recados no mural"],
+    ["", c.musicasPend, "Músicas pendentes"],
+  ];
+  $("#indicadores").innerHTML = itens.map(([cor, n, t]) =>
+    `<div class="card-num ${cor}"><b>${n}</b><span>${t}</span></div>`).join("");
+}
+
+function desenharUltimas() {
+  const ultimos = [
+    ...estado.rsvp.map((r) => ({ t: r.atualizadoEm, txt: `${r.nome} (${r.grupo}) — ${r.resposta === "sim" ? "vai" : "não vai"}` })),
+    ...estado.mural.map((m) => ({ t: m.criadoEm, txt: `Recado de ${m.nome}` })),
+    ...estado.playlist.map((m) => ({ t: m.criadoEm, txt: `Música sugerida: ${m.musica}` })),
+  ].filter((x) => ts(x.t)).sort((a, b) => ts(b.t) - ts(a.t)).slice(0, 8);
+  $("#ultimas").innerHTML = ultimos.length
+    ? ultimos.map((x) => `<div class="item"><div class="meta">${fmtData(x.t)}</div><p>${esc(x.txt)}</p></div>`).join("")
+    : `<p class="vazio">Ainda não chegou nenhuma movimentação.</p>`;
+}
+
+function filtrarRsvp() {
+  const q = $("#busca").value.trim().toLowerCase();
+  const f = $("#filtro").value;
+  return estado.rsvp.filter((r) => {
+    if (q && !`${r.nome} ${r.grupo}`.toLowerCase().includes(q)) return false;
+    if (f === "vai") return r.resposta === "sim";
+    if (f === "nao") return r.resposta === "nao";
+    if (f === "completa") return r.tipoParticipacao === "completa";
+    if (f === "sabado") return r.tipoParticipacao === "sabado";
+    if (f === "hospedados") return r.hospedagem === "sim";
+    return true;
+  });
+}
+
+function desenharConfirmacoes() {
+  const linhas = filtrarRsvp();
+  $("#tab-confirmacoes").innerHTML = linhas.length ? linhas.map((r) => `<tr>
+      <td>${esc(r.grupo)}</td>
+      <td><b>${esc(r.nome)}</b></td>
+      <td>${r.resposta === "sim" ? '<span class="tag vai">Vai</span>' : '<span class="tag nao">Não vai</span>'}</td>
+      <td>${r.tipoParticipacao === "completa" ? '<span class="tag tres">Três dias</span>' : r.tipoParticipacao === "sabado" ? "Só sábado" : "—"}</td>
+      <td>${simNao(r.hospedagem)}</td><td>${simNao(r.chegadaSexta)}</td><td>${simNao(r.saidaDomingo)}</td>
+      <td>${r.padrinho === "f" ? "Madrinha" : r.padrinho === "m" ? "Padrinho" : "—"}</td>
+      <td><button class="leve" type="button" data-apagar="rsvp" data-id="${esc(r.__id)}" data-nome="${esc(r.nome)}">Apagar</button></td>
+    </tr>`).join("")
+    : `<tr><td colspan="9" class="vazio">Nenhuma confirmação encontrada.</td></tr>`;
+}
+
+function desenharPadrinhos() {
+  const q = $("#busca-padrinhos").value.trim().toLowerCase();
+  const linhas = estado.padrinhos.filter((p) => !q || `${p.nome} ${p.grupo} ${p.padrinho}`.toLowerCase().includes(q));
+  $("#tab-padrinhos").innerHTML = linhas.length ? linhas.map((p) => {
+    const cls = String(p.status).indexOf("Aceitou") === 0 ? "ok" : "pend";
+    return `<tr><td>${esc(p.grupo)}</td><td><b>${esc(p.nome)}</b></td>
+      <td>${p.padrinho === "f" ? "Madrinha" : p.padrinho === "m" ? "Padrinho" : esc(p.padrinho)}</td>
+      <td><span class="tag ${cls}">${esc(p.status)}</span></td>
+      <td>${esc(p.data || fmtData(p.atualizadoEm))}</td></tr>`;
+  }).join("") : `<tr><td colspan="5" class="vazio">Nenhum registro encontrado.</td></tr>`;
+}
+
+function desenharRecados() {
+  const f = $("#filtro-recados").value;
+  const lista = estado.mural.filter((m) => f === "todos" || (f === "visiveis" ? m.mostrar : !m.mostrar));
+  $("#lista-recados").innerHTML = lista.length ? lista.map((m) => `
+    <div class="item ${m.mostrar ? "" : "oculto"}">
+      <div class="meta">${esc(m.nome)} · ${fmtData(m.criadoEm)} · ${m.mostrar ? "visível no site" : "oculto"}</div>
+      <p>${esc(m.texto)}</p>
+      <div class="acoes">
+        <button class="leve" type="button" data-mostrar="${esc(m.__id)}" data-valor="${!m.mostrar}">${m.mostrar ? "Ocultar" : "Mostrar no site"}</button>
+        <button class="perigo" type="button" data-apagar="mural" data-id="${esc(m.__id)}" data-nome="recado de ${esc(m.nome)}">Apagar</button>
+      </div></div>`).join("")
+    : `<p class="vazio">Nenhum recado aqui.</p>`;
+}
+
+function desenharMusicas() {
+  const f = $("#filtro-musicas").value;
+  const lista = estado.playlist.filter((m) => f === "todos" || m.status === f);
+  const rotulo = { pendente: "Pendente", aprovado: "Aprovada", recusado: "Recusada" };
+  $("#lista-musicas").innerHTML = lista.length ? lista.map((m) => `
+    <div class="item">
+      <div class="meta">${esc(m.nome)} · ${fmtData(m.criadoEm)} · <span class="tag ${m.status === "aprovado" ? "ok" : m.status === "pendente" ? "pend" : ""}">${rotulo[m.status] || esc(m.status)}</span></div>
+      <p><b>${esc(m.musica)}</b>${m.artista ? " — " + esc(m.artista) : ""}</p>
+      <div class="acoes">
+        <button class="verde" type="button" data-status="${esc(m.__id)}" data-valor="aprovado">Aprovar</button>
+        <button class="leve" type="button" data-status="${esc(m.__id)}" data-valor="recusado">Recusar</button>
+        <button class="perigo" type="button" data-apagar="playlist" data-id="${esc(m.__id)}" data-nome="${esc(m.musica)}">Apagar</button>
+      </div></div>`).join("")
+    : `<p class="vazio">Nenhuma sugestão aqui.</p>`;
+}
+
+// filtros ao vivo
+["#busca", "#filtro", "#busca-padrinhos", "#filtro-recados", "#filtro-musicas"].forEach((sel) =>
+  $(sel).addEventListener("input", desenhar));
+$("#filtro").addEventListener("change", desenhar);
+$("#filtro-recados").addEventListener("change", desenhar);
+$("#filtro-musicas").addEventListener("change", desenhar);
+
+// ===== AÇÕES =====
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  try {
+    if (b.dataset.mostrar !== undefined && b.dataset.mostrar !== "") {
+      await db.collection("mural").doc(b.dataset.mostrar).update({ mostrar: b.dataset.valor === "true" });
+      avisar(b.dataset.valor === "true" ? "Recado visível no site." : "Recado ocultado.");
+    }
+    if (b.dataset.status) {
+      await db.collection("playlist").doc(b.dataset.status).update({ status: b.dataset.valor });
+      avisar(b.dataset.valor === "aprovado" ? "Música aprovada." : "Música recusada.");
+    }
+    if (b.dataset.apagar) {
+      const ok = await perguntar("Apagar registro?", `Vai apagar: ${b.dataset.nome}. Não tem como desfazer.`, "Apagar");
+      if (ok) {
+        await db.collection(b.dataset.apagar).doc(b.dataset.id).delete();
+        avisar("Registro apagado.");
+      }
+    }
+  } catch (erro) {
+    console.error(erro);
+    avisar("Não consegui fazer isso agora. Tente de novo.");
+  }
+});
+
+// ===== EXPORTAR CSV (abre no Excel) =====
+$("#baixar").addEventListener("click", () => {
+  const linhas = filtrarRsvp();
+  if (!linhas.length) return avisar("Nada para baixar com esse filtro.");
+  const cab = ["Grupo", "Nome", "Resposta", "Participação", "Hospedagem", "Chegada sexta", "Saída domingo", "Padrinho/madrinha"];
+  const celula = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const corpo = linhas.map((r) => [
+    r.grupo, r.nome,
+    r.resposta === "sim" ? "Vai" : "Não vai",
+    r.tipoParticipacao === "completa" ? "Três dias" : r.tipoParticipacao === "sabado" ? "Só sábado" : "",
+    simNao(r.hospedagem), simNao(r.chegadaSexta), simNao(r.saidaDomingo),
+    r.padrinho === "f" ? "Madrinha" : r.padrinho === "m" ? "Padrinho" : ""
+  ].map(celula).join(";"));
+  const csv = "\uFEFF" + [cab.map(celula).join(";"), ...corpo].join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `confirmacoes-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+</script>
+</body>
+</html>
