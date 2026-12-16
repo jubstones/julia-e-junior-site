@@ -113,7 +113,7 @@ const SITE = {
     }
   },
   aviso: {
-    titulo: "UM PEDIDO CARINHOSO",
+    titulo: "UM PEDIDO CARINHOSORRRR",
     texto: "A experiência completa (com a chegada na sexta-feira e a hospedagem no resort) foi preparada com muito carinho para um grupo restrito de pessoas muito especiais para nós. Por isso, pedimos que mantenha os detalhes dessa programação entre nós, preservando a surpresa para os demais convidados."
   },
   frase: { comFimDeSemana: "“Será uma alegria ter você conosco, do início ao fim.”", somenteSabado: "“Será uma alegria ter você conosco.”" },
