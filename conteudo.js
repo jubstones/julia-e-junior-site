@@ -28,9 +28,12 @@ const SITE = {
   abertura: "Com muito carinho,",
   // ===== CORTEJO: textos da surpresa de padrinhos e madrinhas =====
   // {nome} vira o nome da pessoa; {titulo} vira "madrinha" ou "padrinho" ({Titulo} com inicial maiúscula); {nosso} vira "nossa" ou "nosso"; {data} = dia do aceite.
+  // GÊNERO: cada pessoa em dados.js pode ter genero: "f" ou "m". Estes marcadores se ajustam sozinhos:
+  // {Obrigado} (obrigado/obrigada/obrigados/obrigadas), {convidado}, {Querido}, {bemvindo}, {especial}, {nosso}.
+  // Use-os também em saudacao, carinho e mensagem (dados.js) para o texto acompanhar o gênero de cada convidado.
   // (TEXTOS PROVISÓRIOS — troque pelos de vocês, ou use textoPadrinho em dados.js por pessoa)
   cortejo: {
-    provocacao: "Achou mesmo que seria apenas um convidado comum, {nome}?",
+    provocacao: "Achou mesmo que seria só mais um convite, {nome}?",
     continuar: "Continuar",
     selo: "J&J",
     titulo: "Um convite muito especial",
@@ -43,7 +46,7 @@ const SITE = {
     conversar: "Preciso conversar com vocês",
     conversarMsg: "Oi! Aqui é {nome}. Recebi o convite para ser {titulo} e preciso conversar com vocês. 💛",
     confirmado: "Você aceitou ser {nosso} {titulo} em {data}.",
-    obrigado: "Obrigado por dizer sim, {nome}. Vamos viver cada instante desse caminho juntos.",
+    obrigado: "{Obrigado} por dizer sim, {nome}. Vamos viver cada instante desse caminho juntos.",
     // contagem regressiva para o casamento ({dias} = dias que faltam). Apague se não quiser.
     contagem: "Faltam {dias} dias para o grande dia.",
     fechar: "Fechar",
@@ -54,7 +57,7 @@ const SITE = {
     // {nome} = "Jennifer e Emanuel"; {titulo} = "padrinhos"/"madrinhas"; {nosso} = "nossos"/"nossas".
     // (TEXTOS PROVISÓRIOS — troque pelos de vocês)
     casal: {
-      provocacao: "Acharam mesmo que seriam apenas convidados comuns, {nome}?",
+      provocacao: "Acharam mesmo que seria só mais um convite, {nome}?",
       convite: [
         "{nome}, entre tantas pessoas queridas, escolhemos vocês para estar ao nosso lado no dia mais importante das nossas vidas.",
         "Queremos que vocês sejam {nosso} {titulo}. A história de vocês com a gente tornou este pedido inevitável."
@@ -64,7 +67,7 @@ const SITE = {
       conversar: "Precisamos conversar com vocês",
       conversarMsg: "Oi! Aqui é {nome}. Recebemos o convite para sermos {titulo} e precisamos conversar com vocês. 💛",
       confirmado: "Vocês aceitaram ser {nosso} {titulo} em {data}.",
-      obrigado: "Obrigado por dizerem sim, {nome}. Vamos viver cada instante desse caminho juntos.",
+      obrigado: "{Obrigado} por dizerem sim, {nome}. Vamos viver cada instante desse caminho juntos.",
       conversando: "Combinado! Vamos esperar a mensagem de vocês. 💛"
     }
   },

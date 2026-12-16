@@ -26,6 +26,45 @@ const ICONES = {
   cadeado:'<path d="M6 14h20v15H6zM10 14V9a6 6 0 0 1 12 0v5M16 20v4"/>'
 };
 const icone = (n) => `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true">${ICONES[n]}</svg>`;
+// ===== GÊNERO: a linguagem do site acompanha o gênero de cada convidado =====
+// Cada pessoa do convite pode ter `genero: "f" | "m"` em dados.js. Se faltar, vale o campo
+// `padrinho` (mesma regra) e, sem nenhum dos dois, o masculino.
+// No grupo: se todas as pessoas forem mulheres, a forma fica no feminino (plural se forem várias);
+// se houver algum homem, vale o masculino, como manda a gramática.
+const generoF = (p) => /^f/i.test(String(p?.genero || p?.padrinho || ""));
+// Troca os marcadores pela forma certa: {Querido} {obrigado} {convidado} {bemvindo} {nosso} {especial}.
+// Marcadores desconhecidos (ex.: {nome}) ficam como estão, para serem tratados depois.
+function adaptarGenero(texto, pessoas) {
+  if (typeof texto !== "string" || !texto.includes("{")) return texto;
+  const lista = pessoas && pessoas.length ? pessoas : [{}];
+  const plural = lista.length > 1;
+  const fem = lista.every(generoF);
+  const fim = plural ? (fem ? "as" : "os") : (fem ? "a" : "o");
+  const formas = {
+    querido: `querid${fim}`,
+    obrigado: `obrigad${fim}`,
+    convidado: `convidad${fim}`,
+    bemvindo: `bem-vind${fim}`,
+    nosso: `noss${fim}`,
+    especial: plural ? "especiais" : "especial"
+  };
+  return texto.replace(/\{(\w+)\}/g, (marca, chave) => {
+    const forma = formas[chave.toLowerCase()];
+    if (!forma) return marca;
+    return chave[0] === chave[0].toUpperCase() ? forma.charAt(0).toUpperCase() + forma.slice(1) : forma;
+  });
+}
+// Aplica os marcadores aos textos do convite que vêm do banco (saudação, carinho, mensagem)
+// e à frase da carta de abertura. Chamada logo depois do login (script.js).
+function adaptarGrupo(g) {
+  const pessoas = g.pessoas || [];
+  g.saudacao = adaptarGenero(g.saudacao, pessoas);
+  g.carinho = adaptarGenero(g.carinho, pessoas);
+  g.convite = adaptarGenero(g.convite, pessoas);
+  if (Array.isArray(g.mensagem)) g.mensagem = g.mensagem.map((t) => adaptarGenero(t, pessoas));
+  const frase = document.querySelector("#env-carta em");
+  if (frase) frase.textContent = adaptarGenero(`${pessoas.length > 1 ? "vocês são" : "você é"} {nosso} {convidado} {especial}`, pessoas);
+}
 // pessoas do grupo que têm a permissão
 const com = (p) => grupo.pessoas.filter((x) => x[p]);
 // escapa texto digitado pelos convidados antes de inserir no HTML (mural, playlist)
@@ -322,8 +361,8 @@ function cortejo() {
   const dlg = $("#cortejo"), corpo = $("#cortejo-corpo");
 
   const unir = (l) => l.length > 1 ? l.slice(0, -1).join(", ") + " e " + l[l.length - 1] : l[0];
-  const soMulheres = alvos.every((p) => p.padrinho === "f");
-  const generoDe = (p) => p.padrinho === "f"
+  const soMulheres = alvos.every(generoF);
+  const generoDe = (p) => generoF(p)
     ? { titulo: "madrinha", Titulo: "Madrinha", nosso: "nossa" }
     : { titulo: "padrinho", Titulo: "Padrinho", nosso: "nosso" };
   const generoTodos = plural
@@ -331,7 +370,8 @@ function cortejo() {
     : generoDe(alvos[0]);
   const dataCurta = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
   const aceitou = () => alvos.every((p) => estado[p.nome]?.aceitouEm);
-  const fmt = (t) => t.replace(/\{(\w+)\}/g, (m, k) => {
+  // primeiro os marcadores de gênero (pelos padrinhos), depois nome, título, data etc.
+  const fmt = (t) => adaptarGenero(t, alvos).replace(/\{(\w+)\}/g, (m, k) => {
     const dias = Math.max(0, Math.ceil((DATA_CASAMENTO - new Date()) / 86400000));
     const v = { nome: unir(alvos.map((p) => p.nome)), ...generoTodos, dias, data: estado[alvos[0].nome]?.aceitouEm ? dataCurta(estado[alvos[0].nome].aceitouEm) : "" }[k];
     return v ?? m;
@@ -364,6 +404,7 @@ function cortejo() {
 
   // ----- pop-up -----
   function abrir(etapa) {
+    esconderSelo();
     const botao = (txt, classe, fn) => { const b = criar("button", txt, classe); b.type = "button"; b.onclick = fn; return b; };
     const fechar = () => dlg.close();
     const nos = [];
@@ -371,7 +412,8 @@ function cortejo() {
       nos.push(cera("✦"), criar("p", fmt(C.provocacao), "cortejo-frase"), botao(C.continuar, "", () => abrir("convite")));
     } else if (etapa === "convite") {
       const h = criar("h3", fmt(C.titulo)); h.id = "cortejo-titulo";
-      const textos = (!plural && alvos[0].textoPadrinho) || C.convite;
+      // textoPadrinho pode ser um texto só ou uma lista de parágrafos
+      const textos = [].concat((!plural && alvos[0].textoPadrinho) || C.convite);
       nos.push(cera("✦", true), h, ...textos.map((t) => criar("p", fmt(t), "cortejo-texto")),
         criar("p", fmt(C.pergunta), "cortejo-pergunta"),
         botao(C.aceitar, "cortejo-sim", () => {
@@ -405,36 +447,47 @@ function cortejo() {
     }
   }
 
-  // ----- suspense: um selo pulsando na tela enquanto a surpresa "se prepara" -----
+  // ----- selo de suspense: aparece depois da confirmação de presença -----
+  // É um botão: quem fechar o convite sem aceitar encontra o selo de novo para voltar.
+  // Na primeira vez a provocação abre sozinha depois de ESPERA ms. Depois disso a surpresa
+  // não se repete (nem a cada troca de resposta no RSVP); o selo só fica disponível.
   const ESPERA = 5000;
-  let espera = null;
-  function suspense() {
-    let el = $("#suspense-cortejo");
-    if (!el) {
-      el = document.createElement("div");
-      el.id = "suspense-cortejo"; el.setAttribute("role", "status");
-      document.body.append(el);
+  let espera = null, pilula = null;
+  const prontos = () => {
+    const rs = progresso.rsvp;
+    return alvos.every((p) => rs[p.nome]?.opcao && rs[p.nome].opcao !== "nao");
+  };
+  const viuAlgum = () => alvos.some((p) => estado[p.nome]?.viuEm);
+  function esconderSelo() { if (pilula) pilula.hidden = true; }
+  function mostrarSelo(aoTocar) {
+    pilula = pilula || document.getElementById("suspense-cortejo");
+    if (!pilula) {
+      pilula = document.createElement("button");
+      pilula.type = "button";
+      pilula.id = "suspense-cortejo";
+      document.body.append(pilula);
     }
-    el.replaceChildren(cera("✦"), criar("span", C0.suspense));
-    el.hidden = false;
-    return el;
+    pilula.replaceChildren(cera("✦"), criar("span", C0.suspense));
+    pilula.onclick = () => { clearTimeout(espera); aoTocar(); };
+    pilula.hidden = false;
   }
+  // quem já viu a provocação volta direto ao convite; quem não viu, começa pela provocação
+  const voltar = () => abrir(viuAlgum() ? "convite" : "provocacao");
 
   cortejoApi = {
-    // quando há casal, espera TODOS confirmarem presença (e ninguém recusar) antes do suspense
     depoisDaConfirmacao() {
       clearTimeout(espera);
-      const rs = progresso.rsvp;
-      const ok = alvos.every((p) => rs[p.nome]?.opcao && rs[p.nome].opcao !== "nao");
-      const el = $("#suspense-cortejo"); if (el) el.hidden = true;
-      if (!ok || aceitou()) return;
-      suspense();
-      espera = setTimeout(() => {
-        $("#suspense-cortejo").hidden = true;
-        if (!dlg.open) abrir("provocacao");
-      }, ESPERA);
+      esconderSelo();
+      if (!prontos() || aceitou()) return;
+      if (viuAlgum()) return mostrarSelo(voltar);
+      mostrarSelo(voltar);
+      espera = setTimeout(() => { if (!dlg.open) abrir("provocacao"); }, ESPERA);
     }
   };
+  // convite fechado sem aceite: o selo continua lá para a pessoa voltar
+  dlg.addEventListener("close", () => {
+    if (prontos() && !aceitou()) mostrarSelo(voltar);
+  });
   desenharSelos();
 }
 

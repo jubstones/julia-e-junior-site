@@ -70,6 +70,7 @@ async function entrar(evento) {
     const documento = await dbConvite.collection("convites").doc(idDoLink).get();
     if (!documento.exists) throw new Error("convite sem dados");
     grupo = { id: idDoLink, ...documento.data() };
+    adaptarGrupo(grupo); // gênero: ajusta saudação, carinho, mensagem e a carta de abertura
     voltou = registrarVisita(idDoLink);
     // progresso (RSVP, padrinhos, músicas) vem do Firestore, para aparecer em qualquer aparelho
     await carregarProgressoDoFirestore(grupo);

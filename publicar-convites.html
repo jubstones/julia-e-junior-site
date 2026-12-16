@@ -58,6 +58,8 @@
 
   #relatorio{background:var(--branco);border-radius:10px;padding:14px 16px;box-shadow:0 4px 14px rgba(118,43,58,.08)}
   #acessos{margin-top:28px}
+  #links{margin-top:28px}
+  #lista-links{width:100%;min-height:150px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;padding:10px;border:1px solid rgba(118,43,58,.35);border-radius:6px;background:var(--branco);color:var(--navy);box-sizing:border-box;margin-top:6px}
   #modelo{width:100%;min-height:200px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;padding:10px;border:1px solid rgba(118,43,58,.35);border-radius:6px;background:var(--branco);color:var(--navy);box-sizing:border-box}
   .grupo-acesso{background:var(--branco);border-radius:10px;padding:12px 14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(118,43,58,.06)}
   .grupo-acesso .linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}
@@ -114,6 +116,13 @@
     <section id="relatorio" hidden>
       <h2>Resultado da última publicação</h2>
       <div id="relatorio-corpo"></div>
+    </section>
+
+    <section id="links">
+      <h2>Links personalizados de cada grupo</h2>
+      <p class="dica">Gerados automaticamente a partir do <code>id</code> de cada grupo em <code>dados.js</code>. Formato: <code>https://jesusjuniorjulia.web.app/?c=ID_DO_GRUPO</code></p>
+      <textarea id="lista-links" readonly spellcheck="false"></textarea>
+      <div class="barra" style="margin-top:10px"><button type="button" id="copiar-todos-links">Copiar todos os links</button></div>
     </section>
 
     <section id="acessos">
@@ -311,7 +320,9 @@ Julia & Junior</textarea>
   }
 
   // ---- acessos: link do convite, e-mail e mensagem pronta para copiar ----
-  const linkDoGrupo = (id) => new URL(`index.html?c=${encodeURIComponent(id)}`, location.href).href;
+  // Link oficial do convite: https://jesusjuniorjulia.web.app/?c=ID_DO_GRUPO (id exatamente como em dados.js)
+  const ENDERECO_DO_SITE = "https://jesusjuniorjulia.web.app/";
+  const linkDoGrupo = (id) => `${ENDERECO_DO_SITE}?c=${encodeURIComponent(id)}`;
 
   async function copiar(texto, botao) {
     try {
@@ -326,7 +337,12 @@ Julia & Junior</textarea>
   }
 
   function desenharAcessos() {
-    $("#modelo-link").textContent = linkDoGrupo("<id-do-grupo>");
+    $("#modelo-link").textContent = `${ENDERECO_DO_SITE}?c=<id-do-grupo>`;
+    // lista pronta para copiar: um link por grupo, com os nomes ao lado
+    $("#lista-links").value = GRUPOS.map((g) => {
+      const nomes = (g.pessoas || []).map((p) => p.nome).join(", ");
+      return `${nomes} (${g.id})\n${linkDoGrupo(g.id)}`;
+    }).join("\n\n");
     $("#lista-acessos").innerHTML = GRUPOS.map((g, i) => {
       const email = emailDoGrupo(g.id);
       const link = linkDoGrupo(g.id);
@@ -362,6 +378,7 @@ Julia & Junior</textarea>
     copiar(texto, b);
   });
 
+  $("#copiar-todos-links").addEventListener("click", (e) => copiar($("#lista-links").value, e.currentTarget));
   $("#sel-pendentes").addEventListener("click", () => {
     selecionados.clear();
     comparacao.forEach((c) => { if (c.status !== "igual") selecionados.add(c.id); });
