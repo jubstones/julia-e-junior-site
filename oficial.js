@@ -351,8 +351,8 @@ function paralaxeCabeca() {
 let cortejoApi = null;
 // Mesma logo (anéis entrelaçados) que aparece no topo do site
 const LOGO_SVG = `<svg class="logo" viewBox="0 0 136 114" aria-hidden="true">
-  <path d="M2 112V68a66 66 0 0 1 132 0v44" fill="none" stroke="currentColor" stroke-width="2"/>
-  <path stroke="currentColor" stroke-width="1.6" d="M68 16v30M49 20l11 29M32 30l23 25M20 46l30 16M18 68h30M24 88l24-11M87 20L76 49M104 30L81 55M116 46L86 62M118 68H88M112 88L88 77"/>
+  <path pathLength="1" d="M2 112V68a66 66 0 0 1 132 0v44" fill="none" stroke="currentColor" stroke-width="2"/>
+  <path pathLength="1" stroke="currentColor" stroke-width="1.6" d="M68 16v30M49 20l11 29M32 30l23 25M20 46l30 16M18 68h30M24 88l24-11M87 20L76 49M104 30L81 55M116 46L86 62M118 68H88M112 88L88 77"/>
   <path fill="currentColor" d="M68 48q2 19 17 22-15 3-17 44-2-41-17-44 15-3 17-22z"/>
 </svg>`;
 function cortejo() {
@@ -411,45 +411,77 @@ function cortejo() {
     });
   }
 
-  // ----- pop-up -----
+  // ----- pop-up: cada etapa entra com movimento, em sequência -----
+  const entra = (el, atraso = 0, duracao = 0.9) => {
+    if (!calmo) el.style.animation = `cortejoEntra ${duracao}s ${atraso}ms both`;
+    return el;
+  };
+  // texto que aparece letra por letra (suspense)
+  const digitado = (txt, classe, atraso = 0, passo = 40) => {
+    const p = criar("p", "", classe);
+    p.setAttribute("aria-label", txt);
+    if (calmo) { p.textContent = txt; return p; }
+    [...txt].forEach((ch, i) => {
+      const letra = document.createElement("span");
+      letra.textContent = ch === " " ? "\u00a0" : ch;
+      letra.setAttribute("aria-hidden", "true");
+      letra.style.animation = `cortejoLetra .45s ${atraso + i * passo}ms both`;
+      p.append(letra);
+    });
+    return p;
+  };
+  const marcaDoConvite = () => { const m = criar("div", "", "marca-convite"); m.innerHTML = LOGO_SVG; return m; };
+  // botão dentro de um invólucro que faz a entrada (o botão fica livre para pulsar)
+  const envolto = (el, atraso = 0, classe = "cortejo-acao") => {
+    const d = criar("div", "", classe);
+    d.append(el);
+    return entra(d, atraso, 0.8);
+  };
+
   function abrir(etapa) {
     esconderSelo();
-    const botao = (txt, classe, fn) => { const b = criar("button", txt, classe); b.type = "button"; b.onclick = fn; return b; };
     const fechar = () => dlg.close();
+    const botao = (txt, classe, fn) => { const b = criar("button", txt, classe); b.type = "button"; b.onclick = fn; return b; };
+    const textos = [].concat((!plural && alvos[0].textoPadrinho) || C.convite);
     const nos = [];
+    const eraConvite = dlg.classList.contains("convite");
+    const ehConvite = etapa === "convite" || etapa === "pedido";
+
     if (etapa === "provocacao") {
-      nos.push(cera("✦"), criar("p", fmt(C.provocacao), "cortejo-frase"), botao(C.continuar, "", () => abrir("convite")));
-    } else if (etapa === "convite" || etapa === "pedido") {
-      // textoPadrinho pode ser um texto só ou uma lista de parágrafos.
-      // 1ª parte: título + primeiro texto, e o botão Continuar. 2ª parte: o restante + o pedido.
-      const textos = [].concat((!plural && alvos[0].textoPadrinho) || C.convite);
-      const marca = criar("div", "", "marca-convite");
-      marca.innerHTML = LOGO_SVG;
-      nos.push(marca);
-      if (etapa === "convite") {
-        const h = criar("h3", fmt(C.titulo)); h.id = "cortejo-titulo";
-        nos.push(h, criar("p", fmt(textos[0] || ""), "cortejo-texto"),
-          botao(C.continuar, "cortejo-sim", () => abrir("pedido")));
-      } else {
-        nos.push(...textos.slice(1).map((t) => criar("p", fmt(t), "cortejo-texto")),
-          criar("p", fmt(C.pergunta), "cortejo-pergunta"),
-          botao(C.aceitar, "cortejo-sim", () => aceitarConvite()),
-          botao(C.conversar, "cortejo-conversar", () => {
-            avisar("conversar", new Date().toISOString());
-            if (SITE.whatsapp) window.open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(fmt(C.conversarMsg))}`, "_blank", "noopener");
-            abrir("conversando");
-          }));
-      }
+      nos.push(entra(cera("✦", true), 0, 1.1), digitado(fmt(C.provocacao), "cortejo-frase", 500, 42),
+        envolto(botao(C.continuar, "", () => abrir("convite")), 2900));
+    } else if (etapa === "convite") {
+      const h = criar("h3", fmt(C.titulo)); h.id = "cortejo-titulo";
+      nos.push(entra(marcaDoConvite(), 0, 1.2), entra(h, 450, 1), entra(criar("p", fmt(textos[0] || ""), "cortejo-texto"), 1000, 1),
+        envolto(botao(C.continuar, "cortejo-sim", () => abrir("pedido")), 2200));
+    } else if (etapa === "pedido") {
+      // o pedido vai surgindo parágrafo a parágrafo, com uma pausa antes da pergunta
+      nos.push(entra(marcaDoConvite(), 0, 0.8));
+      const restantes = textos.slice(1);
+      restantes.forEach((t, i) => nos.push(entra(criar("p", fmt(t), "cortejo-texto"), 250 + i * 900, 1)));
+      const pergunta = 250 + restantes.length * 900 + 1100;
+      nos.push(digitado(fmt(C.pergunta), "cortejo-pergunta", pergunta, 70));
+      nos.push(envolto(botao(C.aceitar, "cortejo-sim cortejo-pulsa", () => aceitarConvite()), pergunta + 1600));
+      nos.push(envolto(botao(C.conversar, "cortejo-conversar", () => {
+        avisar("conversar", new Date().toISOString());
+        if (SITE.whatsapp) window.open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(fmt(C.conversarMsg))}`, "_blank", "noopener");
+        abrir("conversando");
+      }), pergunta + 2000));
     } else if (etapa === "conversando") {
-      nos.push(cera("✦"), criar("p", fmt(C.conversando), "cortejo-frase"), botao(C.fechar, "", fechar));
+      nos.push(entra(cera("✦"), 0), entra(criar("p", fmt(C.conversando), "cortejo-frase"), 200), envolto(botao(C.fechar, "", fechar), 700));
     } else { // confirmado (logo após aceitar, ou ao tocar num selo)
       const h = criar("h3", fmt(C.confirmado)); h.id = "cortejo-titulo";
-      nos.push(cera(generoTodos.Titulo, true), h, criar("p", fmt(C.obrigado), "cortejo-texto"));
-      if (C.contagem) nos.push(criar("p", fmt(C.contagem), "cortejo-contagem"));
-      nos.push(botao(C.fechar, "", fechar));
+      nos.push(entra(cera(generoTodos.Titulo, true), 0, 1.1), entra(h, 400, 1), entra(criar("p", fmt(C.obrigado), "cortejo-texto"), 700, 1));
+      if (C.contagem) nos.push(entra(criar("p", fmt(C.contagem), "cortejo-contagem"), 1100, 1));
+      nos.push(envolto(botao(C.fechar, "", fechar), 1500));
     }
     corpo.replaceChildren(...nos);
     dlg.classList.toggle("convite", etapa !== "provocacao" && etapa !== "conversando");
+    dlg.classList.toggle("suspense", etapa === "provocacao");
+    // o cartão do convite "dobra" para dentro ao aparecer pela primeira vez
+    if (ehConvite && !eraConvite && !calmo) {
+      dlg.classList.remove("cartao-entra"); void dlg.offsetWidth; dlg.classList.add("cartao-entra");
+    }
     if (!dlg.open) dlg.showModal();
     // o foco fica no pop-up (e não no botão lá embaixo), para o convite abrir sempre do começo
     dlg.tabIndex = -1;
@@ -471,17 +503,20 @@ function cortejo() {
     const agora = new Date().toISOString();
     alvos.forEach((p) => { estado[p.nome] = { ...estado[p.nome], aceitouEm: agora }; });
     desenharSelos(); avisar("aceitou", agora);
+    if (!calmo) { dlg.classList.add("aceite"); }
     fogos();
     setTimeout(() => {
       delete dlg.dataset.aceitando;
+      dlg.classList.remove("aceite");
       abrir("confirmado");
-    }, calmo ? 0 : 1400);
+    }, calmo ? 0 : 1800);
   }
 
-  // ----- selo de suspense: aparece depois da confirmação de presença -----
-  // É um botão: quem fechar o convite sem aceitar encontra o selo de novo para voltar.
-  // Na primeira vez a provocação abre sozinha depois de ESPERA ms. Depois disso a surpresa
-  // não se repete (nem a cada troca de resposta no RSVP); o selo só fica disponível.
+  // ----- selo de suspense -----
+  // Ao confirmar presença, aparece logo o selo "Hmm… tem algo no ar". 5 segundos depois,
+  // o pop-up abre sozinho. Isso acontece UMA vez por login (fica salvo no Firestore).
+  // Quem tocar no selo antes dos 5 segundos abre na hora. Quem fechar sem aceitar
+  // encontra o selo de novo para voltar.
   const ESPERA = 5000;
   let espera = null, pilula = null;
   const prontos = () => {
@@ -504,8 +539,7 @@ function cortejo() {
   }
   // quem já viu a provocação volta direto ao convite; quem não viu, começa pela provocação
   const voltar = () => abrir(viuAlgum() ? "convite" : "provocacao");
-  // marca neste aparelho que o selo já apareceu sozinho (para não se repetir)
-  // fica salvo no Firestore, por pessoa (padrinhos/{grupo-nome}), então vale para o login em qualquer aparelho
+  // fica salvo no Firestore, por pessoa (padrinhos/{grupo-nome}): vale para o login em qualquer aparelho
   const jaApareceuSozinho = () => alvos.some((p) => estado[p.nome]?.suspenseEm);
   const marcarSuspense = () => {
     const agora = new Date().toISOString();
@@ -520,11 +554,11 @@ function cortejo() {
       clearTimeout(espera);
       esconderSelo();
       if (!prontos() || aceitou() || jaApareceuSozinho()) return;
-      // 5 segundos depois da confirmação, o selo aparece sozinho (uma única vez)
+      marcarSuspense();
+      mostrarSelo(voltar); // aparece na hora
       espera = setTimeout(() => {
         if (dlg.open || aceitou()) return;
-        marcarSuspense();
-        mostrarSelo(voltar);
+        abrir("provocacao"); // 5 segundos depois, o pop-up abre sozinho
       }, ESPERA);
     }
   };

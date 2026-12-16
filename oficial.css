@@ -386,7 +386,7 @@ summary{cursor:pointer}
 
 /* ===== CLIMA DE PRAIA (paleta oficial) ===== */
 #rsvp::before{content:"";position:absolute;left:-5%;right:-5%;top:0;height:54px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 54' preserveAspectRatio='none'%3E%3Cpath d='M0 30 Q25 12 50 30 T100 30 T150 30 T200 30 T250 30 T300 30 V0 H0Z' fill='%23C6785D' opacity='.35'/%3E%3Cpath d='M0 40 Q25 24 50 40 T100 40 T150 40 T200 40 T250 40 T300 40 V0 H0Z' fill='%2387927A' opacity='.3'/%3E%3C/svg%3E") 0 0/300px 54px repeat-x;pointer-events:none}
-#rsvp .titulo::before{content:"";display:block;width:54px;height:54px;margin:0 auto 6px;background:radial-gradient(circle,#C6785D 0 34%,transparent 36%),repeating-conic-gradient(from 0deg,rgba(198,120,93,.9) 0 8deg,transparent 8deg 22deg);border-radius:50%;opacity:.9}
+#rsvp .titulo::before{content:"";display:block;width:64px;height:64px;margin:0 auto 4px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><path d='M10 74V42a30 30 0 0 1 60 0v32' fill='none' stroke='%23762B3A' stroke-width='1.3' stroke-linecap='round'/><path d='M22.3 42.9L13.4 41.3M24.4 37.0L16.6 32.5M28.4 32.2L22.6 25.3M33.8 29.1L30.8 20.6M40.0 28.0L40.0 19.0M46.2 29.1L49.2 20.6M51.6 32.2L57.4 25.3M55.6 37.0L63.4 32.5M57.7 42.9L66.6 41.3' stroke='%23762B3A' stroke-width='1.2' stroke-linecap='round'/><path d='M40 36Q42 48 52 50Q42 52 40 64Q38 52 28 50Q38 48 40 36Z' fill='%23762B3A'/></svg>") center/contain no-repeat}
 #rsvp .rsvp-intro::before{content:"〰";display:block;color:#A6533B;letter-spacing:.3em;margin-bottom:6px}
 #rsvp .rsvp-pessoa{border-radius:18px 18px 28px 28px}
 
@@ -493,7 +493,8 @@ summary{cursor:pointer}
 #cortejo.convite button.cortejo-conversar{position:relative;z-index:1;border:1px solid var(--navy);color:var(--navy);background:transparent}
 #cortejo.convite button.cortejo-conversar:hover{background:rgba(38,63,83,.06)}
 #cortejo.convite .marca-convite{position:relative;z-index:1;display:flex;justify-content:center;color:var(--burgundy);margin:0 0 6px}
-#cortejo.convite .marca-convite .logo{width:84px;height:70px;animation:surgir .8s both}
+#cortejo.convite .marca-convite .logo{width:84px;height:70px}
+#cortejo .marca-convite .logo path[stroke]{stroke-dasharray:1;stroke-dashoffset:0;animation:cortejoDesenha 1.7s ease both}
 @media (max-width:600px){#cortejo.convite{width:calc(100vw - 34px);padding:40px 22px 26px}}
 
 /* --- nossos momentos: composição editorial, com movimento --- */
@@ -549,3 +550,33 @@ summary{cursor:pointer}
 
 /* fogos de artifício ao aceitar o convite (popover sem borda, em tela cheia) */
 .fogos{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;overflow:visible;pointer-events:none}
+
+/* ===== CORTEJO: movimento e suspense ===== */
+@keyframes cortejoEntra{from{opacity:0;transform:translateY(16px) scale(.97);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+@keyframes cortejoLetra{from{opacity:0;transform:translateY(8px) scale(1.35);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes cortejoCartao{0%{opacity:0;transform:perspective(900px) rotateX(-30deg) translateY(44px)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes cortejoDesenha{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes batidaCoracao{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}30%{transform:scale(1)}45%{transform:scale(1.09)}60%{transform:scale(1)}}
+@keyframes brilhoPulso{0%,100%{box-shadow:0 0 0 0 rgba(198,120,93,.75),0 10px 24px rgba(77,22,35,.4)}50%{box-shadow:0 0 0 14px rgba(198,120,93,0),0 12px 32px rgba(198,120,93,.6)}}
+@keyframes aceiteBrilho{0%{filter:none}35%{filter:brightness(1.35) drop-shadow(0 0 42px rgba(217,164,65,.95))}100%{filter:none}}
+
+/* o cartão do convite dobra para dentro ao aparecer */
+#cortejo.convite.cartao-entra{animation:cortejoCartao 1.1s cubic-bezier(.2,.7,.2,1) both}
+#cortejo.aceite{animation:aceiteBrilho 1.6s ease both}
+
+/* invólucro de cada botão: faz a entrada e deixa o botão livre para pulsar */
+.cortejo-acao{width:100%;max-width:340px;display:flex;justify-content:center}
+.cortejo-acao button{width:100%}
+#cortejo .cortejo-pulsa{animation:brilhoPulso 1.9s ease-in-out infinite}
+
+/* provocação: fundo escuro, letra por letra e coração pulsando */
+#cortejo.suspense{background:radial-gradient(120% 90% at 50% 0%,#6a2534 0%,#3a1219 60%,#22090e 100%);border-color:#5a1d29;color:var(--ivory)}
+#cortejo.suspense::after{display:none}
+#cortejo.suspense .cortejo-frase{color:var(--ivory);font-size:clamp(26px,7vw,34px);animation:none}
+#cortejo.suspense .cera{animation:batidaCoracao 1.8s ease-in-out infinite}
+#cortejo.suspense button:not(.selo-padrinho){background:var(--ivory);color:var(--burgundy);border:1px solid var(--ivory)}
+
+/* selo "Hmm… tem algo no ar": bem visível, pulsando, logo acima da barra de baixo */
+#suspense-cortejo{bottom:28px;padding:12px 26px 12px 12px;font-size:20px;color:var(--ivory);background:linear-gradient(180deg,#8a3646,var(--burgundy));border:2px solid var(--terracotta);box-shadow:0 12px 30px rgba(77,22,35,.45);animation:suspenseSurge .6s cubic-bezier(.2,1.4,.4,1) both,brilhoPulso 1.9s ease-in-out .6s infinite}
+#suspense-cortejo:hover{background:linear-gradient(180deg,#9a4656,#8a3646)}
+#suspense-cortejo .cera{width:40px;height:39px;font-size:16px;background:radial-gradient(circle at 34% 28%,#E9CDB8 0,#C6785D 45%,#A6533B 100%)}

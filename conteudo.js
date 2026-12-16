@@ -136,9 +136,7 @@ const SITE = {
       // (ex.: img/resort-1.jpg). Enquanto não existirem, aparece um quadro tracejado.
       fotos: ["img/resort-1.jpg","img/resort-2.jpg","img/resort-3.jpg","img/resort-4.jpg","img/resort-5.jpg","img/resort-6.jpg","img/resort-7.jpg","img/resort-8.jpg"] },
     { icone: "local", nome: "Como Chegar", texto: ["Itamambuca Eco Resort.", "As orientações de chegada serão publicadas em breve."], link: ["Abrir no Google Maps", "https://www.google.com/maps/search/?api=1&query=Itamambuca+Eco+Resort"] },
-    { icone: "cabide", nome: "Traje", paleta: true, texto: ["A orientação de traje será publicada em breve."],
-      // 4 espaços para fotos de referência de traje: salve em img/ como traje-1.jpg a traje-4.jpg
-      fotos: ["img/traje-1.jpg","img/traje-2.jpg","img/traje-3.jpg","img/traje-4.jpg"] },
+    { icone: "cabide", nome: "Traje", paleta: true, texto: ["A orientação de traje será publicada em breve."] },
     { icone: "duvida", nome: "Dúvidas", perguntas: [
       ["Posso levar acompanhante?", "O convite é válido para as pessoas nomeadas nele."],
       ["Quando posso confirmar presença?", "Você já pode confirmar na seção Presença, aqui no site."]
