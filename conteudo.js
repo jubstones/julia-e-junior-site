@@ -121,6 +121,8 @@ const SITE = {
     titulo: "UM PEDIDO CARINHOSO",
     texto: "A experiência completa (com a chegada na sexta-feira e a hospedagem no resort) foi preparada com muito carinho para um grupo restrito de pessoas muito especiais para nós. Por isso, pedimos que mantenha os detalhes dessa programação entre nós, preservando a surpresa para os demais convidados."
   },
+  // quando a programação for publicada, troque para true: cada convite passa a ver só os dias do próprio convite
+  programacaoPublicada: false,
   frase: { comFimDeSemana: "“Será uma alegria ter você conosco, do início ao fim.”", somenteSabado: "“Será uma alegria ter você conosco.”" },
   // "permissao" limita a seção a quem tem aquela permissão em dados.js
   secoes: [
@@ -142,6 +144,7 @@ const SITE = {
       ["Quando posso confirmar presença?", "Você já pode confirmar na seção Presença, aqui no site."]
     ]},
     { icone: "brilho", nome: "Padrinhos e Madrinhas", permissao: "padrinhos", texto: ["Um espaço especial para vocês, em breve."] },
+    { icone: "agenda", nome: "Programação", programacao: true, texto: ["A programação do nosso casamento será divulgada em breve. Estamos preparando tudo com muito carinho para vocês!"] },
     { icone: "musica", nome: "Participação Especial", permissao: "participacaoEspecial", texto: ["Os detalhes do louvor ou da palavra serão combinados em breve."] }
   ]
 };

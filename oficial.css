@@ -608,3 +608,9 @@ summary{cursor:pointer}
 #cortejo.suspense .brilhos i:nth-child(7){left:50%;top:6%;animation-delay:1.5s}
 #cortejo.suspense .brilhos i:nth-child(8){left:22%;top:34%;animation-delay:2.9s}
 @keyframes brilhoDiamante{0%,100%{opacity:0;transform:rotate(45deg) scale(.3)}50%{opacity:.9;transform:rotate(45deg) scale(1)}}
+
+/* programação personalizada por convite */
+.prog-dia{margin:18px 0 6px;padding-top:14px;border-top:1px solid rgba(118,43,58,.18)}
+.prog-dia h3{margin:0 0 4px;font-weight:500;color:var(--burgundy)}
+.prog-dia>p{margin:0 0 10px;color:var(--navy);font-size:15px}
+.prog-dia ul{margin:0;padding-left:18px;color:var(--navy);line-height:1.6}

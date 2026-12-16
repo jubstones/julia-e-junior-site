@@ -1054,12 +1054,25 @@ document.addEventListener("click", (e) => {
   if (img && img.getAttribute("src")) ampliarFoto(img.src, img.alt);
 });
 
+// Programação personalizada: o convite vê só os dias para os quais foi convidado
+function programacaoDoConvite() {
+  const dias = ["sexta", "sabado", "domingo"].filter((d) => grupo.pessoas.some((p) => p[d]));
+  return dias.map((d) => {
+    const i = SITE.dias[d];
+    const bloco = criar("div", "", "prog-dia");
+    const lista = criar("ul", "");
+    (i.horarios || []).forEach(([hora, atividade]) => lista.append(criar("li", `${hora} · ${atividade}`)));
+    bloco.append(criar("h3", i.titulo), criar("p", `${i.data} · ${i.faixa}`), lista);
+    return bloco;
+  });
+}
+
 function abrirSecao(s) {
   $("#secao-titulo").textContent = s.nome;
   // remove ações (ex.: "Abrir no Google Maps") deixadas por uma seção aberta antes,
   // para que apareçam só na aba que realmente tem relação com elas
   document.querySelectorAll("#secao .secao-acoes").forEach((el) => el.remove());
-  const nos = [
+  let nos = [
     ...(s.texto || []).map((t) => criar("p", t)),
     ...(s.perguntas || []).map(([q, r]) => {
       const d = document.createElement("details");
@@ -1067,6 +1080,7 @@ function abrirSecao(s) {
       return d;
     })
   ];
+  if (s.programacao && SITE.programacaoPublicada) nos = programacaoDoConvite();
   if (s.fotos) {
     const grade = criar("div", "", "fotos-resort");
     s.fotos.forEach((src, i) => {

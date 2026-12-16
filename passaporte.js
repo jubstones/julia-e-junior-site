@@ -69,7 +69,8 @@ function ppFotoDe(p) {
 function ppDados(p) {
   return {
     numero: ppNumero(p), nome: p.nome, tipo: ppTipo(p), foto: ppFotoDe(p), sexo: generoF(p) ? "F" : "M",
-    dias: PP.dias.map((d) => ({
+    // só os dias para os quais a pessoa foi convidada aparecem (os demais nem existem no passaporte)
+    dias: PP.dias.filter((d) => p[d]).map((d) => ({
       chave: d, nome: PP.nomesDia[d], data: SITE.dias[d].data, faixa: SITE.dias[d].faixa,
       situacao: ppSituacao(p, d)
     }))
@@ -268,6 +269,15 @@ function abrirPassaporte(pessoa) {
 }
 window.passaporteSurpresa = abrirPassaporte;
 
+// Ramos de folhas da moldura (desenho vetorial, sem imagem externa)
+function ppRamo(lado) {
+  const folhas = lado === 0
+    ? [[30,40,-35,"#8a3646"],[70,90,15,"#7a7f5e"],[110,140,-20,"#8a3646"],[150,190,25,"#7a7f5e"],[60,30,50,"#a6533b"]]
+    : [[60,40,35,"#8a3646"],[110,95,-10,"#7a7f5e"],[150,150,25,"#8a3646"],[120,205,-25,"#7a7f5e"],[170,240,15,"#a6533b"]];
+  const ramo = lado === 0 ? "M0 0 C 60 60 120 140 200 230" : "M200 0 C 150 60 100 150 20 230";
+  return `<svg viewBox="0 0 220 240" aria-hidden="true"><path d="${ramo}" fill="none" stroke="#7a7f5e" stroke-width="2.5"/>${folhas.map(([x,y,r,c]) => `<path d="M0 0 C 16 -15 38 -13 52 0 C 38 13 16 15 0 0Z" transform="translate(${x} ${y}) rotate(${r})" fill="${c}" opacity=".82"/>`).join("")}</svg>`;
+}
+
 // Área "Passaporte digital" na página do convite: um cartão por pessoa visível
 function montarAreaPassaportes() {
   document.getElementById("passaportes")?.remove();
@@ -276,7 +286,7 @@ function montarAreaPassaportes() {
   if (!visiveis.length) return;
   const sec = document.createElement("section");
   sec.id = "passaportes";
-  sec.innerHTML = `<h2 class="titulo">PASSAPORTE DIGITAL</h2><p class="passaportes-intro">Cada convidado tem o seu. Apresente-o na entrada do evento: a equipe confere a foto e o número.</p><div class="passaportes-lista"></div>`;
+  sec.innerHTML = `<div class="pp-moldura" aria-hidden="true"><span class="pp-folhas esq">${ppRamo(0)}</span><span class="pp-folhas dir">${ppRamo(1)}</span><span class="pp-praia"></span></div><div class="pp-cabecalho"><span class="pp-ornamento" aria-hidden="true">✦</span><h2 class="titulo">PASSAPORTE DIGITAL</h2><span class="pp-ornamento pp-ramo-titulo" aria-hidden="true">❦</span></div><p class="passaportes-intro">Cada convidado tem o seu. Apresente-o na entrada do evento: a equipe confere a foto e o número.</p><div class="passaportes-lista"></div>`;
   const lista = sec.querySelector(".passaportes-lista");
   visiveis.forEach((p) => {
     const b = criar("button", "", "passaporte-cartao");
@@ -493,7 +503,7 @@ function ppCanvasVistos(ctx, d, W, H) {
   ppCanvasPapel(ctx, W, H, "VISTOS", "03");
   d.dias.forEach((dia, i) => {
     const ok = dia.situacao.tipo === "ok";
-    const cx = 225 + i * 225, cy = 400;
+    const cx = W / 2 + (i - (d.dias.length - 1) / 2) * 225, cy = 400;
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate((i - 1) * 0.1 - 0.06);
