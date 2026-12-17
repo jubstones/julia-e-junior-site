@@ -194,7 +194,7 @@
         <input id="busca-padrinhos" type="search" placeholder="Buscar padrinho ou madrinha…" aria-label="Buscar padrinhos">
       </div>
       <div class="tabela"><table>
-        <thead><tr><th>Grupo</th><th>Nome</th><th>Padrinho/madrinha</th><th>Situação</th><th>Quando</th></tr></thead>
+        <thead><tr><th>Grupo</th><th>Nome</th><th>Padrinho/madrinha</th><th>Situação</th><th>Quando</th><th></th></tr></thead>
         <tbody id="tab-padrinhos"></tbody>
       </table></div>
     </section>
@@ -474,8 +474,9 @@ function desenharPadrinhos() {
     return `<tr><td>${esc(p.grupo)}</td><td><b>${esc(p.nome)}</b></td>
       <td>${p.padrinho === "f" ? "Madrinha" : p.padrinho === "m" ? "Padrinho" : esc(p.padrinho)}</td>
       <td><span class="tag ${cls}">${esc(p.status)}</span></td>
-      <td>${esc(p.data || fmtData(p.atualizadoEm))}</td></tr>`;
-  }).join("") : `<tr><td colspan="5" class="vazio">Nenhum registro encontrado.</td></tr>`;
+      <td>${esc(p.data || fmtData(p.atualizadoEm))}</td>
+      <td><button class="leve" type="button" data-apagar="padrinhos" data-id="${esc(p.__id)}" data-nome="padrinho ${esc(p.nome)}">Apagar</button></td></tr>`;
+  }).join("") : `<tr><td colspan="6" class="vazio">Nenhum registro encontrado.</td></tr>`;
 }
 
 function desenharRecados() {
