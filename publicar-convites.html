@@ -4,136 +4,220 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Publicar convites</title>
+<title>Publicar convites · Julia & Junior</title>
 <style>
-  :root{--burgundy:#762B3A;--ivory:#fbf8f4;--sage:#87927A;--navy:#263F53;--rust:#A6533B;--terracotta:#C6785D;--branco:#fff}
+  :root{--burgundy:#762B3A;--burgundy-claro:#9a4a5a;--ivory:#fbf8f4;--sage:#87927A;--navy:#263F53;--rust:#A6533B;--branco:#fff;--linha:rgba(118,43,58,.14);--verde:#2e6b3a;--ambar:#8a5a00;--vermelho:#9b2226}
   *{box-sizing:border-box}
-  body{font-family:system-ui,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;color:var(--navy);background:var(--ivory)}
-  h1{font-size:1.4rem;color:var(--burgundy);margin-bottom:4px}
-  h2{font-size:1.05rem;color:var(--burgundy);margin:0 0 10px}
-  p.lead{color:#555;margin-top:0}
-  input,button,select{font:inherit}
-  input{padding:10px;margin:4px 0;width:100%;border:1px solid rgba(118,43,58,.35);border-radius:6px}
-  button{background:var(--burgundy);color:#fff;border:0;border-radius:6px;cursor:pointer;padding:10px 16px}
-  button.leve{background:transparent;color:var(--burgundy);border:1px solid rgba(118,43,58,.4)}
-  button.verde{background:var(--sage)}
-  button.perigo{background:var(--rust)}
-  button:disabled{opacity:.5;cursor:default}
-  code{background:#f2ece6;padding:1px 4px;border-radius:3px;word-break:break-all;font-size:.85em}
-  section{margin-bottom:24px}
-  .ok{color:#2e6b3a}
-  .erro{color:#9b2226}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--navy);background:var(--ivory);line-height:1.45}
   [hidden]{display:none!important}
+  button,input,select,textarea{font:inherit}
+  h1{font-size:1.5rem;color:var(--burgundy);margin:0}
+  h2{font-size:1.1rem;color:var(--burgundy);margin:0 0 4px}
+  p{margin:0 0 8px}
+  code{background:#f2ece6;padding:1px 5px;border-radius:4px;font-size:.88em;word-break:break-all}
+  .dica{font-size:.9rem;color:#5b5b5b}
 
-  #login{max-width:380px;margin:12vh auto}
-  #login form{display:grid;gap:8px}
+  /* botões */
+  .btn{display:inline-flex;align-items:center;gap:6px;background:var(--burgundy);color:#fff;border:0;border-radius:999px;padding:10px 20px;cursor:pointer;font-weight:600;font-size:.95rem;transition:background .15s}
+  .btn:hover:not(:disabled){background:var(--burgundy-claro)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.secundario{background:transparent;color:var(--burgundy);border:1.5px solid rgba(118,43,58,.45)}
+  .btn.secundario:hover:not(:disabled){background:rgba(118,43,58,.06)}
+  .btn.pequeno{padding:6px 14px;font-size:.85rem;font-weight:500}
+  .btn.grande{padding:13px 26px;font-size:1rem}
 
-  .barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-  .barra .direita{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-  .resumo{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-  .pill{background:var(--branco);border-radius:999px;padding:6px 14px;font-size:.85rem;box-shadow:0 2px 6px rgba(118,43,58,.08)}
-  .pill b{color:var(--burgundy)}
+  /* ---------- tela de login ---------- */
+  #login{min-height:100vh;display:grid;place-items:center;padding:24px}
+  .cartao-login{background:var(--branco);width:100%;max-width:400px;border-radius:18px;padding:36px 30px 30px;box-shadow:0 18px 40px rgba(118,43,58,.12);text-align:center}
+  .selo{width:54px;height:54px;border-radius:50%;background:var(--burgundy);color:#fff;display:grid;place-items:center;margin:0 auto 14px;font-family:Georgia,serif;font-size:1.3rem}
+  .cartao-login h1{font-size:1.35rem}
+  .cartao-login .subtitulo{color:#666;font-size:.92rem;margin:6px 0 24px}
+  .campo{display:block;text-align:left;margin-bottom:14px}
+  .campo span{display:block;font-size:.85rem;font-weight:600;margin-bottom:5px;color:var(--burgundy)}
+  .campo input{width:100%;padding:12px 14px;border:1.5px solid var(--linha);border-radius:10px;background:#fff}
+  .campo input:focus{outline:none;border-color:var(--burgundy)}
+  .senha-caixa{position:relative}
+  .senha-caixa input{padding-right:70px}
+  .senha-caixa button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--burgundy);cursor:pointer;font-size:.85rem;padding:6px 8px}
+  #login .btn{width:100%;justify-content:center;margin-top:6px}
+  #msg-login{min-height:1.4em;margin:14px 0 0;font-size:.92rem;color:var(--vermelho)}
+  .ajuda-login{font-size:.85rem;color:#666;margin-top:18px;border-top:1px solid var(--linha);padding-top:14px}
 
-  table{width:100%;border-collapse:collapse;background:var(--branco);border-radius:10px;overflow:hidden;box-shadow:0 4px 14px rgba(118,43,58,.08)}
-  th,td{padding:10px 12px;border-bottom:1px solid rgba(135,146,122,.3);text-align:left;vertical-align:top;font-size:.92rem}
-  th{background:#f8e2d3;color:var(--burgundy)}
-  tr.removido td{opacity:.6}
-  .tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;white-space:nowrap}
-  .tag.novo{background:rgba(135,146,122,.3);color:#3d4a35}
-  .tag.alterado{background:rgba(198,120,93,.22);color:var(--rust)}
-  .tag.igual{background:#eee;color:#777}
-  .tag.removido{background:rgba(166,83,59,.15);color:var(--rust)}
-  .diff{margin:6px 0 0;padding-left:16px;font-size:.82rem;color:#555}
-  .diff li{margin:2px 0}
-  .diff .campo{color:var(--burgundy);font-weight:600}
-  .diff del{color:#9b2226;text-decoration:line-through;background:#fbeaea}
-  .diff ins{color:#2e6b3a;text-decoration:none;background:#eaf5ec}
-  details summary{cursor:pointer;color:var(--burgundy);font-size:.85rem}
+  /* ---------- painel ---------- */
+  #painel{max-width:960px;margin:0 auto;padding:22px 16px 60px}
+  .topo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+  .topo .quem{margin-left:auto;font-size:.9rem;color:#555;display:flex;align-items:center;gap:12px}
+  .cartao{background:var(--branco);border-radius:16px;padding:22px 24px;margin-bottom:18px;box-shadow:0 6px 20px rgba(118,43,58,.07)}
+  .cabecalho-passo{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+  .passo{flex:0 0 34px;height:34px;border-radius:50%;background:var(--burgundy);color:#fff;display:grid;place-items:center;font-weight:700}
+  .acoes{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
 
-  dialog{border:none;border-radius:14px;padding:22px;max-width:560px;width:92vw;background:var(--branco);box-shadow:0 20px 50px rgba(0,0,0,.3)}
-  dialog::backdrop{background:rgba(38,63,83,.55)}
+  .estado{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;font-size:.93rem;margin-bottom:6px}
+  .estado.ok{background:#eaf5ec;color:var(--verde)}
+  .estado.aviso{background:#fff4dc;color:var(--ambar)}
+  .estado.erro{background:#fbeaea;color:var(--vermelho)}
+  .estado.info{background:#eef1f4;color:var(--navy)}
+  .estado .icone{font-weight:700}
+
+  .resumo{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+  .numero{background:#faf6f1;border-radius:12px;padding:10px 16px;min-width:140px}
+  .numero b{display:block;font-size:1.5rem;color:var(--burgundy);line-height:1.1}
+  .numero small{color:#666;font-size:.82rem}
+
+  .alertas{margin:0 0 12px;padding:0;list-style:none}
+  .alertas li{padding:8px 12px;border-radius:8px;margin-bottom:6px;font-size:.92rem}
+  .alertas li.erro{background:#fbeaea;color:var(--vermelho)}
+  .alertas li.aviso{background:#fff4dc;color:var(--ambar)}
+
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:11px 10px;border-bottom:1px solid var(--linha);text-align:left;vertical-align:top;font-size:.92rem}
+  th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#777;font-weight:600}
+  td input[type=checkbox]{width:18px;height:18px;accent-color:var(--burgundy);cursor:pointer}
+  td code{font-size:.8rem}
+  .situacao{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;white-space:nowrap}
+  .situacao.novo{background:rgba(135,146,122,.25);color:#3d4a35}
+  .situacao.alterado{background:rgba(198,120,93,.22);color:var(--rust)}
+  .situacao.igual{background:#eee;color:#777}
+  .mudou{font-size:.85rem;color:#555}
+  .mudou summary{cursor:pointer;color:var(--burgundy)}
+  .mudou ul{margin:6px 0 0;padding-left:18px}
+  .mudou li{margin:3px 0}
+  .mudou del{color:var(--vermelho);background:#fbeaea}
+  .mudou ins{color:var(--verde);text-decoration:none;background:#eaf5ec}
+  .tabela-caixa{overflow-x:auto}
+  .linha-sem{opacity:.55}
+
+  .resultado{margin-top:16px;padding:14px 16px;border-radius:12px;font-size:.95rem}
+  .resultado.ok{background:#eaf5ec;color:var(--verde)}
+  .resultado.erro{background:#fbeaea;color:var(--vermelho)}
+
+  /* acessos */
+  details.acessos{border-top:1px solid var(--linha);padding-top:14px}
+  details.acessos summary{cursor:pointer;font-weight:600;color:var(--burgundy);font-size:1rem;margin-bottom:12px}
+  .grupo-acesso{border:1px solid var(--linha);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .grupo-acesso .linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+  .grupo-acesso .rotulo{min-width:58px;font-size:.82rem;color:#777}
+  .grupo-acesso .linha code{flex:1 1 220px}
+  .grupo-acesso input{flex:1 1 200px;padding:8px 10px;border:1.5px solid var(--linha);border-radius:8px}
+  textarea{width:100%;min-height:150px;padding:10px;border:1.5px solid var(--linha);border-radius:10px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;background:#fff;color:var(--navy)}
+
+  /* confirmação */
+  dialog{border:none;border-radius:16px;padding:24px;max-width:520px;width:92vw;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  dialog::backdrop{background:rgba(38,63,83,.5)}
   dialog h3{margin:0 0 8px;color:var(--burgundy)}
-  dialog ul{max-height:40vh;overflow:auto;padding-left:18px}
-  dialog .botoes{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
-
-  #relatorio{background:var(--branco);border-radius:10px;padding:14px 16px;box-shadow:0 4px 14px rgba(118,43,58,.08)}
-  #acessos{margin-top:28px}
-  #links{margin-top:28px}
-  #lista-links{width:100%;min-height:150px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;padding:10px;border:1px solid rgba(118,43,58,.35);border-radius:6px;background:var(--branco);color:var(--navy);box-sizing:border-box;margin-top:6px}
-  #modelo{width:100%;min-height:200px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;padding:10px;border:1px solid rgba(118,43,58,.35);border-radius:6px;background:var(--branco);color:var(--navy);box-sizing:border-box}
-  .grupo-acesso{background:var(--branco);border-radius:10px;padding:12px 14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(118,43,58,.06)}
-  .grupo-acesso .linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}
-  .grupo-acesso .linha code{flex:1 1 auto;font-size:.8rem}
-  .grupo-acesso .linha input{flex:1 1 180px;width:auto;margin:0}
-  .grupo-acesso button{padding:6px 12px;font-size:.85rem}
-  .dica{font-size:.82rem;color:#555;margin:4px 0 10px}
-  #relatorio .erro-item{color:#9b2226}
-  #relatorio .ok-item{color:#2e6b3a}
+  dialog ul{max-height:35vh;overflow:auto;padding-left:18px}
+  dialog .botoes{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 </style>
 </head>
 <body>
-<h1>Publicar convites</h1>
-<p class="lead">Só para Julia e Junior. Esta página compara <code>dados.js</code> com o que já está publicado no Firestore e deixa você escolher o que publicar. Não divulgue este link.</p>
 
+<!-- ============ 1. ENTRAR ============ -->
 <section id="login">
-  <form id="form-login">
-    <input id="email" type="email" placeholder="E-mail de Julia ou Junior" required autocomplete="username">
-    <input id="senha" type="password" placeholder="Senha" required autocomplete="current-password">
-    <button type="submit">Entrar</button>
-  </form>
-  <p id="msg-login" role="alert"></p>
+  <div class="cartao-login">
+    <div class="selo">J&amp;J</div>
+    <h1>Publicar convites</h1>
+    <p class="subtitulo">Área restrita de Julia e Junior</p>
+
+    <form id="form-login" novalidate>
+      <label class="campo"><span>E-mail</span>
+        <input id="email" type="email" placeholder="seuemail@gmail.com" autocomplete="username" required>
+      </label>
+      <label class="campo"><span>Senha</span>
+        <div class="senha-caixa">
+          <input id="senha" type="password" placeholder="Sua senha" autocomplete="current-password" required>
+          <button type="button" id="ver-senha">Mostrar</button>
+        </div>
+      </label>
+      <button class="btn grande" type="submit" id="botao-entrar">Entrar</button>
+      <p id="msg-login" role="alert"></p>
+    </form>
+
+    <p class="ajuda-login">Use o e-mail e a senha de Julia ou de Junior. Esta página não é para os convidados.</p>
+  </div>
 </section>
 
-<section id="painel" hidden>
+<!-- ============ PAINEL ============ -->
+<main id="painel" hidden>
 
-  <h2>1. Carregando comparação</h2>
-  <p id="msg-carregando">Comparando <code>dados.js</code> com o Firestore…</p>
+  <div class="topo">
+    <h1>Publicar convites</h1>
+    <div class="quem">
+      <span id="usuario-logado"></span>
+      <button class="btn secundario pequeno" type="button" id="sair">Sair</button>
+    </div>
+  </div>
 
-  <div id="conteudo" hidden>
-
-    <div class="resumo" id="resumo"></div>
-
-    <div class="barra">
-      <button class="leve" type="button" id="sel-pendentes">Selecionar novos e alterados</button>
-      <button class="leve" type="button" id="sel-todos">Selecionar todos</button>
-      <button class="leve" type="button" id="sel-nenhum">Limpar seleção</button>
-      <div class="direita">
-        <button type="button" id="atualizar">Atualizar comparação</button>
-        <button class="leve" type="button" id="sair">Sair</button>
+  <!-- Passo 1: dados.js -->
+  <section class="cartao">
+    <div class="cabecalho-passo">
+      <div class="passo">1</div>
+      <div>
+        <h2>Lista de convidados (dados.js)</h2>
+        <p class="dica">Edite o arquivo <code>dados.js</code> no computador. Esta página percebe a mudança sozinha quando você volta para cá.</p>
       </div>
     </div>
 
-    <table>
-      <thead><tr><th></th><th>Grupo</th><th>Status</th><th>Pessoas</th><th>O que mudou</th></tr></thead>
-      <tbody id="lista"></tbody>
-    </table>
+    <div id="estado-dados" class="estado info"><span class="icone">•</span><span>Lendo dados.js…</span></div>
 
-    <p id="aviso-removidos" class="erro" hidden></p>
+    <div class="acoes">
+      <button class="btn" type="button" id="atualizar">Atualizar agora</button>
+      <input id="escolher-arquivo" type="file" accept=".js,text/javascript" hidden>
+      <span id="nome-arquivo" class="dica"></span>
+    </div>
+  </section>
 
-    <div class="barra" style="margin-top:18px">
-      <button type="button" id="abrir-previa">Pré-visualizar e publicar seleção</button>
+  <!-- Passo 2: o que mudou -->
+  <section class="cartao" id="cartao-mudancas" hidden>
+    <div class="cabecalho-passo">
+      <div class="passo">2</div>
+      <div>
+        <h2>O que mudou</h2>
+        <p class="dica">Compare o que está em <code>dados.js</code> com o que já está no site. Marque os convites que deseja publicar.</p>
+      </div>
     </div>
 
-    <section id="relatorio" hidden>
-      <h2>Resultado da última publicação</h2>
-      <div id="relatorio-corpo"></div>
-    </section>
+    <div class="resumo" id="resumo"></div>
+    <ul class="alertas" id="alertas" hidden></ul>
 
-    <section id="links">
-      <h2>Links personalizados de cada grupo</h2>
-      <p class="dica">Gerados automaticamente a partir do <code>id</code> de cada grupo em <code>dados.js</code>. Formato: <code>https://jesusjuniorjulia.web.app/?c=ID_DO_GRUPO</code></p>
-      <textarea id="lista-links" readonly spellcheck="false"></textarea>
-      <div class="barra" style="margin-top:10px"><button type="button" id="copiar-todos-links">Copiar todos os links</button></div>
-    </section>
+    <div class="acoes" style="margin:0 0 12px">
+      <button class="btn secundario pequeno" type="button" id="marcar-mudancas">Marcar só os que mudaram</button>
+      <button class="btn secundario pequeno" type="button" id="marcar-todos">Marcar todos</button>
+      <button class="btn secundario pequeno" type="button" id="desmarcar-todos">Desmarcar todos</button>
+    </div>
 
-    <section id="acessos">
-      <h2>Acessos dos convidados (link e e-mail)</h2>
-      <p class="dica">Os links e e-mails são gerados daqui. A senha <b>não é guardada</b> nem enviada pelo painel: digite-a no campo do grupo (copiada do arquivo <code>senhas-convites.csv</code>) só para montar a mensagem. Ela não fica salva; só o login de Julia e Junior continua ativo neste aparelho até clicar em Sair.</p>
+    <div class="tabela-caixa">
+      <table>
+        <thead><tr><th></th><th>Grupo</th><th>Pessoas</th><th>Situação</th><th>O que mudou</th></tr></thead>
+        <tbody id="lista"></tbody>
+      </table>
+    </div>
+    <p class="dica" id="aviso-removidos" hidden></p>
+  </section>
 
-      <p class="dica">Modelo do link: <code id="modelo-link"></code></p>
+  <!-- Passo 3: publicar -->
+  <section class="cartao" id="cartao-publicar" hidden>
+    <div class="cabecalho-passo">
+      <div class="passo">3</div>
+      <div>
+        <h2>Publicar no site</h2>
+        <p class="dica">Os convites marcados passam a valer no site. Quem já tinha o link verá as novidades ao abrir o convite de novo.</p>
+      </div>
+    </div>
+    <div class="acoes" style="margin-top:0">
+      <button class="btn grande" type="button" id="abrir-previa" disabled>Publicar convites marcados</button>
+      <span class="dica" id="texto-publicar"></span>
+    </div>
+    <div id="resultado" class="resultado" hidden></div>
+  </section>
+
+  <!-- Links e mensagens -->
+  <section class="cartao">
+    <details class="acessos">
+      <summary>Links, e-mails e mensagens prontas para os convidados</summary>
+      <p class="dica">O link de cada grupo é <code>https://jesusjuniorjulia.web.app/?c=ID</code>. A senha do grupo <b>não é guardada</b> aqui: digite-a só para montar a mensagem.</p>
 
       <h3 style="font-size:.95rem;color:var(--burgundy);margin:14px 0 6px">Modelo da mensagem</h3>
-      <p class="dica">Você pode editar o texto. Use <code>{saudacao}</code>, <code>{link}</code>, <code>{email}</code> e <code>{senha}</code>.</p>
+      <p class="dica">Você pode editar o texto. Use <code>{saudacao}</code>, <code>{voce}</code>, <code>{link}</code>, <code>{email}</code> e <code>{senha}</code>.</p>
       <textarea id="modelo" spellcheck="true">{saudacao}
 
 É com muita alegria que convidamos {voce} para o nosso casamento.
@@ -149,42 +233,48 @@ Julia & Junior</textarea>
 
       <h3 style="font-size:.95rem;color:var(--burgundy);margin:18px 0 6px">Grupos</h3>
       <div id="lista-acessos"></div>
-    </section>
-  </div>
-</section>
 
+      <div class="acoes">
+        <button class="btn secundario pequeno" type="button" id="copiar-todos-links">Copiar todos os links</button>
+      </div>
+      <textarea id="lista-links" readonly spellcheck="false" style="min-height:120px;margin-top:8px"></textarea>
+    </details>
+  </section>
+</main>
+
+<!-- Confirmação antes de publicar -->
 <dialog id="dialogo-previa">
-  <h3>Confirmar publicação</h3>
+  <h3>Publicar estes convites?</h3>
   <p id="previa-resumo"></p>
   <ul id="previa-lista"></ul>
-  <p style="font-size:.85rem;color:#555">Isto só grava os campos públicos do convite (saudação, mensagem, pessoas, etc.). Nunca mexe em respostas de RSVP nem em senhas de acesso.</p>
+  <p class="dica">Só são gravados os dados que aparecem no convite (saudação, mensagem e pessoas com seus números). Respostas de presença e senhas nunca são alteradas aqui.</p>
   <div class="botoes">
-    <button class="leve" type="button" id="previa-cancelar">Cancelar</button>
-    <button type="button" id="previa-confirmar">Publicar selecionados</button>
+    <button class="btn secundario" type="button" id="previa-cancelar">Cancelar</button>
+    <button class="btn" type="button" id="previa-confirmar">Sim, publicar</button>
   </div>
 </dialog>
 
 <script src="conteudo.js?v=8"></script>
-<script src="dados.js?v=10"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (() => {
-  const DOMINIO_LOGIN = "convites.julia-e-junior.com"; // igual ao de script.js
-  const emailDoGrupo = (id) => `${id}@${DOMINIO_LOGIN}`;
+  const DOMINIO_LOGIN = "convites.julia-e-junior.com"; // igual ao de script.js e firestore.rules
+  const ENDERECO_DO_SITE = "https://jesusjuniorjulia.web.app/";
+  const PROTOCOLO_LOCAL = location.protocol === "file:"; // aberta direto do computador
+
   const $ = (s) => document.querySelector(s);
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const dizer = (el, texto, ok) => { el.textContent = texto; el.className = ok ? "ok" : "erro"; };
+  const emailDoGrupo = (id) => `${id}@${DOMINIO_LOGIN}`;
+  const linkDoGrupo = (id) => `${ENDERECO_DO_SITE}?c=${encodeURIComponent(id)}`;
+  const horaAgora = () => new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
   firebase.initializeApp(SITE.firebase);
   const auth = firebase.auth();
   const db = firebase.firestore();
 
-  // Só estes campos sobem para o Firestore. Assim, nenhuma senha vai para o banco,
-  // mesmo que alguém deixe um campo extra em dados.js. E a confirmação de presença
-  // (RSVP) nunca é tocada aqui porque vive numa coleção totalmente separada
-  // ("rsvp"), que esta página nem lê nem escreve.
+  // Só estes campos sobem ao Firestore (nenhuma senha, nenhuma resposta de presença)
   const dadosPublicos = (g) => JSON.parse(JSON.stringify({
     saudacao: g.saudacao,
     carinho: g.carinho,
@@ -192,139 +282,273 @@ Julia & Junior</textarea>
     convite: g.convite,
     pessoas: g.pessoas
   }));
-
-  // remove campos de controle (timestamp) antes de comparar com dados.js
-  const semControle = (d) => {
-    if (!d) return null;
-    const { atualizadoEm, ...resto } = d;
-    return resto;
-  };
-
+  const semControle = (d) => { if (!d) return null; const { atualizadoEm, ...resto } = d; return resto; };
   const iguais = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-  // ---- diff simples, campo a campo, só para mostrar "o que mudou" ----
+  // ----- diferenças campo a campo (só para mostrar "o que mudou") -----
   function diferencas(antigo, novo, caminho = "") {
     const linhas = [];
-    if (antigo === undefined && novo !== undefined) { linhas.push({ caminho, antigo: undefined, novo }); return linhas; }
-    if (novo === undefined && antigo !== undefined) { linhas.push({ caminho, antigo, novo: undefined }); return linhas; }
-    const saoObjetos = (v) => v && typeof v === "object";
-    if (saoObjetos(antigo) && saoObjetos(novo) && !Array.isArray(antigo) && !Array.isArray(novo)) {
-      const chaves = new Set([...Object.keys(antigo), ...Object.keys(novo)]);
-      chaves.forEach((k) => linhas.push(...diferencas(antigo[k], novo[k], caminho ? `${caminho}.${k}` : k)));
+    if (antigo === undefined && novo !== undefined) return [{ caminho, antigo, novo }];
+    if (novo === undefined && antigo !== undefined) return [{ caminho, antigo, novo }];
+    const ehObjeto = (v) => v && typeof v === "object";
+    if (ehObjeto(antigo) && ehObjeto(novo) && !Array.isArray(antigo) && !Array.isArray(novo)) {
+      new Set([...Object.keys(antigo), ...Object.keys(novo)])
+        .forEach((k) => linhas.push(...diferencas(antigo[k], novo[k], caminho ? `${caminho}.${k}` : k)));
       return linhas;
     }
     if (Array.isArray(antigo) && Array.isArray(novo)) {
-      const max = Math.max(antigo.length, novo.length);
-      for (let i = 0; i < max; i++) linhas.push(...diferencas(antigo[i], novo[i], `${caminho}[${i}]`));
+      for (let i = 0; i < Math.max(antigo.length, novo.length); i++)
+        linhas.push(...diferencas(antigo[i], novo[i], `${caminho}[${i}]`));
       return linhas;
     }
     if (!iguais(antigo, novo)) linhas.push({ caminho, antigo, novo });
     return linhas;
   }
-
   const curto = (v) => {
     if (v === undefined) return "<i>(vazio)</i>";
     const t = typeof v === "string" ? v : JSON.stringify(v);
     return esc(t.length > 60 ? t.slice(0, 57) + "…" : t);
   };
 
-  // ---- estado ----
-  let existentes = {};       // id -> dados já publicados (sem controle)
-  let comparacao = [];       // [{id, grupo, status, diffs, pessoas}]
-  const selecionados = new Set();
+  // ----- ler dados.js (sempre a versão atual do arquivo) -----
+  function interpretar(codigo) {
+    const lidos = new Function(`${codigo}\n;return GRUPOS;`)();
+    if (!Array.isArray(lidos) || !lidos.length) throw new Error("não encontrei a lista GRUPOS dentro do arquivo.");
+    return lidos;
+  }
+  async function lerDoEndereco() {
+    const resposta = await fetch(`dados.js?t=${Date.now()}`, { cache: "no-store" });
+    if (!resposta.ok) throw new Error(`o arquivo dados.js não foi encontrado (erro ${resposta.status}).`);
+    return interpretar(await resposta.text());
+  }
 
-  async function carregarComparacao() {
-    $("#conteudo").hidden = true;
-    $("#msg-carregando").hidden = false;
-    $("#msg-carregando").textContent = "Comparando dados.js com o Firestore…";
-    try {
-      const snap = await db.collection("convites").get();
-      existentes = {};
-      snap.forEach((doc) => { existentes[doc.id] = semControle(doc.data()); });
-
-      comparacao = GRUPOS.map((g) => {
-        const novo = dadosPublicos(g);
-        const antigo = existentes[g.id];
-        let status;
-        if (antigo === undefined) status = "novo";
-        else if (iguais(antigo, novo)) status = "igual";
-        else status = "alterado";
-        return {
-          id: g.id,
-          novo,
-          antigo,
-          status,
-          diffs: status === "alterado" ? diferencas(antigo, novo) : [],
-          pessoas: (g.pessoas || []).map((p) => p.nome).join(", ")
-        };
+  // ----- checagem antes de publicar -----
+  function checar(lista) {
+    const erros = [], avisos = [];
+    const ids = new Set(), numeros = new Map();
+    lista.forEach((g) => {
+      if (!g.id) erros.push("Há um grupo sem id.");
+      else if (ids.has(g.id)) erros.push(`O id "${g.id}" aparece mais de uma vez.`);
+      ids.add(g.id);
+      (g.pessoas || []).forEach((p) => {
+        const n = String(p.numero ?? "").replace(/\D/g, "");
+        if (!n) { avisos.push(`${p.nome} (${g.id}) está sem número de passaporte: o passaporte mostrará “—”.`); return; }
+        const cod = n.padStart(3, "0");
+        if (numeros.has(cod)) erros.push(`O número ${cod} está repetido: ${numeros.get(cod)} e ${p.nome}.`);
+        else numeros.set(cod, p.nome);
       });
+    });
+    return { erros, avisos };
+  }
 
-      const idsAtuais = new Set(GRUPOS.map((g) => g.id));
-      const removidos = Object.keys(existentes).filter((id) => !idsAtuais.has(id));
+  // ----- estado -----
+  let grupos = [];           // o que está em dados.js agora
+  let existentes = {};       // o que está no Firestore
+  let comparacao = [];       // [{id, novo, antigo, status, diffs, pessoas}]
+  let checagem = { erros: [], avisos: [] };
+  const selecionados = new Set();
+  let ocupado = false;
+  let logado = false;
 
-      selecionados.clear();
-      comparacao.forEach((c) => { if (c.status !== "igual") selecionados.add(c.id); });
+  function estadoDados(tipo, texto) {
+    const el = $("#estado-dados");
+    el.className = `estado ${tipo}`;
+    el.innerHTML = `<span class="icone">${{ ok: "✔", aviso: "!", erro: "✘", info: "•" }[tipo]}</span><span>${texto}</span>`;
+  }
 
-      desenhar(removidos);
-      $("#msg-carregando").hidden = true;
-      $("#conteudo").hidden = false;
+  // ----- passo 1: ler o arquivo -----
+  async function lerDados() {
+    if (PROTOCOLO_LOCAL) {
+      grupos = [];
+      estadoDados("aviso", "Esta página foi aberta direto do computador, então não consigo ler o arquivo sozinha. Clique em <b>Escolher dados.js</b> e selecione o arquivo.");
+      $("#atualizar").textContent = "Escolher dados.js";
+      return false;
+    }
+    estadoDados("info", "Lendo dados.js…");
+    try {
+      grupos = await lerDoEndereco();
+      const pessoas = grupos.reduce((n, g) => n + (g.pessoas || []).length, 0);
+      estadoDados("ok", `dados.js lido às ${horaAgora()}: ${grupos.length} grupos e ${pessoas} pessoas.`);
+      return true;
     } catch (erro) {
       console.error(erro);
-      $("#msg-carregando").textContent = "Não foi possível comparar com o Firestore: " + erro.message;
+      estadoDados("erro", `Não consegui ler o dados.js: ${esc(erro.message)} Verifique se o arquivo está salvo e tente de novo.`);
+      return false;
     }
   }
 
-  function desenhar(removidos) {
-    desenharAcessos();
+  $("#escolher-arquivo").addEventListener("change", async (e) => {
+    const arquivo = e.target.files[0];
+    e.target.value = "";
+    if (!arquivo) return;
+    try {
+      grupos = interpretar(await arquivo.text());
+      const pessoas = grupos.reduce((n, g) => n + (g.pessoas || []).length, 0);
+      $("#nome-arquivo").textContent = `Arquivo: ${arquivo.name}`;
+      estadoDados("ok", `${arquivo.name} lido às ${horaAgora()}: ${grupos.length} grupos e ${pessoas} pessoas.`);
+      await comparar();
+    } catch (erro) {
+      console.error(erro);
+      estadoDados("erro", `Não consegui ler este arquivo: ${esc(erro.message)}`);
+    }
+  });
+
+  // ----- passo 2: comparar com o Firestore -----
+  async function comparar() {
+    if (!grupos.length) return;
+    const snap = await db.collection("convites").get();
+    existentes = {};
+    snap.forEach((d) => { existentes[d.id] = semControle(d.data()); });
+
+    comparacao = grupos.map((g) => {
+      const novo = dadosPublicos(g);
+      const antigo = existentes[g.id];
+      const status = antigo === undefined ? "novo" : iguais(antigo, novo) ? "igual" : "alterado";
+      return {
+        id: g.id,
+        novo,
+        status,
+        diffs: status === "alterado" ? diferencas(antigo, novo) : [],
+        pessoas: (g.pessoas || []).map((p) => p.nome).join(", ")
+      };
+    });
+
+    checagem = checar(grupos);
+    selecionados.clear();
+    comparacao.forEach((c) => { if (c.status !== "igual") selecionados.add(c.id); });
+
+    desenhar();
+  }
+
+  function desenhar() {
+    $("#cartao-mudancas").hidden = false;
+    $("#cartao-publicar").hidden = false;
+    $("#painel").dataset.pronto = "1";
+
     const n = (s) => comparacao.filter((c) => c.status === s).length;
     $("#resumo").innerHTML = [
-      `<span class="pill"><b>${comparacao.length}</b> grupo(s) em dados.js</span>`,
-      `<span class="pill"><b>${n("novo")}</b> novo(s)</span>`,
-      `<span class="pill"><b>${n("alterado")}</b> alterado(s)</span>`,
-      `<span class="pill"><b>${n("igual")}</b> sem mudança</span>`
-    ].join("");
+      ["novo", "ainda não estão no site"],
+      ["alterado", "mudaram desde a última publicação"],
+      ["igual", "já estão certos no site"]
+    ].map(([s, texto]) => `<div class="numero"><b>${n(s)}</b><small>${texto}</small></div>`).join("");
 
+    const alertas = [
+      ...checagem.erros.map((t) => `<li class="erro">✘ ${esc(t)} (corrija em dados.js para publicar)</li>`),
+      ...checagem.avisos.map((t) => `<li class="aviso">! ${esc(t)}</li>`)
+    ];
+    $("#alertas").innerHTML = alertas.join("");
+    $("#alertas").hidden = !alertas.length;
+
+    const rotulo = { novo: "Novo", alterado: "Alterado", igual: "Já está certo" };
+    const explicacao = { novo: "Ainda não está no site", alterado: "Mudou", igual: "Sem mudanças" };
     $("#lista").innerHTML = comparacao.map((c) => {
-      const marcado = selecionados.has(c.id) ? "checked" : "";
-      const rotulo = { novo: "Novo", alterado: "Alterado", igual: "Sem mudança" }[c.status];
       let mudou = "—";
-      if (c.status === "novo") {
-        mudou = "<span>Ainda não existe no Firestore.</span>";
-      } else if (c.status === "alterado") {
-        mudou = `<details><summary>${c.diffs.length} campo(s) mudaram</summary><ul class="diff">` +
-          c.diffs.map((d) => `<li><span class="campo">${esc(d.caminho || "(tudo)")}</span>: <del>${curto(d.antigo)}</del> → <ins>${curto(d.novo)}</ins></li>`).join("") +
+      if (c.status === "novo") mudou = "Convite novo";
+      if (c.status === "alterado") {
+        mudou = `<details class="mudou"><summary>${c.diffs.length} coisa(s) mudaram</summary><ul>` +
+          c.diffs.map((d) => `<li><b>${esc(d.caminho || "tudo")}</b>: <del>${curto(d.antigo)}</del> → <ins>${curto(d.novo)}</ins></li>`).join("") +
           `</ul></details>`;
       }
-      return `<tr>
-        <td><input type="checkbox" data-id="${esc(c.id)}" ${marcado} ${c.status === "igual" ? "" : ""}></td>
+      return `<tr class="${c.status === "igual" ? "linha-sem" : ""}">
+        <td><input type="checkbox" data-id="${esc(c.id)}" ${selecionados.has(c.id) ? "checked" : ""}></td>
         <td><code>${esc(c.id)}</code></td>
-        <td><span class="tag ${c.status}">${rotulo}</span></td>
         <td>${esc(c.pessoas)}</td>
+        <td><span class="situacao ${c.status}" title="${explicacao[c.status]}">${rotulo[c.status]}</span></td>
         <td>${mudou}</td>
       </tr>`;
     }).join("");
 
-    if (removidos.length) {
-      $("#aviso-removidos").hidden = false;
-      $("#aviso-removidos").innerHTML = `Atenção: ${removidos.map((id) => `<code>${esc(id)}</code>`).join(", ")} ` +
-        `${removidos.length > 1 ? "estão" : "está"} publicado(s) no Firestore mas não ${removidos.length > 1 ? "existem mais" : "existe mais"} em dados.js. ` +
-        `Esta página nunca apaga nada sozinha — se quiser remover, faça isso direto no Firebase Console.`;
-    } else {
-      $("#aviso-removidos").hidden = true;
-    }
+    const removidos = Object.keys(existentes).filter((id) => !grupos.some((g) => g.id === id));
+    $("#aviso-removidos").hidden = !removidos.length;
+    $("#aviso-removidos").innerHTML = removidos.length
+      ? `Atenção: ${removidos.map((id) => `<code>${esc(id)}</code>`).join(", ")} está no site mas não existe mais em dados.js. Esta página nunca apaga nada sozinha.`
+      : "";
 
     $("#lista").querySelectorAll("input[type=checkbox]").forEach((cb) => {
       cb.addEventListener("change", () => {
-        if (cb.checked) selecionados.add(cb.dataset.id); else selecionados.delete(cb.dataset.id);
+        cb.checked ? selecionados.add(cb.dataset.id) : selecionados.delete(cb.dataset.id);
+        atualizarBotaoPublicar();
       });
     });
+
+    desenharAcessos();
+    atualizarBotaoPublicar();
   }
 
-  // ---- acessos: link do convite, e-mail e mensagem pronta para copiar ----
-  // Link oficial do convite: https://jesusjuniorjulia.web.app/?c=ID_DO_GRUPO (id exatamente como em dados.js)
-  const ENDERECO_DO_SITE = "https://jesusjuniorjulia.web.app/";
-  const linkDoGrupo = (id) => `${ENDERECO_DO_SITE}?c=${encodeURIComponent(id)}`;
+  function atualizarBotaoPublicar() {
+    const qtd = selecionados.size;
+    const bloqueado = checagem.erros.length > 0;
+    const botao = $("#abrir-previa");
+    botao.disabled = ocupado || qtd === 0 || bloqueado;
+    botao.textContent = qtd ? `Publicar ${qtd} convite(s) marcado(s)` : "Publicar convites marcados";
+    $("#texto-publicar").textContent = bloqueado
+      ? "Corrija os erros acima em dados.js e clique em Atualizar."
+      : qtd === 0 ? "Marque pelo menos um convite na lista acima." : "";
+  }
 
+  // ----- passo 3: publicar -----
+  $("#abrir-previa").addEventListener("click", () => {
+    const itens = comparacao.filter((c) => selecionados.has(c.id));
+    $("#previa-resumo").textContent = `${itens.length} convite(s) serão publicados no site:`;
+    $("#previa-lista").innerHTML = itens.map((c) =>
+      `<li><code>${esc(c.id)}</code> · ${esc(c.pessoas)} · <i>${c.status === "novo" ? "novo" : "alterado"}</i></li>`).join("");
+    $("#dialogo-previa").showModal();
+  });
+  $("#previa-cancelar").addEventListener("click", () => $("#dialogo-previa").close());
+
+  $("#previa-confirmar").addEventListener("click", async () => {
+    const itens = comparacao.filter((c) => selecionados.has(c.id));
+    $("#dialogo-previa").close();
+    ocupado = true;
+    atualizarBotaoPublicar();
+    $("#abrir-previa").textContent = "Publicando…";
+    const resultado = $("#resultado");
+    try {
+      // set sem merge: o convite no site fica exatamente igual a dados.js
+      const lote = db.batch();
+      itens.forEach((c) => lote.set(db.collection("convites").doc(c.id), {
+        ...c.novo,
+        atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+      }));
+      await lote.commit();
+      resultado.className = "resultado ok";
+      resultado.innerHTML = `✔ Pronto! ${itens.length} convite(s) publicado(s) às ${horaAgora()}: ${itens.map((c) => `<code>${esc(c.id)}</code>`).join(", ")}.`;
+    } catch (erro) {
+      console.error(erro);
+      resultado.className = "resultado erro";
+      resultado.textContent = `✘ Não consegui publicar. Nada foi alterado. Motivo: ${erro.message}`;
+    }
+    resultado.hidden = false;
+    ocupado = false;
+    await comparar();
+  });
+
+  // ----- botões do passo 1 -----
+  $("#atualizar").addEventListener("click", async () => {
+    if (PROTOCOLO_LOCAL) return $("#escolher-arquivo").click();
+    if (await lerDados()) await comparar();
+  });
+  $("#marcar-mudancas").addEventListener("click", () => {
+    selecionados.clear();
+    comparacao.forEach((c) => { if (c.status !== "igual") selecionados.add(c.id); });
+    desenharSelecao();
+  });
+  $("#marcar-todos").addEventListener("click", () => {
+    selecionados.clear(); comparacao.forEach((c) => selecionados.add(c.id)); desenharSelecao();
+  });
+  $("#desmarcar-todos").addEventListener("click", () => { selecionados.clear(); desenharSelecao(); });
+  function desenharSelecao() {
+    $("#lista").querySelectorAll("input[type=checkbox]").forEach((cb) => { cb.checked = selecionados.has(cb.dataset.id); });
+    atualizarBotaoPublicar();
+  }
+
+  // Quando você volta para esta aba (depois de editar o dados.js), a lista se atualiza sozinha.
+  document.addEventListener("visibilitychange", async () => {
+    if (document.hidden || !logado || PROTOCOLO_LOCAL || ocupado) return;
+    if (await lerDados()) await comparar();
+  });
+
+  // ----- links, e-mails e mensagens -----
   async function copiar(texto, botao) {
     try {
       await navigator.clipboard.writeText(texto);
@@ -336,51 +560,39 @@ Julia & Junior</textarea>
       alert("Não consegui copiar automaticamente. Selecione o texto e copie manualmente.");
     }
   }
-
   function desenharAcessos() {
-    $("#modelo-link").textContent = `${ENDERECO_DO_SITE}?c=<id-do-grupo>`;
-    // lista pronta para copiar: um link por grupo, com os nomes ao lado
-    $("#lista-links").value = GRUPOS.map((g) => {
+    $("#lista-links").value = grupos.map((g) => {
       const nomes = (g.pessoas || []).map((p) => p.nome).join(", ");
       return `${nomes} (${g.id})\n${linkDoGrupo(g.id)}`;
     }).join("\n\n");
-    $("#lista-acessos").innerHTML = GRUPOS.map((g, i) => {
-      const email = emailDoGrupo(g.id);
-      const link = linkDoGrupo(g.id);
-      const nomes = (g.pessoas || []).map((p) => p.nome).join(", ");
-      return `<div class="grupo-acesso" data-indice="${i}">
-        <div><b>${esc(nomes)}</b> <span class="dica">· grupo <code>${esc(g.id)}</code></span></div>
-        <div class="linha"><span class="dica" style="margin:0;min-width:52px">Link</span><code>${esc(link)}</code>
-          <button type="button" class="leve" data-copiar="link" data-indice="${i}">Copiar link</button></div>
-        <div class="linha"><span class="dica" style="margin:0;min-width:52px">E-mail</span><code>${esc(email)}</code>
-          <button type="button" class="leve" data-copiar="email" data-indice="${i}">Copiar e-mail</button></div>
-        <div class="linha"><span class="dica" style="margin:0;min-width:52px">Senha</span>
-          <input type="password" autocomplete="off" placeholder="Digite a senha deste grupo (não é salva)" data-senha="${i}">
-          <button type="button" data-copiar="mensagem" data-indice="${i}">Copiar mensagem</button></div>
-      </div>`;
-    }).join("");
+    $("#lista-acessos").innerHTML = grupos.map((g, i) => `
+      <div class="grupo-acesso">
+        <div><b>${esc((g.pessoas || []).map((p) => p.nome).join(", "))}</b> <span class="dica">· grupo <code>${esc(g.id)}</code></span></div>
+        <div class="linha"><span class="rotulo">Link</span><code>${esc(linkDoGrupo(g.id))}</code>
+          <button type="button" class="btn secundario pequeno" data-copiar="link" data-indice="${i}">Copiar link</button></div>
+        <div class="linha"><span class="rotulo">E-mail</span><code>${esc(emailDoGrupo(g.id))}</code>
+          <button type="button" class="btn secundario pequeno" data-copiar="email" data-indice="${i}">Copiar e-mail</button></div>
+        <div class="linha"><span class="rotulo">Senha</span>
+          <input type="password" autocomplete="off" placeholder="Digite a senha deste grupo" data-senha="${i}">
+          <button type="button" class="btn pequeno" data-copiar="mensagem" data-indice="${i}">Copiar mensagem</button></div>
+      </div>`).join("");
   }
-
+  $("#copiar-todos-links").addEventListener("click", (e) => copiar($("#lista-links").value, e.currentTarget));
   $("#lista-acessos").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-copiar]");
     if (!b) return;
     const i = Number(b.dataset.indice);
-    const g = GRUPOS[i];
+    const g = grupos[i];
     if (b.dataset.copiar === "link") return copiar(linkDoGrupo(g.id), b);
     if (b.dataset.copiar === "email") return copiar(emailDoGrupo(g.id), b);
     const senha = document.querySelector(`input[data-senha="${i}"]`).value;
     if (!senha) return alert("Digite a senha deste grupo antes de copiar a mensagem.");
-    // mesma regra de gênero do site (oficial.js)
     const pessoas = g.pessoas || [];
     const plural = pessoas.length > 1;
     const fem = pessoas.length > 0 && pessoas.every((p) => /^f/i.test(p.genero || p.padrinho || ""));
     const fim = (fem ? "a" : "o") + (plural ? "s" : "");
     const saudacao = String(g.saudacao || "")
-      .replace(/(querid|convidad|bem-vind|noss|amig)(?:o\(a\)|a\(o\)|o\/a)s?/gi, (_, r) => r + fim)
-      .replace(/\{(querido|convidado|bemvindo|nosso|obrigado)\}/gi, (_, k) => {
-        const base = k.toLowerCase() === "bemvindo" ? "bem-vind" : k.toLowerCase().slice(0, -1);
-        return (k[0] === k[0].toUpperCase() ? base[0].toUpperCase() + base.slice(1) : base) + fim;
-      });
+      .replace(/(querid|convidad|bem-vind|noss|amig)(?:o\(a\)|a\(o\)|o\/a)s?/gi, (_, r) => r + fim);
     const texto = $("#modelo").value
       .replaceAll("{saudacao}", saudacao)
       .replaceAll("{voce}", plural ? "vocês" : "você")
@@ -390,102 +602,41 @@ Julia & Junior</textarea>
     copiar(texto, b);
   });
 
-  $("#copiar-todos-links").addEventListener("click", (e) => copiar($("#lista-links").value, e.currentTarget));
-  $("#sel-pendentes").addEventListener("click", () => {
-    selecionados.clear();
-    comparacao.forEach((c) => { if (c.status !== "igual") selecionados.add(c.id); });
-    desenharSelecao();
-  });
-  $("#sel-todos").addEventListener("click", () => {
-    selecionados.clear();
-    comparacao.forEach((c) => selecionados.add(c.id));
-    desenharSelecao();
-  });
-  $("#sel-nenhum").addEventListener("click", () => { selecionados.clear(); desenharSelecao(); });
-  function desenharSelecao() {
-    $("#lista").querySelectorAll("input[type=checkbox]").forEach((cb) => { cb.checked = selecionados.has(cb.dataset.id); });
-  }
-
-  $("#atualizar").addEventListener("click", carregarComparacao);
-
-  // ---- prévia + confirmação ----
-  $("#abrir-previa").addEventListener("click", () => {
-    const itens = comparacao.filter((c) => selecionados.has(c.id));
-    if (!itens.length) { dizer($("#msg-carregando"), "", true); alert("Nenhum convite selecionado."); return; }
-    $("#previa-resumo").textContent = `${itens.length} convite(s) serão gravados no Firestore:`;
-    $("#previa-lista").innerHTML = itens.map((c) =>
-      `<li><code>${esc(c.id)}</code> — <span class="tag ${c.status}">${c.status === "novo" ? "Novo" : "Alterado"}</span></li>`).join("");
-    $("#dialogo-previa").showModal();
-  });
-  $("#previa-cancelar").addEventListener("click", () => $("#dialogo-previa").close());
-
-  $("#previa-confirmar").addEventListener("click", async () => {
-    const botao = $("#previa-confirmar");
-    botao.disabled = true;
-    const itens = comparacao.filter((c) => selecionados.has(c.id));
-    const resultado = { sucesso: [], falha: [] };
-    try {
-      const lote = db.batch();
-      itens.forEach((c) => {
-        lote.set(db.collection("convites").doc(c.id), {
-          ...c.novo,
-          atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
-      });
-      await lote.commit();
-      resultado.sucesso = itens.map((c) => c.id);
-    } catch (erro) {
-      console.error(erro);
-      resultado.falha = itens.map((c) => c.id);
-      resultado.erro = erro.message;
-    }
-    $("#dialogo-previa").close();
-    botao.disabled = false;
-    mostrarRelatorio(resultado);
-    await carregarComparacao();
-  });
-
-  function mostrarRelatorio(r) {
-    $("#relatorio").hidden = false;
-    const partes = [];
-    if (r.sucesso.length) {
-      partes.push(`<p class="ok-item">✔ ${r.sucesso.length} convite(s) publicado(s) com sucesso: ${r.sucesso.map((id) => `<code>${esc(id)}</code>`).join(", ")}</p>`);
-    }
-    if (r.falha.length) {
-      partes.push(`<p class="erro-item">✘ Não foi possível publicar: ${r.falha.map((id) => `<code>${esc(id)}</code>`).join(", ")} — ${esc(r.erro || "")}</p>`);
-    }
-    if (!r.sucesso.length && !r.falha.length) partes.push(`<p>Nada foi publicado.</p>`);
-    $("#relatorio-corpo").innerHTML = partes.join("");
-    $("#relatorio").scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
-
-  // ---- login ----
-  // A sessão fica salva neste aparelho: atualizar a página NÃO desloga. Só o botão Sair encerra.
-  // Assim, ao acrescentar um grupo novo em dados.js, basta recarregar para ele aparecer.
+  // ----- login -----
   auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch((erro) => console.error(erro));
 
   auth.onAuthStateChanged(async (usuario) => {
-    if (!usuario) {
-      $("#painel").hidden = true;
-      $("#login").hidden = false;
-      return;
-    }
-    $("#login").hidden = true;
-    $("#painel").hidden = false;
-    await carregarComparacao();
+    logado = !!usuario;
+    $("#login").hidden = !!usuario;
+    $("#painel").hidden = !usuario;
+    if (!usuario) return;
+    $("#usuario-logado").textContent = usuario.email;
+    if (await lerDados()) await comparar();
+  });
+
+  $("#ver-senha").addEventListener("click", () => {
+    const campo = $("#senha");
+    const mostrar = campo.type === "password";
+    campo.type = mostrar ? "text" : "password";
+    $("#ver-senha").textContent = mostrar ? "Ocultar" : "Mostrar";
   });
 
   $("#form-login").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const botao = e.target.querySelector("button");
-    botao.disabled = true;
+    const email = $("#email").value.trim();
+    const senha = $("#senha").value;
+    if (!email || !senha) { $("#msg-login").textContent = "Preencha o e-mail e a senha."; return; }
+    $("#botao-entrar").disabled = true;
+    $("#botao-entrar").textContent = "Entrando…";
+    $("#msg-login").textContent = "";
     try {
-      await auth.signInWithEmailAndPassword($("#email").value.trim(), $("#senha").value);
+      await auth.signInWithEmailAndPassword(email, senha);
     } catch (erro) {
       console.error(erro);
-      dizer($("#msg-login"), "Não foi possível entrar. Confira o e-mail e a senha.", false);
+      $("#msg-login").textContent = "E-mail ou senha não conferem. Tente de novo.";
     } finally {
-      botao.disabled = false;
+      $("#botao-entrar").disabled = false;
+      $("#botao-entrar").textContent = "Entrar";
     }
   });
 
