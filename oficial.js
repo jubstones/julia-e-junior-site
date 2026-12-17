@@ -97,6 +97,12 @@ function iniciarFirebase() {
 const chaveDoc = (...partes) => partes.join("-").toLowerCase()
   .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").slice(0, 150);
 
+// uid da conta deste convite (quem deixou o recado é identificado por ele, para poder apagar)
+const uidDoConvite = () => {
+  const app = appDoConvite();
+  return app && app.auth().currentUser ? app.auth().currentUser.uid : null;
+};
+
 // Mantém o nome antigo para não mexer nas chamadas espalhadas pelo site
 function enviarParaPlanilha(tipo, dados) {
   const d = iniciarFirebase();
@@ -110,7 +116,7 @@ function enviarParaPlanilha(tipo, dados) {
     envio = d.collection("padrinhos").doc(chaveDoc(dados.grupo, dados.nome))
       .set({ ...dados, atualizadoEm: agora }, { merge: true });
   } else if (tipo === "mural") {
-    envio = d.collection("mural").add({ ...dados, mostrar: true, criadoEm: agora });
+    envio = d.collection("mural").add({ ...dados, autorUid: uidDoConvite(), mostrar: true, criadoEm: agora });
   } else if (tipo === "playlist") {
     envio = d.collection("playlist").add({ ...dados, status: "pendente", criadoEm: agora });
   }
@@ -738,31 +744,31 @@ function rsvp() {
 
 // ===== NOVA FUNÇÃO 2: Mural de Recados =====
 // Um corkboard de bilhetes: cada convidado deixa uma mensagem, que aparece
-// com leve rotação aleatória, como num mural de verdade. Fica salvo no
-// navegador de quem escreveu (não há servidor neste site estático).
+// com leve rotação aleatória, como num mural de verdade. Os recados chegam em
+// tempo real do Firestore: quando alguém deixa ou apaga um recado, todo mundo
+// que está com o mural aberto vê a mudança na hora.
+// Quem deixou o recado (pelo login do convite) pode apagá-lo.
 function mural() {
-  const chave = "mural-recados", chaveLikes = "mural-curtidas";
+  const chaveLikes = "mural-curtidas";
   const form = $("#mural-form"), lista = $("#mural-lista"), aviso = $("#mural-aviso");
   const campoTexto = $("#mural-texto"), contador = $("#mural-contador");
-  const ler = () => progresso.mural; // do Firestore
   const lerLikes = () => JSON.parse(LS.getItem(chaveLikes) || "{}");
   const salvarLikes = (l) => LS.setItem(chaveLikes, JSON.stringify(l));
   const cores = ["#f8e2d3", "#efe3d0", "#f1e6e4", "#e9e8d6"];
-  // identifica cada recado por nome+texto (em vez de posição no array), já que a
-  // lista exibida combina "o que eu escrevi" com "o que veio da planilha" e a
-  // ordem pode mudar quando a planilha responde
+  // identifica cada recado por nome+texto para as curtidas (já salvas neste navegador)
   const chaveDoRecado = (r) => `${r.nome}|${r.texto}`;
-  let compartilhados = []; // vindos da planilha (já aprovados por Julia & Junior)
+  const instante = (r) => (typeof r.criadoEm === "number" ? r.criadoEm
+    : r.criadoEm && r.criadoEm.toMillis ? r.criadoEm.toMillis() : Date.now());
+
+  // de onde vem cada recado: os visíveis para todos, os deste convite, e os locais (sem Firebase)
+  const fontes = { publicos: new Map(), meus: new Map(), local: new Map() };
+  const jaVistos = new Set(); // recados já mostrados: só os novos ganham animação
+  let pedirRolagem = false;
 
   const combinar = () => {
-    const meus = ler();
-    const vistos = new Set();
-    const todos = [];
-    [...compartilhados, ...meus].forEach((r) => {
-      const k = chaveDoRecado(r);
-      if (!vistos.has(k)) { vistos.add(k); todos.push(r); }
-    });
-    return todos;
+    const todos = new Map();
+    Object.values(fontes).forEach((mapa) => mapa.forEach((r, id) => todos.set(id, r)));
+    return [...todos.values()].sort((a, b) => instante(a) - instante(b));
   };
 
   const atualizarContador = () => (contador.textContent = `${campoTexto.value.length}/220`);
@@ -773,25 +779,38 @@ function mural() {
   const desenhar = () => {
     const recados = combinar();
     const likes = lerLikes();
+    const eu = uidDoConvite();
     lista.innerHTML = recados.length
       ? recados.map((r, i) => {
           const k = chaveDoRecado(r);
-          return `<blockquote class="bilhete" style="--rot:${(i % 2 ? 1 : -1) * (3 + (i % 3) * 2)}deg;background:${cores[i % cores.length]}" data-chave="${encodeURIComponent(k)}">
+          const podeApagar = !!r.autorUid && r.autorUid === eu;
+          const animar = !jaVistos.has(r.id);
+          jaVistos.add(r.id);
+          return `<blockquote class="bilhete" style="--rot:${(i % 2 ? 1 : -1) * (3 + (i % 3) * 2)}deg;background:${cores[i % cores.length]};${animar ? "" : "animation:none;"}" data-chave="${encodeURIComponent(k)}" data-id="${escaparHtml(r.id)}">
             <p>${escaparHtml(r.texto)}</p><cite>— ${escaparHtml(r.nome)}</cite>
             <button type="button" class="curtir" aria-label="Gostei deste recado">♥ <span>${likes[k] || 0}</span></button>
+            ${podeApagar ? `<button type="button" class="apagar-recado" aria-label="Apagar este recado">Apagar</button>` : ""}
           </blockquote>`;
         }).reverse().join("")
       : `<div class="vazio-divisor" aria-hidden="true"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.5-9.5-9C.5 7 2 3 6 3c2.5 0 4 1.5 6 4 2-2.5 3.5-4 6-4 4 0 5.5 4 3.5 8-2.5 4.5-9.5 9-9.5 9z"/></svg><span></span></div>
          <p class="mural-vazio">${RAMO}<span>Seja a primeira pessoa a deixar um recado ✦</span>${RAMO}</p>`;
+    if (pedirRolagem && lista.firstElementChild) {
+      pedirRolagem = false;
+      lista.firstElementChild.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
   };
   desenhar();
 
-  // Busca na planilha os recados que Julia & Junior deixaram visíveis para todo mundo
-  buscarDaPlanilha("mural").then((itens) => {
-    if (!itens.length) return;
-    compartilhados = itens;
-    desenhar();
-  });
+  // Escuta em tempo real: recados visíveis para todos e os deste convite
+  const d = iniciarFirebase();
+  if (d) {
+    const ouvir = (fonte, consulta) => consulta.onSnapshot((snap) => {
+      fontes[fonte] = new Map(snap.docs.map((x) => [x.id, { id: x.id, ...x.data() }]));
+      desenhar();
+    }, (erro) => console.error(erro));
+    ouvir("publicos", d.collection("mural").where("mostrar", "==", true));
+    ouvir("meus", d.collection("mural").where("convite", "==", emailDoConvite(grupo.id)));
+  }
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -802,17 +821,35 @@ function mural() {
       return;
     }
     aviso.textContent = "";
-    ler().push({ nome, texto });
-    enviarParaPlanilha("mural", { nome, texto, convite: emailDoConvite(grupo.id) });
+    if (iniciarFirebase()) {
+      enviarParaPlanilha("mural", { nome, texto, convite: emailDoConvite(grupo.id) });
+    } else {
+      // sem Firebase configurado: o recado fica só neste aparelho
+      const id = "local-" + Date.now();
+      fontes.local.set(id, { id, nome, texto, criadoEm: Date.now() });
+    }
     form.reset();
     atualizarContador();
+    pedirRolagem = true;
     desenhar();
     petalas(14);
-    lista.firstElementChild?.scrollIntoView({ behavior: "smooth", block: "center" });
   });
 
-  // Coração para reagir a um recado (curtida fica só neste navegador, não é enviada à planilha)
-  lista.addEventListener("click", (e) => {
+  lista.addEventListener("click", async (e) => {
+    const apagar = e.target.closest(".apagar-recado");
+    if (apagar) {
+      if (!confirm("Apagar este recado? Não tem como desfazer.")) return;
+      apagar.disabled = true;
+      try {
+        await iniciarFirebase().collection("mural").doc(apagar.closest(".bilhete").dataset.id).delete();
+      } catch (erro) {
+        console.error(erro);
+        apagar.disabled = false;
+        alert("Não consegui apagar agora. Tente de novo.");
+      }
+      return;
+    }
+    // Coração para reagir a um recado (curtida fica só neste navegador, não é enviada à planilha)
     const b = e.target.closest(".curtir");
     if (!b) return;
     const k = decodeURIComponent(b.closest(".bilhete").dataset.chave);
