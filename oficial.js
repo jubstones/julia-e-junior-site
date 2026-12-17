@@ -1178,9 +1178,17 @@ function abrirPerfilDoHall(p) {
   );
   $("#perfil-padrinho").showModal();
 }
+// números romanos para ordenar as pessoas no hall (I, II, III…)
+const romano = (n) => ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX"][n - 1] || String(n);
 function hallDePadrinhos() {
   const pessoas = Array.isArray(HALL_PADRINHOS) ? HALL_PADRINHOS : [];
   const raiz = criar("div", "", "hall");
+  // cabeçalho: abre o hall com uma frase de carinho e o total de pessoas
+  const topo = criar("header", "", "hall-topo");
+  topo.append(criar("span", "Hall de honra", "hall-kicker"), criar("p", "Estas pessoas estarão ao nosso lado no grande dia.", "hall-intro"));
+  if (pessoas.length) topo.append(criar("span", pessoas.length === 1 ? "1 pessoa especial" : `${pessoas.length} pessoas especiais`, "hall-contagem"));
+  raiz.append(topo, criar("div", "", "hall-divisor"));
+  raiz.lastChild.append(criar("span", "❦"));
   if (!pessoas.length) {
     raiz.append(criar("p", "Estamos preparando este espaço com muito carinho. Volte em breve! ✦", "hall-vazio"));
     return raiz;
@@ -1191,10 +1199,12 @@ function hallDePadrinhos() {
     cartao.type = "button";
     cartao.style.setProperty("--i", i);
     cartao.setAttribute("aria-label", `Ver perfil de ${p.nome}`);
+    const moldura = criar("div", "", "hall-moldura");
+    moldura.append(fotoDoHall(p.foto, p.nome, "hall-foto-cartao"));
     const info = criar("span", "", "hall-info");
-    info.append(criar("span", papelDe(p), "hall-papel"), criar("span", p.nome, "hall-nome"));
+    info.append(criar("span", romano(i + 1), "hall-ordem"), criar("span", papelDe(p), "hall-papel"), criar("span", p.nome, "hall-nome"));
     if (p.relacao) info.append(criar("span", p.relacao, "hall-relacao"));
-    cartao.append(fotoDoHall(p.foto, p.nome, "hall-foto-cartao"), info);
+    cartao.append(moldura, info);
     cartao.onclick = () => abrirPerfilDoHall(p);
     grade.append(cartao);
   });

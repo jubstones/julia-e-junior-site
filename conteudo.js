@@ -20,12 +20,13 @@ const PRAZO_CONFIRMACAO = new Date(2028, 0, 30, 23, 59); // 30/01/2028, às 23h5
 //   curiosidade uma curiosidade sobre a pessoa
 //   mensagem    a mensagem personalizada de vocês
 // Exemplo (copie, preencha e cole dentro dos colchetes):
+
+const HALL_PADRINHOS = [
  {
 nome: "Ana Clara", papel: "madrinha", idade: 32, foto: "img/padrinhos/ana.jpg",
 relacao: "Amiga de faculdade da Julia", desde: 2013,
 curiosidade: "Foi ela quem apresentou o Junior à Julia.",
 mensagem: "Ana, obrigada por estar do nosso lado em cada fase." },
-const HALL_PADRINHOS = [
   // EXEMPLO — apague este bloco antes de publicar e coloque os dados reais
   {
     nome: "Nome da Madrinha",

@@ -1,0 +1,123 @@
+/* ===== HALL DE HONRA: padrinhos e madrinhas =====
+   Paleta: Ivory como base, Burgundy em destaque, Navy nos textos de apoio,
+   Terracota e Rust nos detalhes, Sage nos rótulos. Molduras em arco, ornamentos
+   botânicos discretos e movimento suave. Tudo responde a "reduzir movimento". */
+
+@keyframes hallSurgir{from{opacity:0;translate:0 26px}to{opacity:1;translate:0 0}}
+@keyframes hallBrilho{from{transform:translateX(-120%) skewX(-14deg)}to{transform:translateX(240%) skewX(-14deg)}}
+@keyframes hallLuz{0%,100%{opacity:.55;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.05)}}
+@keyframes hallFlutua{0%,100%{translate:0 0}50%{translate:0 -6px}}
+
+/* ----- cabeçalho do hall ----- */
+.hall{position:relative;width:100%;padding:4px 0 12px;isolation:isolate}
+.hall::before{content:"";position:absolute;left:50%;top:-30px;width:min(680px,100%);height:360px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(233,205,184,.55),rgba(246,239,229,0));z-index:-1;pointer-events:none;animation:hallLuz 7s ease-in-out infinite}
+.hall-topo{max-width:560px;margin:0 auto;text-align:center}
+.hall-kicker{display:block;font-size:12px;letter-spacing:.42em;text-transform:uppercase;color:var(--rust)}
+.hall-intro{margin:12px 0 0;font-size:clamp(19px,2.4vw,23px);line-height:1.4;font-style:italic;color:var(--navy)}
+.hall-contagem{display:inline-block;margin-top:14px;padding:5px 16px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--burgundy);border:1px solid rgba(118,43,58,.35);border-radius:99px;background:rgba(246,239,229,.7)}
+.hall-divisor{display:flex;align-items:center;justify-content:center;gap:16px;margin:22px auto 34px;color:var(--terracotta);font-size:17px;line-height:1}
+.hall-divisor::before,.hall-divisor::after{content:"";width:min(150px,26vw);height:1px;background:linear-gradient(90deg,transparent,rgba(198,120,93,.95))}
+.hall-divisor::after{background:linear-gradient(270deg,transparent,rgba(198,120,93,.95))}
+
+/* ----- grade: cada pessoa é um quadro em arco ----- */
+.hall-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:clamp(30px,3.6vw,48px) clamp(18px,2.8vw,36px);padding:8px 0 6px}
+@media (min-width:700px){
+  .hall-cartao:nth-child(even){margin-top:clamp(20px,4vw,56px)}
+}
+
+.hall-cartao{position:relative;display:flex;flex-direction:column;align-items:stretch;width:100%;height:auto;margin:0;padding:16px 16px 66px;font:inherit;font-size:inherit;letter-spacing:normal;text-indent:0;text-align:center;color:var(--burgundy);background:linear-gradient(180deg,#fffaf3 0%,#f6ebdb 100%);border:1px solid rgba(198,120,93,.45);border-radius:50% 50% 24px 24px / 30% 30% 24px 24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 16px 32px rgba(77,22,35,.12);cursor:pointer;opacity:0;animation:hallSurgir 1s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0) * 120ms + 120ms);transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s ease,border-color .5s ease}
+
+/* filete interno, como a moldura de um quadro antigo */
+.hall-cartao::before{content:"";position:absolute;inset:8px;border:1px solid rgba(118,43,58,.2);border-radius:inherit;pointer-events:none;transition:border-color .5s ease}
+
+/* ramo botânico na base do cartão */
+.hall-cartao::after{content:"";position:absolute;left:50%;bottom:12px;width:44px;height:44px;translate:-50% 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60' fill='none'%3E%3Cpath d='M30 58V8' stroke='%2387927A' stroke-width='1.3'/%3E%3Cpath d='M30 46c-9-1-14-7-14-14 8 1 13 6 14 14z' fill='%2387927A' fill-opacity='.6'/%3E%3Cpath d='M30 34c9-1 14-7 14-14-8 1-13 6-14 14z' fill='%2387927A' fill-opacity='.6'/%3E%3Cpath d='M30 24c-7-1-11-5-11-11 6 1 10 5 11 11z' fill='%23A6533B' fill-opacity='.5'/%3E%3Cpath d='M30 16c6-1 10-5 10-10-6 1-9 4-10 10z' fill='%23C6785D' fill-opacity='.6'/%3E%3Ccircle cx='30' cy='6' r='2.6' fill='%23C6785D'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.9;transition:transform .6s ease}
+
+.hall-cartao:hover,.hall-cartao:focus-visible{transform:translateY(-8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 26px 44px rgba(77,22,35,.2);border-color:rgba(118,43,58,.55);outline:none}
+.hall-cartao:hover::before,.hall-cartao:focus-visible::before{border-color:rgba(118,43,58,.42)}
+.hall-cartao:hover::after{transform:rotate(-6deg) scale(1.08)}
+.hall-cartao:focus-visible{outline:2px solid var(--burgundy);outline-offset:6px}
+
+/* moldura da foto: arco perfeito no topo, cantos suaves embaixo */
+.hall-moldura{position:relative;margin:0}
+.hall-foto{position:relative;aspect-ratio:3/4;border-radius:50% 50% 12px 12px / 34% 34% 12px 12px;overflow:hidden;background:linear-gradient(160deg,#f8e2d3,#efe3d0);box-shadow:0 0 0 1px rgba(118,43,58,.18),0 10px 22px rgba(77,22,35,.18)}
+.hall-foto img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.hall-cartao:hover .hall-foto img{transform:scale(1.07)}
+/* brilho que cruza a foto ao passar o mouse */
+.hall-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,250,240,.5) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+.hall-cartao:hover .hall-foto::after,.hall-cartao:focus-visible .hall-foto::after{animation:hallBrilho 1.1s ease}
+.hall-foto.sem-foto{display:flex;align-items:center;justify-content:center;font-size:40px;font-style:italic;color:var(--rust);background:radial-gradient(120% 90% at 50% 20%,#fbeadf,#efe0cc)}
+
+/* textos do cartão */
+.hall-info{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 6px 0}
+.hall-ordem{font-size:14px;letter-spacing:.3em;color:var(--terracotta);padding-left:.3em}
+.hall-papel{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--rust)}
+.hall-nome{font-size:clamp(19px,2.1vw,23px);line-height:1.15;font-weight:500;color:var(--burgundy)}
+.hall-relacao{font-size:15px;font-style:italic;line-height:1.35;color:var(--navy);max-width:22ch;margin-inline:auto}
+
+.hall-vazio{font-style:italic;text-align:center;color:var(--sage);padding:28px 10px;margin:0}
+
+/* ----- janela da seção (mais ampla para o hall) ----- */
+#secao.grande:has(.hall){width:min(96vw,1040px);padding:44px clamp(18px,4vw,40px) 30px;background:var(--ivory)}
+/* o emblema decorativo do topo das janelas não entra nas janelas do hall */
+#secao:has(.hall)::before{display:none}
+#secao:has(.hall) #secao-titulo:focus{outline:none}
+#secao:has(.hall) #secao-titulo{margin:0 0 6px;text-align:center;font-style:italic;font-weight:400;font-size:clamp(30px,4.6vw,42px);line-height:1.1;color:var(--burgundy)}
+#secao:has(.hall) #secao-texto{margin:0;font-size:inherit}
+
+/* ----- perfil da pessoa: cartão de honra ----- */
+#perfil-padrinho{width:min(92vw,520px);max-height:92dvh;padding:0;border:1px solid rgba(198,120,93,.6);border-radius:30px;background:var(--ivory);color:var(--burgundy);overflow:hidden;box-shadow:0 30px 70px rgba(38,63,83,.35)}
+#perfil-padrinho[open]{animation:abrir .6s cubic-bezier(.2,.7,.2,1) both}
+#perfil-padrinho::before{display:none}
+#perfil-padrinho::backdrop{background:rgba(38,63,83,.62);backdrop-filter:blur(3px)}
+#perfil-corpo{position:relative;padding:0 28px 30px;max-height:92dvh;overflow-y:auto;text-align:center;display:flex;flex-direction:column;align-items:center;isolation:isolate}
+/* faixa de Burgundy no topo, sobre a qual a foto aparece */
+#perfil-corpo::before{content:"";position:absolute;left:0;right:0;top:0;height:150px;background:radial-gradient(120% 100% at 50% 0%,#8a3646 0%,var(--burgundy) 60%,#5a1d29 100%);z-index:-1}
+#perfil-corpo::after{content:"";position:absolute;z-index:-1;left:0;right:0;top:150px;height:1px;background:linear-gradient(90deg,transparent,rgba(198,120,93,.9),transparent)}
+.perfil-foto{width:min(190px,58%);margin:44px auto 0;border:6px solid var(--ivory);box-shadow:0 0 0 1px rgba(198,120,93,.75),0 18px 36px rgba(77,22,35,.3);animation:hallSurgir .8s cubic-bezier(.2,.7,.2,1) both}
+.perfil-papel{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--rust);margin:22px 0 0}
+.perfil-nome{font-size:clamp(26px,6vw,32px);line-height:1.15;margin:8px 0 2px;color:var(--burgundy);font-weight:500}
+.perfil-idade{font-size:15px;font-style:italic;color:var(--navy);margin:0}
+.perfil-bloco{margin:22px 0 0;width:100%}
+.perfil-rotulo{display:flex;align-items:center;justify-content:center;gap:10px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--sage);margin-bottom:7px}
+.perfil-rotulo::before,.perfil-rotulo::after{content:"";width:22px;height:1px;background:var(--terracotta)}
+.perfil-texto{margin:0;font-size:17px;line-height:1.5;color:var(--navy)}
+/* mensagem dos noivos: um cartão à parte, com selo botânico */
+.perfil-mensagem{position:relative;margin-top:30px;padding:30px 24px 22px;border-radius:24px 24px 6px 24px;background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(248,226,211,.75));border:1px solid rgba(198,120,93,.5)}
+.perfil-mensagem::before{content:"❦";position:absolute;top:-18px;left:50%;translate:-50% 0;width:36px;height:36px;display:grid;place-items:center;font-size:18px;line-height:1;color:var(--ivory);background:var(--burgundy);border-radius:50%;box-shadow:0 0 0 4px var(--ivory)}
+.perfil-mensagem .perfil-rotulo{color:var(--rust)}
+.perfil-mensagem .perfil-texto{font-style:italic;font-size:19px;line-height:1.5;color:var(--burgundy)}
+.hall-fechar{margin-top:26px;width:auto;height:auto;padding:11px 30px;font-size:13px;letter-spacing:.18em;text-indent:0;text-transform:uppercase;background:var(--burgundy);color:var(--ivory);border:0;border-radius:99px;cursor:pointer;box-shadow:0 8px 18px rgba(118,43,58,.25);transition:transform .2s,background .2s}
+.hall-fechar:hover{background:#5a1d29;transform:translateY(-2px)}
+
+/* ----- celular: dois quadros por linha, textos e molduras menores ----- */
+@media (max-width:600px){
+  .hall-grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 14px}
+  .hall-cartao{padding:12px 10px 54px;border-radius:50% 50% 20px 20px / 26% 26% 20px 20px}
+  .hall-cartao::before{inset:6px}
+  .hall-cartao::after{width:34px;height:34px;bottom:10px}
+  .hall-info{padding:14px 2px 0}
+  .hall-nome{font-size:17px}
+  .hall-relacao{font-size:13px}
+  .hall-intro{font-size:18px}
+  .hall-divisor{margin:18px auto 28px}
+  #secao.grande:has(.hall){width:calc(100vw - 16px);padding:58px 14px 22px;border-radius:140px 140px 20px 20px}
+  #secao:has(.hall) #secao-titulo{font-size:28px}
+  #perfil-corpo{padding:0 20px 26px}
+  #perfil-corpo::before{height:120px}
+  #perfil-corpo::after{top:120px}
+  .perfil-foto{margin-top:34px}
+  .perfil-nome{font-size:24px}
+  .perfil-mensagem{padding:26px 18px 18px}
+  .perfil-mensagem .perfil-texto{font-size:17px}
+}
+
+/* ----- quem prefere menos movimento: tudo aparece parado, sem efeitos ----- */
+@media (prefers-reduced-motion:reduce){
+  .hall::before,.hall-cartao,.perfil-foto,#perfil-padrinho[open]{animation:none}
+  .hall-cartao{opacity:1;translate:none}
+  .hall-cartao:hover,.hall-cartao:focus-visible{transform:none}
+  .hall-cartao:hover::after{transform:none}
+  .hall-cartao:hover .hall-foto img{transform:none}
+  .hall-cartao:hover .hall-foto::after,.hall-cartao:focus-visible .hall-foto::after{animation:none}
+}
