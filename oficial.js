@@ -885,12 +885,25 @@ function playlist() {
   form.addEventListener("input", () => (aviso.textContent = ""));
 
   // se o casal apagou alguma sugestão no painel, ela some daqui também
+  // Confere com as músicas que existem no banco deste convite. Pelo código, quando há; pelo
+  // conteúdo (nome, música e artista), para as enviadas antes desse controle. O que não existe mais some.
   const d = iniciarFirebase();
-  if (d && minhas.some((m) => m.id)) {
-    Promise.all(minhas.map((m) => (m.id
-      ? d.collection("playlist").doc(m.id).get().then((x) => (x.exists ? m : null)).catch(() => m)
-      : Promise.resolve(m))))
-      .then((itens) => { minhas = itens.filter(Boolean); salvar(); desenhar(); });
+  if (d && minhas.length) {
+    d.collection("playlist").where("convite", "==", emailDoConvite(grupo.id)).get()
+      .then((snap) => {
+        const docs = snap.docs.map((x) => ({ id: x.id, ...x.data() }));
+        const chaveIgual = (a, b) => `${a.nome}|${a.musica}|${a.artista || ""}` === `${b.nome}|${b.musica}|${b.artista || ""}`;
+        const usados = new Set();
+        minhas = minhas.map((m) => {
+          const achado = (m.id && docs.find((x) => x.id === m.id)) || docs.find((x) => !usados.has(x.id) && chaveIgual(x, m));
+          if (!achado || usados.has(achado.id)) return null;
+          usados.add(achado.id);
+          return { ...m, id: achado.id };
+        }).filter(Boolean);
+        salvar();
+        desenhar();
+      })
+      .catch((erro) => console.error(erro)); // sem conexão: a lista fica como está
   }
 
   form.addEventListener("submit", (e) => {
