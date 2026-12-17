@@ -1132,11 +1132,86 @@ function programacaoDoConvite() {
   });
 }
 
+// ===== HALL DOS PADRINHOS E MADRINHAS (dados em conteudo.js → HALL_PADRINHOS) =====
+const anosDesde = (ano) => {
+  if (!ano) return "";
+  const anos = new Date().getFullYear() - ano;
+  return anos <= 0 ? `desde ${ano}` : `há ${anos} ${anos === 1 ? "ano" : "anos"} (desde ${ano})`;
+};
+const inicialDe = (nome) => nome.split(/\s+/).slice(0, 2).map((x) => x[0] || "").join("").toUpperCase();
+const papelDe = (p) => (p.papel === "padrinho" ? "Padrinho" : p.papel === "madrinha" ? "Madrinha" : "");
+// foto da pessoa; sem arquivo (ou se falhar ao carregar), aparece a inicial no lugar
+function fotoDoHall(src, nome, classe) {
+  const quadro = criar("div", "", `hall-foto ${classe}`);
+  const semFoto = () => { quadro.replaceChildren(); quadro.classList.add("sem-foto"); quadro.textContent = inicialDe(nome); };
+  if (!src) { semFoto(); return quadro; }
+  const img = document.createElement("img");
+  img.alt = `Foto de ${nome}`;
+  img.loading = "lazy";
+  img.onerror = semFoto;
+  img.src = src;
+  quadro.append(img);
+  return quadro;
+}
+function bloco(rotulo, texto, classe) {
+  if (!texto) return null;
+  const d = criar("div", "", `perfil-bloco ${classe || ""}`.trim());
+  d.append(criar("span", rotulo, "perfil-rotulo"), criar("p", texto, "perfil-texto"));
+  return d;
+}
+function abrirPerfilDoHall(p) {
+  const corpo = $("#perfil-corpo");
+  const nome = criar("h3", p.nome, "perfil-nome");
+  nome.id = "perfil-nome";
+  const idade = p.idade ? criar("p", `${p.idade} anos`, "perfil-idade") : null;
+  const fechar = criar("button", "Fechar", "hall-fechar");
+  fechar.type = "button";
+  fechar.onclick = () => $("#perfil-padrinho").close();
+  corpo.replaceChildren(
+    fotoDoHall(p.foto, p.nome, "perfil-foto"),
+    ...[criar("p", papelDe(p), "perfil-papel"), nome, idade,
+      bloco("Relação com os noivos", p.relacao),
+      bloco("Nos conhecemos", anosDesde(p.desde)),
+      bloco("Curiosidade", p.curiosidade),
+      bloco("Mensagem dos noivos", p.mensagem, "perfil-mensagem")].filter(Boolean),
+    fechar
+  );
+  $("#perfil-padrinho").showModal();
+}
+function hallDePadrinhos() {
+  const pessoas = Array.isArray(HALL_PADRINHOS) ? HALL_PADRINHOS : [];
+  const raiz = criar("div", "", "hall");
+  if (!pessoas.length) {
+    raiz.append(criar("p", "Estamos preparando este espaço com muito carinho. Volte em breve! ✦", "hall-vazio"));
+    return raiz;
+  }
+  const grade = criar("div", "", "hall-grade");
+  pessoas.forEach((p, i) => {
+    const cartao = criar("button", "", "hall-cartao");
+    cartao.type = "button";
+    cartao.style.setProperty("--i", i);
+    cartao.setAttribute("aria-label", `Ver perfil de ${p.nome}`);
+    const info = criar("span", "", "hall-info");
+    info.append(criar("span", papelDe(p), "hall-papel"), criar("span", p.nome, "hall-nome"));
+    if (p.relacao) info.append(criar("span", p.relacao, "hall-relacao"));
+    cartao.append(fotoDoHall(p.foto, p.nome, "hall-foto-cartao"), info);
+    cartao.onclick = () => abrirPerfilDoHall(p);
+    grade.append(cartao);
+  });
+  raiz.append(grade);
+  return raiz;
+}
+
 function abrirSecao(s) {
   $("#secao-titulo").textContent = s.nome;
   // remove ações (ex.: "Abrir no Google Maps") deixadas por uma seção aberta antes,
   // para que apareçam só na aba que realmente tem relação com elas
   document.querySelectorAll("#secao .secao-acoes").forEach((el) => el.remove());
+  if (s.hall) {
+    $("#secao-texto").replaceChildren(hallDePadrinhos());
+    $("#secao").showModal();
+    return;
+  }
   let nos = [
     ...(s.texto || []).map((t) => criar("p", t)),
     ...(s.perguntas || []).map(([q, r]) => {

@@ -7,6 +7,28 @@ const DATA_CASAMENTO = new Date(2028, 3, 29);
 // As regras do Firestore (firestore.rules) usam a MESMA data: se mudar aqui, mude lá também.
 const PRAZO_CONFIRMACAO = new Date(2028, 0, 30, 23, 59); // 30/01/2028, às 23h59
 
+// ===== HALL DOS PADRINHOS E MADRINHAS =====
+// Cada item é uma pessoa. Para adicionar, copie um bloco, cole dentro dos colchetes e preencha.
+// Para editar, mude o texto. Para remover, apague o bloco inteiro (com as chaves).
+// Campos:
+//   nome        obrigatório
+//   papel       "madrinha" ou "padrinho"
+//   idade       opcional (número) — deixe de fora se não quiser mostrar
+//   foto        caminho da imagem, ex.: "img/padrinhos/ana.jpg" (sem arquivo, aparece a inicial)
+//   relacao     como a pessoa se relaciona com vocês
+//   desde       ano em que vocês se conheceram (o site calcula "há X anos")
+//   curiosidade uma curiosidade sobre a pessoa
+//   mensagem    a mensagem personalizada de vocês
+// Exemplo (copie, preencha e cole dentro dos colchetes):
+// {
+//   nome: "Ana Clara", papel: "madrinha", idade: 32, foto: "img/padrinhos/ana.jpg",
+//   relacao: "Amiga de faculdade da Julia", desde: 2013,
+//   curiosidade: "Foi ela quem apresentou o Junior à Julia.",
+//   mensagem: "Ana, obrigada por estar do nosso lado em cada fase."
+// },
+const HALL_PADRINHOS = [
+];
+
 const SITE = {
   subtitulo: "NOSSO CASAMENTO",
   versiculo: {
@@ -147,7 +169,7 @@ const SITE = {
       ["Posso levar acompanhante?", "O convite é válido para as pessoas nomeadas nele."],
       ["Quando posso confirmar presença?", "Você já pode confirmar na seção Presença, aqui no site."]
     ]},
-    { icone: "brilho", nome: "Padrinhos e Madrinhas", permissao: "padrinhos", texto: ["Um espaço especial para vocês, em breve."] },
+    { icone: "brilho", nome: "Padrinhos e Madrinhas", permissao: "padrinhos", grande: true, hall: true, texto: ["Um espaço especial para vocês, em breve."] },
     { icone: "agenda", nome: "Programação", programacao: true, texto: ["A programação do nosso casamento será divulgada em breve. Estamos preparando tudo com muito carinho para vocês!"] },
     { icone: "musica", nome: "Participação Especial", permissao: "participacaoEspecial", texto: ["Os detalhes do louvor ou da palavra serão combinados em breve."] }
   ]
