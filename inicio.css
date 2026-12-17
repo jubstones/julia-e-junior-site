@@ -1,0 +1,69 @@
+/* ===== INÍCIO: capa do convite, refinada no tom romântico botânico =====
+   Só visual. Estrutura, textos e IDs continuam os mesmos (sem mexer em Firebase). */
+
+@keyframes inicioSurge{from{opacity:0;translate:0 22px}to{opacity:1;translate:0 0}}
+@keyframes inicioLuz{0%,100%{opacity:.7;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.04)}}
+@keyframes inicioBrilho{0%,100%{opacity:.5}50%{opacity:1}}
+
+/* halo suave atrás do bloco central, como uma luz de final de tarde */
+.cabeca{isolation:isolate}
+.cabeca::before{content:"";position:absolute;left:50%;top:18px;width:min(760px,96%);height:520px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(233,205,184,.5),rgba(246,239,229,0));z-index:-1;pointer-events:none;animation:inicioLuz 8s ease-in-out infinite}
+
+/* marca: anel fino em volta do logo, como um selo */
+.cabeca .logo{filter:drop-shadow(0 6px 10px rgba(118,43,58,.18))}
+
+/* nomes do título, com espaçamento e ritmo mais calmos */
+#oficial h1{font-size:clamp(26px,4vw,44px);letter-spacing:.24em;color:var(--burgundy)}
+#subtitulo{font-size:13.5px;letter-spacing:.42em;color:var(--rust);margin-top:6px}
+/* filete com folha botânica abaixo do subtítulo */
+#subtitulo::after{content:"";display:block;width:min(180px,46%);height:1px;margin:16px auto 0;background:linear-gradient(90deg,transparent,rgba(198,120,93,.95),transparent)}
+
+#abertura{font-size:clamp(20px,2.6vw,24px);color:var(--navy);margin-top:30px}
+
+/* nome dos noivos: menor, mais leve, com a mancha de luz preservada */
+#nome{font-size:clamp(40px,5.8vw,62px);line-height:1.18;color:var(--burgundy);font-weight:400;background:radial-gradient(closest-side,rgba(198,120,93,.22) 70%,transparent) center/100% 78% no-repeat}
+
+#texto{font-size:clamp(17px,2vw,20px);line-height:1.5;color:var(--navy);max-width:34em;margin:22px auto 0}
+
+/* versículo: moldura em arco, como uma janela de capela */
+.versiculo{max-width:500px;margin:30px auto 0;padding:30px 34px 22px;border:1px solid rgba(198,120,93,.5);border-radius:150px 150px 22px 22px / 52px 52px 22px 22px;background:linear-gradient(180deg,rgba(255,250,243,.85),rgba(246,236,221,.7));box-shadow:0 14px 30px rgba(118,43,58,.1),inset 0 0 0 6px rgba(246,239,229,.55),inset 0 0 0 7px rgba(198,120,93,.28);font-size:17px;line-height:1.55;color:var(--burgundy)}
+.versiculo:hover{background:linear-gradient(180deg,rgba(255,250,243,.95),rgba(246,236,221,.85))}
+.versiculo cite{margin-top:14px;color:var(--rust);font-size:12px;letter-spacing:.22em}
+
+/* contagem regressiva: painel em arco com folhas nos cantos */
+.contagem{position:relative;margin-top:36px;padding:30px 22px 24px;max-width:540px;border:1px solid rgba(198,120,93,.55);border-radius:50% 50% 30px 30px / 46px 46px 30px 30px;background:linear-gradient(180deg,#fffaf3 0%,#f6ebdb 100%);box-shadow:0 18px 38px rgba(77,22,35,.14),inset 0 0 0 6px rgba(246,239,229,.6),inset 0 0 0 7px rgba(118,43,58,.12)}
+.contagem-titulo{margin:0 0 16px;font-size:12px;letter-spacing:.26em;color:var(--rust)}
+.contagem .un{background:linear-gradient(180deg,#8a3646,#5f1f2c);box-shadow:0 8px 18px rgba(77,22,35,.28),inset 0 1px 0 rgba(255,255,255,.14)}
+.contagem-data{font-size:19px;color:var(--burgundy);margin-top:20px}
+.contagem::after{content:"";position:absolute;left:50%;bottom:-16px;width:40px;height:40px;translate:-50% 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60' fill='none'%3E%3Cpath d='M30 58V8' stroke='%2387927A' stroke-width='1.3'/%3E%3Cpath d='M30 46c-9-1-14-7-14-14 8 1 13 6 14 14z' fill='%2387927A' fill-opacity='.6'/%3E%3Cpath d='M30 34c9-1 14-7 14-14-8 1-13 6-14 14z' fill='%2387927A' fill-opacity='.6'/%3E%3Cpath d='M30 24c-7-1-11-5-11-11 6 1 10 5 11 11z' fill='%23A6533B' fill-opacity='.5'/%3E%3Cpath d='M30 16c6-1 10-5 10-10-6 1-9 4-10 10z' fill='%23C6785D' fill-opacity='.6'/%3E%3Ccircle cx='30' cy='6' r='2.6' fill='%23C6785D'/%3E%3C/svg%3E") center/contain no-repeat;background-color:transparent}
+
+/* agendar: botões alinhados ao tom da capa */
+.agendar{margin-top:22px}
+.agendar-btn{background:rgba(255,250,243,.85);border-color:rgba(118,43,58,.35)}
+
+/* entrada suave da capa: cada bloco surge em sequência */
+.cabeca>div>*{animation:inicioSurge 1s cubic-bezier(.2,.7,.2,1) both}
+.cabeca>div>*:nth-child(1){animation-delay:.05s}
+.cabeca>div>*:nth-child(2){animation-delay:.15s}
+.cabeca>div>*:nth-child(3){animation-delay:.25s}
+.cabeca>div>*:nth-child(4){animation-delay:.35s}
+.cabeca>div>*:nth-child(5){animation-delay:.45s}
+.cabeca>div>*:nth-child(6){animation-delay:.55s}
+.cabeca>div>*:nth-child(7){animation-delay:.65s}
+.cabeca>div>*:nth-child(8){animation-delay:.75s}
+.cabeca>div>*:nth-child(9){animation-delay:.85s}
+
+@media (max-width:600px){
+  .cabeca::before{height:440px;top:30px}
+  #subtitulo{letter-spacing:.3em;font-size:12px}
+  #abertura{margin-top:24px}
+  #nome{font-size:clamp(38px,11vw,50px)}
+  #texto{font-size:17px}
+  .versiculo{padding:26px 22px 18px;border-radius:120px 120px 20px 20px / 44px 44px 20px 20px}
+  .contagem{padding:26px 14px 20px;border-radius:50% 50% 26px 26px / 40px 40px 26px 26px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .cabeca::before{animation:none}
+  .cabeca>div>*{animation:none}
+}
