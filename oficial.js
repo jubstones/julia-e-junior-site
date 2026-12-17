@@ -668,6 +668,9 @@ function rsvp() {
   // respostas salvas por versões anteriores do site continuam valendo
   const opcaoDe = (r) => r.opcao || (r.presenca === "nao" ? "nao" : r.presenca === "sim" && r.tipo === "completa" ? "tres" : r.presenca === "sim" && r.tipo === "sabado" ? "sabado" : null);
 
+  // depois do prazo (conteudo.js → PRAZO_CONFIRMACAO) as respostas ficam travadas
+  const prazoPassou = () => !!PRAZO_CONFIRMACAO && new Date() > PRAZO_CONFIRMACAO;
+
   lista.innerHTML = grupo.pessoas.map((p, i) => {
     const atual = opcaoDe(estado[p.nome] || {});
     return `<div class="rsvp-pessoa" data-i="${i}">
@@ -697,6 +700,12 @@ function rsvp() {
     $("#rsvp-progresso").textContent = grupo.pessoas.length > 1 ? `${feitas} de ${grupo.pessoas.length} respostas concluídas` : "";
   };
   grupo.pessoas.forEach((_, i) => atualizar(i));
+
+  if (prazoPassou()) {
+    lista.querySelectorAll("input").forEach((inp) => (inp.disabled = true));
+    lista.querySelectorAll(".rsvp-det").forEach((d) => (d.hidden = true));
+    $("#rsvp-status").textContent = `O prazo para confirmar terminou em ${textoDoPrazo()}. Se precisar mudar alguma resposta, fale com a gente. 💛`;
+  }
 
   const concluirEnvio = (nome, op) => {
     const status = $("#rsvp-status");
@@ -728,6 +737,7 @@ function rsvp() {
   lista.addEventListener("change", (e) => {
     const inp = e.target;
     if (!inp || !inp.dataset || inp.dataset.k !== "opcao") return;
+    if (prazoPassou()) { inp.disabled = true; return; }
     const pessoaEl = inp.closest(".rsvp-pessoa");
     const i = Number(pessoaEl.dataset.i);
     const nome = grupo.pessoas[i].nome;

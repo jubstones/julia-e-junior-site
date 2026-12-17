@@ -640,3 +640,6 @@ summary{cursor:pointer}
 #fotos-casal .fotos-mural > .foto-mural:hover{transform:rotate(0) translateY(-6px)}
 #fotos-casal .fotos-mural > .foto-mural img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);margin:0}
 @media (max-width:600px){#fotos-casal .fotos-mural > .foto-mural{flex:0 1 44%;max-width:none;width:44%}#fotos-casal .fotos-mural > .foto-mural:nth-child(2){margin-top:22px}}
+
+/* aviso do prazo de confirmação (visível para todos) */
+.prazo-aviso{font-size:15px;font-style:italic;text-align:center;color:var(--burgundy);margin:10px auto 0;max-width:520px}

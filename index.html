@@ -43,6 +43,7 @@
       </div>
       <button type="submit">ENTRAR</button>
       <p id="aviso" role="alert"></p>
+    <p class="prazo-aviso" data-prazo hidden></p>
     </form>
   </section>
   <!-- DEDICATÓRIA (textos de cada convite vêm do Firestore, depois do login) -->
@@ -114,7 +115,7 @@
   <main class="miolo">
     <section id="dias"><div id="cards"></div><aside id="pedido" class="surge"></aside></section>
     <section id="fotos-casal" class="surge"><h2 class="titulo">J+J</h2><div class="fotos-mural"><figure class="foto-mural" data-n="1"><img src="img/casal-1.jpg" alt="Foto 1 do casal" loading="lazy" onerror="var f=this.parentNode;this.remove();f.classList.add('vazia');f.textContent=f.dataset.n"></figure><figure class="foto-mural" data-n="2"><img src="img/casal-2.jpg" alt="Foto 2 do casal" loading="lazy" onerror="var f=this.parentNode;this.remove();f.classList.add('vazia');f.textContent=f.dataset.n"></figure></div></section>
-    <section id="rsvp" class="surge"><h2 class="titulo">CONFIRME SUA PRESENÇA</h2><p class="rsvp-intro">Cada pessoa do convite confirma a sua própria presença, individualmente.</p><p id="rsvp-progresso" class="rsvp-progresso" aria-live="polite"></p><div id="rsvp-lista"></div><p id="rsvp-status" role="status"></p><p id="rsvp-zap"></p></section>
+    <section id="rsvp" class="surge"><h2 class="titulo">CONFIRME SUA PRESENÇA</h2><p class="rsvp-intro">Cada pessoa do convite confirma a sua própria presença, individualmente.</p><p class="prazo-aviso" data-prazo hidden></p><p id="rsvp-progresso" class="rsvp-progresso" aria-live="polite"></p><div id="rsvp-lista"></div><p id="rsvp-status" role="status"></p><p id="rsvp-zap"></p></section>
     <section id="mural" class="surge">
       <h2 class="titulo titulo-ornado">MURAL DE RECADOS</h2>
       <p class="mural-intro">Deixe um recadinho, um desejo ou uma lembrança para Julia &amp; Junior.</p>
@@ -174,12 +175,12 @@
   <div id="capsula-corpo"></div>
   <button id="fechar-capsula" type="button">FECHAR</button>
 </dialog>
-<script src="conteudo.js?v=10"></script>
+<script src="conteudo.js?v=11"></script>
 <script src="script.js?v=14"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="oficial.js?v=19"></script>
+<script src="oficial.js?v=20"></script>
 <script src="extras.js?v=8"></script>
 <script src="fundo.js?v=2"></script>
 <script src="paleta.js?v=1"></script>

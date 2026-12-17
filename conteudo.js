@@ -2,6 +2,10 @@
 // Data do sábado — o dia da cerimônia e recepção (mês começa em 0: 3 = abril).
 // CONFIRME O ANO: usada na contagem regressiva e para liberar a cápsula do tempo.
 const DATA_CASAMENTO = new Date(2028, 3, 29);
+// Prazo para confirmar ou mudar a presença. Depois dele as respostas ficam travadas.
+// Formato: new Date(ano, mês - 1, dia, hora, minuto). Deixe null para não ter prazo.
+// As regras do Firestore (firestore.rules) usam a MESMA data: se mudar aqui, mude lá também.
+const PRAZO_CONFIRMACAO = new Date(2028, 0, 30, 23, 59); // 30/01/2028, às 23h59
 
 const SITE = {
   subtitulo: "NOSSO CASAMENTO",
@@ -148,3 +152,18 @@ const SITE = {
     { icone: "musica", nome: "Participação Especial", permissao: "participacaoEspecial", texto: ["Os detalhes do louvor ou da palavra serão combinados em breve."] }
   ]
 };
+
+// Texto do prazo, mostrado para todos no site (tela de entrada e seção de presença)
+const textoDoPrazo = () => {
+  if (!PRAZO_CONFIRMACAO) return "";
+  const d = PRAZO_CONFIRMACAO;
+  const dia = d.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+  return `${dia}, até ${String(d.getHours()).padStart(2, "0")}h${String(d.getMinutes()).padStart(2, "0")}`;
+};
+document.addEventListener("DOMContentLoaded", () => {
+  if (!PRAZO_CONFIRMACAO) return;
+  document.querySelectorAll("[data-prazo]").forEach((el) => {
+    el.textContent = `Prazo para confirmar a presença: ${textoDoPrazo()}.`;
+    el.hidden = false;
+  });
+});
