@@ -158,8 +158,6 @@ const SITE = {
     titulo: "UM PEDIDO CARINHOSO",
     texto: "A experiência completa (com a chegada na sexta-feira e a hospedagem no resort) foi preparada com muito carinho para um grupo restrito de pessoas muito especiais para nós. Por isso, pedimos que mantenha os detalhes dessa programação entre nós, preservando a surpresa para os demais convidados."
   },
-  // quando a programação for publicada, troque para true: cada convite passa a ver só os dias do próprio convite
-  programacaoPublicada: false,
   frase: { comFimDeSemana: "“Será uma alegria ter você conosco, do início ao fim.”", somenteSabado: "“Será uma alegria ter você conosco.”" },
   // "permissao" limita a seção a quem tem aquela permissão em dados.js
   secoes: [
@@ -170,10 +168,18 @@ const SITE = {
         ["2027", "O pedido"],
         ["2028", "O nosso \u201csim\u201d"]
       ] },
-    { icone: "cama", nome: "Hospedagem", permissao: "hospedagem", grande: true, texto: ["As informações sobre a hospedagem serão publicadas em breve."],
-      // 8 espaços para fotos do resort: coloque as imagens em img/ com estes nomes
-      // (ex.: img/resort-1.jpg). Enquanto não existirem, aparece um quadro tracejado.
-      fotos: ["img/resort-1.jpg","img/resort-2.jpg","img/resort-3.jpg","img/resort-4.jpg","img/resort-5.jpg","img/resort-6.jpg","img/resort-7.jpg","img/resort-8.jpg"] },
+    { icone: "cama", nome: "Hospedagem", permissao: "hospedagem", grande: true,
+      // TEXTO FICTÍCIO sobre o resort: troque pelos detalhes reais quando quiser
+      texto: [
+        "O Itamambuca Eco Resort, em Ubatuba, é um refúgio entre a Mata Atlântica e o mar: chalés de madeira com varanda, redes à sombra das árvores e um ritmo calmo, perfeito para viver o fim de semana com a gente.",
+        "A estrutura inclui chalés e suítes com vista para o verde, uma piscina de águas claras, um restaurante de sabores caiçaras, um deck para o pôr do sol e espaços de convivência para conversar sem pressa.",
+        "Para o lazer, há trilhas guiadas até uma cachoeira, passeios de caiaque pela enseada, aulas de yoga ao amanhecer, massagens e jogos para a turma. E a praia fica logo ali, para quem quiser só descansar.",
+        "A hospedagem dos convidados é um cuidado nosso: já deixamos tudo preparado, para que vocês só precisem chegar e aproveitar."
+      ],
+      // CARROSSEL: exatamente 8 espaços. Coloque as fotos em img/ com estes nomes
+      // (ex.: img/resort-1.jpg). Enquanto não existirem, o espaço mostra o número e a legenda.
+      fotos: ["img/resort-1.jpg","img/resort-2.jpg","img/resort-3.jpg","img/resort-4.jpg","img/resort-5.jpg","img/resort-6.jpg","img/resort-7.jpg","img/resort-8.jpg"],
+      legendas: ["Chalé com varanda","Piscina","Restaurante","Deck do pôr do sol","Trilha até a cachoeira","Enseada","Suíte","Área de convivência"] },
     { icone: "local", nome: "Como Chegar", texto: ["Itamambuca Eco Resort.", "As orientações de chegada serão publicadas em breve."], link: ["Abrir no Google Maps", "https://www.google.com/maps/search/?api=1&query=Itamambuca+Eco+Resort"] },
     { icone: "cabide", nome: "Traje", paleta: true, texto: ["A orientação de traje será publicada em breve."] },
     { icone: "duvida", nome: "Dúvidas", perguntas: [
@@ -181,7 +187,6 @@ const SITE = {
       ["Quando posso confirmar presença?", "Você já pode confirmar na seção Presença, aqui no site."]
     ]},
     { icone: "brilho", nome: "Padrinhos e Madrinhas", permissao: "padrinhos", grande: true, hall: true, texto: ["Um espaço especial para vocês, em breve."] },
-    { icone: "agenda", nome: "Programação", programacao: true, texto: ["A programação do nosso casamento será divulgada em breve. Estamos preparando tudo com muito carinho para vocês!"] },
     { icone: "musica", nome: "Participação Especial", permissao: "participacaoEspecial", texto: ["Os detalhes do louvor ou da palavra serão combinados em breve."] }
   ]
 };
@@ -196,7 +201,10 @@ const textoDoPrazo = () => {
 document.addEventListener("DOMContentLoaded", () => {
   if (!PRAZO_CONFIRMACAO) return;
   document.querySelectorAll("[data-prazo]").forEach((el) => {
-    el.textContent = `Prazo para confirmar a presença: ${textoDoPrazo()}.`;
+    // "30 de janeiro de 2028" em uma linha e "até 23h59" na outra (o texto é o mesmo)
+    const [dataTxt, horaTxt] = textoDoPrazo().split(", até ");
+    const hora = horaTxt ? `,<span class="prazo-hora">até ${horaTxt}</span>` : "";
+    el.innerHTML = `<span class="prazo-rotulo">Prazo para confirmar a presença</span><strong class="prazo-data">${dataTxt}${hora}</strong>`;
     el.hidden = false;
   });
 });

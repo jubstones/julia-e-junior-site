@@ -72,6 +72,13 @@ function adaptarGrupo(g) {
 }
 // pessoas do grupo que têm a permissão
 const com = (p) => grupo.pessoas.filter((x) => x[p]);
+// Dias que faltam para o casamento, contados pela DATA (como no calendário): hoje conta como um dia.
+// Contagem, cápsula e cortejo usam esta mesma função, para mostrarem sempre o mesmo número.
+const diasQueFaltam = () => {
+  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  const alvo = new Date(DATA_CASAMENTO); alvo.setHours(0, 0, 0, 0);
+  return Math.max(0, Math.round((alvo - hoje) / 864e5));
+};
 // escapa texto digitado pelos convidados antes de inserir no HTML (mural, playlist)
 const escaparHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -193,13 +200,39 @@ function desenharAgenda(dias) {
 
 // Se a planilha tiver a aba "programacao" preenchida, ela manda nos horários
 // (colunas: Dia | Horário | Atividade | Mostrar?). Sem planilha, vale o conteudo.js.
-async function carregarProgramacaoDaPlanilha(dias) {
+async function carregarProgramacaoDaPlanilha() {
   const itens = await buscarDaPlanilha("programacao");
   if (!itens.length) return;
-  dias.forEach((d) => {
+  ["sexta", "sabado", "domingo"].forEach((d) => {
     const doDia = itens.filter((x) => String(x.dia).toLowerCase() === d).map((x) => [x.hora || "A definir", x.atividade]);
     if (doDia.length) SITE.dias[d].horarios = doDia;
   });
+  atualizarProgramacao();
+}
+
+// Programação personalizada: só aparecem os dias do CONVITE que a pessoa CONFIRMOU no RSVP.
+// "Três dias" → sexta, sábado e domingo; "somente sábado" → sábado; "não poderá" → nenhum.
+// Nunca mostra um dia que não está no convite. Com mais de uma pessoa, vale a união do que cada uma confirmou.
+function diasDaProgramacao() {
+  const ordem = ["sexta", "sabado", "domingo"];
+  const liberados = new Set();
+  grupo.pessoas.forEach((p) => {
+    const op = progresso.rsvp[p.nome]?.opcao;
+    const confirmados = op === "tres" ? ordem : op === "sabado" ? ["sabado"] : [];
+    confirmados.forEach((d) => { if (p[d]) liberados.add(d); });
+  });
+  return ordem.filter((d) => liberados.has(d));
+}
+function atualizarProgramacao() {
+  const box = $("#agenda");
+  const dias = diasDaProgramacao();
+  if (!dias.length) {
+    const todosRecusaram = grupo.pessoas.every((p) => progresso.rsvp[p.nome]?.opcao === "nao");
+    box.innerHTML = todosRecusaram
+      ? `<p class="agenda-vazia">Como não poderão comparecer, não há programação para mostrar. Obrigado por avisar. 💛</p>`
+      : `<p class="agenda-vazia">Confirme sua presença na seção <a href="#rsvp">Presença</a> para ver a programação dos dias confirmados.</p>`;
+    return;
+  }
   desenharAgenda(dias);
   try { revelarAoRolar(); } catch {}
 }
@@ -233,8 +266,8 @@ function mostrarOficial() {
 
   // Programação Geral: um bloco por dia, com a lista de horários (edite em conteudo.js
   // ou na aba "programacao" da planilha)
-  desenharAgenda(dias);
-  carregarProgramacaoDaPlanilha(dias);
+  atualizarProgramacao();
+  carregarProgramacaoDaPlanilha();
 
   const secoes = SITE.secoes.filter((s) => !s.permissao || com(s.permissao).length);
   $("#atalhos").replaceChildren(...secoes.map((s) => {
@@ -390,7 +423,7 @@ function cortejo() {
   const aceitou = () => alvos.every((p) => estado[p.nome]?.aceitouEm);
   // primeiro os marcadores de gênero (pelos padrinhos), depois nome, título, data etc.
   const fmt = (t) => adaptarGenero(t, alvos).replace(/\{(\w+)\}/g, (m, k) => {
-    const dias = Math.max(0, Math.ceil((DATA_CASAMENTO - new Date()) / 86400000));
+    const dias = diasQueFaltam();
     const v = { nome: unir(alvos.map((p) => p.nome)), ...generoTodos, dias, data: estado[alvos[0].nome]?.aceitouEm ? dataCurta(estado[alvos[0].nome].aceitouEm) : "" }[k];
     return v ?? m;
   });
@@ -743,6 +776,7 @@ function rsvp() {
     const nome = grupo.pessoas[i].nome;
     estado[nome] = { opcao: inp.value };
     atualizar(i);
+    atualizarProgramacao(); // a programação acompanha a confirmação
     concluirEnvio(nome, inp.value);
     // surpresa do cortejo: só abre para quem confirmou presença (nunca para "não poderei")
     if (inp.value !== "nao" && cortejoApi) cortejoApi.depoisDaConfirmacao();
@@ -983,8 +1017,7 @@ function capsulaDoTempo() {
         petalas(18);
       };
     } else if (!liberada()) {
-      const falta = DATA_CASAMENTO - new Date();
-      const d = Math.max(0, Math.floor(falta / 864e5));
+      const d = diasQueFaltam();
       corpo.innerHTML = `<div class="capsula-lacrada">
         <div class="lacre">🔏</div>
         <p>Sua cápsula está lacrada e será aberta automaticamente no dia do casamento.</p>
@@ -1019,14 +1052,17 @@ function contagem() {
   el.querySelectorAll(".num").forEach((n) => (nums[n.dataset.k] = n));
   const pad = (n) => String(n).padStart(2, "0");
   const atualizar = () => {
-    const falta = DATA_CASAMENTO - new Date();
-    if (falta <= 0) {
+    const d = diasQueFaltam();
+    if (d <= 0) {
       el.classList.add("chegou");
       el.innerHTML = `<p class="contagem-titulo">Chegou o grande dia</p><p class="contagem-festa">✦ Hoje é dia de celebrar ✦</p>`;
       clearInterval(cronometro);
       return;
     }
-    const v = { d: Math.floor(falta / 864e5), h: Math.floor((falta % 864e5) / 36e5), m: Math.floor((falta % 36e5) / 6e4), s: Math.floor((falta % 6e4) / 1e3) };
+    // "dias" = dias do calendário (igual às outras contagens); o relógio mostra o tempo até o fim de hoje
+    const agora = new Date();
+    const falta = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1) - agora;
+    const v = { d, h: Math.floor(falta / 36e5), m: Math.floor((falta % 36e5) / 6e4), s: Math.floor((falta % 6e4) / 1e3) };
     for (const k in v) {
       const novo = k === "d" && v.d > 99 ? String(v.d) : pad(v[k]);
       if (nums[k].textContent === novo) continue;
@@ -1115,22 +1151,10 @@ function ampliarFoto(src, alt) {
   z.showModal();
 }
 document.addEventListener("click", (e) => {
-  const img = e.target.closest(".fotos-resort img, .fotos-mural img");
+  const img = e.target.closest(".cr-slide img, .fotos-mural img");
   if (img && img.getAttribute("src")) ampliarFoto(img.src, img.alt);
 });
 
-// Programação personalizada: o convite vê só os dias para os quais foi convidado
-function programacaoDoConvite() {
-  const dias = ["sexta", "sabado", "domingo"].filter((d) => grupo.pessoas.some((p) => p[d]));
-  return dias.map((d) => {
-    const i = SITE.dias[d];
-    const bloco = criar("div", "", "prog-dia");
-    const lista = criar("ul", "");
-    (i.horarios || []).forEach(([hora, atividade]) => lista.append(criar("li", `${hora} · ${atividade}`)));
-    bloco.append(criar("h3", i.titulo), criar("p", `${i.data} · ${i.faixa}`), lista);
-    return bloco;
-  });
-}
 
 // ===== HALL DOS PADRINHOS E MADRINHAS (dados em conteudo.js → HALL_PADRINHOS) =====
 const anosDesde = (ano) => {
@@ -1212,6 +1236,68 @@ function hallDePadrinhos() {
   return raiz;
 }
 
+// ===== HOSPEDAGEM: carrossel com 8 espaços para fotos (deslizar, setas, pontinhos e teclado) =====
+function carrosselDoResort(s) {
+  const total = s.fotos.length;
+  const raiz = criar("div", "", "carrossel-resort");
+  raiz.setAttribute("role", "region");
+  raiz.setAttribute("aria-roledescription", "carrossel");
+  raiz.setAttribute("aria-label", `Fotos de ${s.nome}`);
+  const trilho = criar("div", "", "cr-trilho");
+  trilho.tabIndex = 0;
+  s.fotos.forEach((src, i) => {
+    const legenda = (s.legendas && s.legendas[i]) || "";
+    const fig = criar("figure", "", "cr-slide");
+    fig.setAttribute("aria-label", `${i + 1} de ${total}`);
+    const img = document.createElement("img");
+    img.alt = legenda ? `${legenda}, ${s.nome}` : `${s.nome}, foto ${i + 1}`;
+    img.loading = "lazy";
+    // sem arquivo ainda: o espaço mostra o número e a legenda no lugar da foto
+    img.onerror = () => { img.remove(); fig.classList.add("vazia"); };
+    img.src = src;
+    fig.append(criar("span", `Espaço ${i + 1}`, "cr-vazio"), img, criar("figcaption", legenda, "cr-legenda"));
+    trilho.append(fig);
+  });
+
+  const largura = () => trilho.clientWidth || 1;
+  const atual = () => Math.min(total - 1, Math.max(0, Math.round(trilho.scrollLeft / largura())));
+  const ir = (i) => trilho.scrollTo({ left: i * largura(), behavior: calmo ? "auto" : "smooth" });
+
+  const seta = (txt, nome, passo) => {
+    const b = criar("button", txt, "cr-seta");
+    b.type = "button";
+    b.setAttribute("aria-label", nome);
+    b.onclick = () => ir((atual() + passo + total) % total);
+    return b;
+  };
+  const contador = criar("span", "", "cr-contador");
+  const pontos = criar("div", "", "cr-pontos");
+  const bolinhas = s.fotos.map((_, i) => {
+    const b = criar("button", "", "cr-ponto");
+    b.type = "button";
+    b.setAttribute("aria-label", `Ir para o espaço ${i + 1}`);
+    b.onclick = () => ir(i);
+    pontos.append(b);
+    return b;
+  });
+  const marcar = () => {
+    const i = atual();
+    bolinhas.forEach((b, n) => b.classList.toggle("ativo", n === i));
+    contador.textContent = `${i + 1} / ${total}`;
+  };
+  trilho.addEventListener("scroll", () => requestAnimationFrame(marcar), { passive: true });
+  trilho.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); ir((atual() + 1) % total); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); ir((atual() - 1 + total) % total); }
+  });
+  marcar();
+
+  const controles = criar("div", "", "cr-controles");
+  controles.append(seta("‹", "Foto anterior", -1), contador, seta("›", "Próxima foto", 1));
+  raiz.append(trilho, controles, pontos);
+  return raiz;
+}
+
 function abrirSecao(s) {
   $("#secao-titulo").textContent = s.nome;
   // remove ações (ex.: "Abrir no Google Maps") deixadas por uma seção aberta antes,
@@ -1230,22 +1316,7 @@ function abrirSecao(s) {
       return d;
     })
   ];
-  if (s.programacao && SITE.programacaoPublicada) nos = programacaoDoConvite();
-  if (s.fotos) {
-    const grade = criar("div", "", "fotos-resort");
-    s.fotos.forEach((src, i) => {
-      const fig = criar("figure", "", "foto-resort");
-      const img = document.createElement("img");
-      img.alt = `${s.nome} — foto ${i + 1}`;
-      img.loading = "lazy";
-      // sem arquivo ainda: o quadro tracejado com o número fica no lugar
-      img.onerror = () => { img.remove(); fig.classList.add("vazia"); fig.textContent = i + 1; };
-      img.src = src;
-      fig.append(img);
-      grade.append(fig);
-    });
-    nos.push(grade);
-  }
+  if (s.fotos) nos.push(carrosselDoResort(s));
   if (s.linha) {
     const div = document.createElement("div");
     div.innerHTML = linhaDoTempo(s.linha);
