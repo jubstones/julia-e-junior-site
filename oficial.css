@@ -133,7 +133,7 @@ html{scroll-behavior:smooth}
 .campo-icone{position:relative}
 .campo-ic{position:absolute;left:21px;top:50%;transform:translateY(-50%);width:23px;height:23px;color:var(--rust);opacity:.85;pointer-events:none}
 .campo-textarea .campo-ic{top:28px;transform:none}
-#mural-form input,#mural-form textarea,#playlist-form input{font-family:inherit;color:var(--burgundy);background:rgba(246,239,229,.55);border:1.3px solid rgba(166,83,59,.55);border-radius:16px;padding:16px 200px 16px 58px;font-size:16.5px;letter-spacing:normal;text-indent:0;height:auto;outline:none;text-align:left;width:100%}
+#mural-form input,#mural-form textarea,#playlist-form input{font-family:inherit;color:var(--burgundy);background:rgba(246,239,229,.55);border:1.3px solid rgba(166,83,59,.55);border-radius:16px;padding:16px 300px 16px 58px;font-size:16.5px;letter-spacing:normal;text-indent:0;height:auto;outline:none;text-align:left;width:100%}
 #mural-form input,#playlist-form input{border-radius:99px}
 #mural-form input::placeholder,#mural-form textarea::placeholder,#playlist-form input::placeholder{color:var(--burgundy);opacity:.9;font-family:inherit}
 #mural-form textarea{min-height:122px;resize:vertical;line-height:1.3;margin-top:4px}
