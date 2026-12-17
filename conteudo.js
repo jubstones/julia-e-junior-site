@@ -19,13 +19,14 @@ const PRAZO_CONFIRMACAO = new Date(2028, 0, 30, 23, 59); // 30/01/2028, às 23h5
 //   desde       ano em que vocês se conheceram (o site calcula "há X anos")
 //   curiosidade uma curiosidade sobre a pessoa
 //   mensagem    a mensagem personalizada de vocês
+// Exemplo (copie, preencha e cole dentro dos colchetes):
+
 const HALL_PADRINHOS = [
-  {
-    nome: "Ana Clara", papel: "madrinha", idade: 32, foto: "img/padrinhos/ana.jpg",
-    relacao: "Amiga de faculdade da Julia", desde: 2013,
-    curiosidade: "Foi ela quem apresentou o Junior à Julia.",
-    mensagem: "Ana, obrigada por estar do nosso lado em cada fase."
-  },
+ {
+nome: "Ana Clara", papel: "madrinha", idade: 32, foto: "img/padrinhos/ana.jpg",
+relacao: "Amiga de faculdade da Julia", desde: 2013,
+curiosidade: "Foi ela quem apresentou o Junior à Julia.",
+mensagem: "Ana, obrigada por estar do nosso lado em cada fase." },
   // EXEMPLO — apague este bloco antes de publicar e coloque os dados reais
   {
     nome: "Nome da Madrinha",
@@ -173,4 +174,29 @@ const SITE = {
       // 8 espaços para fotos do resort: coloque as imagens em img/ com estes nomes
       // (ex.: img/resort-1.jpg). Enquanto não existirem, aparece um quadro tracejado.
       fotos: ["img/resort-1.jpg","img/resort-2.jpg","img/resort-3.jpg","img/resort-4.jpg","img/resort-5.jpg","img/resort-6.jpg","img/resort-7.jpg","img/resort-8.jpg"] },
-    { icone: "local", nome: "Como Chegar", texto: ["Itamambuca Eco Resort.", "As orientações de chegada serão publicadas em breve."], link: ["Abrir no Google Maps", "https://www.google.com/maps/search/?api
+    { icone: "local", nome: "Como Chegar", texto: ["Itamambuca Eco Resort.", "As orientações de chegada serão publicadas em breve."], link: ["Abrir no Google Maps", "https://www.google.com/maps/search/?api=1&query=Itamambuca+Eco+Resort"] },
+    { icone: "cabide", nome: "Traje", paleta: true, texto: ["A orientação de traje será publicada em breve."] },
+    { icone: "duvida", nome: "Dúvidas", perguntas: [
+      ["Posso levar acompanhante?", "O convite é válido para as pessoas nomeadas nele."],
+      ["Quando posso confirmar presença?", "Você já pode confirmar na seção Presença, aqui no site."]
+    ]},
+    { icone: "brilho", nome: "Padrinhos e Madrinhas", permissao: "padrinhos", grande: true, hall: true, texto: ["Um espaço especial para vocês, em breve."] },
+    { icone: "agenda", nome: "Programação", programacao: true, texto: ["A programação do nosso casamento será divulgada em breve. Estamos preparando tudo com muito carinho para vocês!"] },
+    { icone: "musica", nome: "Participação Especial", permissao: "participacaoEspecial", texto: ["Os detalhes do louvor ou da palavra serão combinados em breve."] }
+  ]
+};
+
+// Texto do prazo, mostrado para todos no site (tela de entrada e seção de presença)
+const textoDoPrazo = () => {
+  if (!PRAZO_CONFIRMACAO) return "";
+  const d = PRAZO_CONFIRMACAO;
+  const dia = d.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+  return `${dia}, até ${String(d.getHours()).padStart(2, "0")}h${String(d.getMinutes()).padStart(2, "0")}`;
+};
+document.addEventListener("DOMContentLoaded", () => {
+  if (!PRAZO_CONFIRMACAO) return;
+  document.querySelectorAll("[data-prazo]").forEach((el) => {
+    el.textContent = `Prazo para confirmar a presença: ${textoDoPrazo()}.`;
+    el.hidden = false;
+  });
+});
