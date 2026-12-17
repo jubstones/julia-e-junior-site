@@ -30,7 +30,8 @@
 /* ramo botânico na base do cartão */
 .hall-cartao::after{content:"";position:absolute;left:50%;bottom:12px;width:44px;height:44px;translate:-50% 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60' fill='none'%3E%3Cpath d='M30 58V8' stroke='%2387927A' stroke-width='1.3'/%3E%3Cpath d='M30 46c-9-1-14-7-14-14 8 1 13 6 14 14z' fill='%2387927A' fill-opacity='.6'/%3E%3Cpath d='M30 34c9-1 14-7 14-14-8 1-13 6-14 14z' fill='%2387927A' fill-opacity='.6'/%3E%3Cpath d='M30 24c-7-1-11-5-11-11 6 1 10 5 11 11z' fill='%23A6533B' fill-opacity='.5'/%3E%3Cpath d='M30 16c6-1 10-5 10-10-6 1-9 4-10 10z' fill='%23C6785D' fill-opacity='.6'/%3E%3Ccircle cx='30' cy='6' r='2.6' fill='%23C6785D'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.9;transition:transform .6s ease}
 
-.hall-cartao:hover,.hall-cartao:focus-visible{transform:translateY(-8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 26px 44px rgba(77,22,35,.2);border-color:rgba(118,43,58,.55);outline:none}
+/* o hover global de botões (style.css) pintaria o cartão de vinho: mantém o fundo de papel */
+.hall-cartao:hover,.hall-cartao:focus-visible{background:linear-gradient(180deg,#fffaf3 0%,#f6ebdb 100%);transform:translateY(-8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 26px 44px rgba(77,22,35,.2);border-color:rgba(118,43,58,.55);outline:none}
 .hall-cartao:hover::before,.hall-cartao:focus-visible::before{border-color:rgba(118,43,58,.42)}
 .hall-cartao:hover::after{transform:rotate(-6deg) scale(1.08)}
 .hall-cartao:focus-visible{outline:2px solid var(--burgundy);outline-offset:6px}
