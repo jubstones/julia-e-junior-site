@@ -65,7 +65,7 @@ async function abrirConvite() {
   if (!documento.exists) throw new Error("convite sem dados");
   grupo = { id: idDoLink, ...documento.data() };
   adaptarGrupo(grupo); // gênero: ajusta saudação, carinho, mensagem e a carta de abertura
-  voltou = registrarVisita(idDoLink);
+  voltou = await registrarVisita(idDoLink);
   // progresso (RSVP, padrinhos, músicas) vem do Firestore, para aparecer em qualquer aparelho
   await carregarProgressoDoFirestore(grupo);
   mostrarDedicatoria();
@@ -135,16 +135,18 @@ olho.addEventListener("click", () => {
   campo.focus({ preventScroll: true });
 });
 
-// Conta as visitas deste convite neste aparelho (só um número: sem senha, sem sessão).
+// Conta as visitas deste convite no banco (vale em qualquer aparelho e o painel consegue zerar).
 // Retorna true a partir da 2ª visita.
-function registrarVisita(id) {
-  const chave = `visitas-${id}`;
+async function registrarVisita(id) {
+  const ref = dbConvite.collection("visitas").doc(id);
   try {
-    const anteriores = Number(localStorage.getItem(chave)) || 0;
-    localStorage.setItem(chave, String(anteriores + 1));
+    const antes = await ref.get();
+    const anteriores = antes.exists ? Number(antes.data().n) || 0 : 0;
+    await ref.set({ n: anteriores + 1 });
     return anteriores >= 1;
-  } catch {
-    return false; // navegador sem armazenamento: trata como primeira visita
+  } catch (erro) {
+    console.error(erro);
+    return false; // sem conexão: trata como primeira visita
   }
 }
 

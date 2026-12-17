@@ -156,6 +156,7 @@
     <button type="button" data-aba="padrinhos">Padrinhos</button>
     <button type="button" data-aba="recados">Recados</button>
     <button type="button" data-aba="musicas">Músicas</button>
+    <button type="button" data-aba="testes">Resetar convite</button>
   </nav>
 
   <main>
@@ -222,6 +223,15 @@
         </select>
       </div>
       <div class="grade" id="lista-musicas"></div>
+    </section>
+
+    <!-- RESETAR CONVITE (testes) -->
+    <section id="testes" hidden>
+      <div class="ferramentas">
+        <select id="escolher-convite" aria-label="Escolher convite"></select>
+        <div class="direita"><button id="btn-resetar" class="perigo" type="button">Resetar convite</button></div>
+      </div>
+      <div class="item"><p>Apaga tudo deste convite no banco: presença, padrinhos, recados, músicas, cápsula e o contador de visitas. A conta de login continua funcionando. Não tem como desfazer.</p></div>
     </section>
   </main>
 </div>
@@ -377,6 +387,15 @@ function ouvirTudo() {
   pararOuvintes.push(ouvir("padrinhos"));
   pararOuvintes.push(ouvir("mural", porCriacao));
   pararOuvintes.push(ouvir("playlist", porCriacao));
+  pararOuvintes.push(db.collection("convites").onSnapshot((snap) => {
+    const sel = $("#escolher-convite");
+    const atual = sel.value;
+    sel.innerHTML = snap.docs.map((d) => {
+      const nomes = (d.data().pessoas || []).map((p) => p.nome).join(", ");
+      return `<option value="${esc(d.id)}">${esc(d.id)}${nomes ? " — " + esc(nomes) : ""}</option>`;
+    }).join("");
+    if (atual) sel.value = atual;
+  }, (erro) => console.error(erro)));
 }
 
 // ===== DESENHAR =====
@@ -545,6 +564,41 @@ document.addEventListener("click", async (e) => {
     avisar("Não consegui fazer isso agora. Tente de novo.");
   } finally {
     ocupar(false);
+  }
+});
+
+// ===== RESETAR CONVITE (para testes) =====
+async function apagarConsulta(consulta) {
+  const snap = await consulta.get();
+  for (let i = 0; i < snap.docs.length; i += 400) {
+    const lote = db.batch();
+    snap.docs.slice(i, i + 400).forEach((d) => lote.delete(d.ref));
+    await lote.commit();
+  }
+}
+$("#btn-resetar").addEventListener("click", async () => {
+  const id = $("#escolher-convite").value;
+  if (!id) return avisar("Escolha um convite.");
+  const ok = await perguntar("Resetar convite?", `Vai apagar tudo de "${id}" no banco. Não tem como desfazer.`, "Resetar");
+  if (!ok) return;
+  const email = `${id}@convites.julia-e-junior.com`;
+  const btn = $("#btn-resetar");
+  btn.classList.add("carregando");
+  btn.disabled = true;
+  try {
+    await apagarConsulta(db.collection("rsvp").where("grupo", "==", id));
+    await apagarConsulta(db.collection("padrinhos").where("grupo", "==", id));
+    await apagarConsulta(db.collection("mural").where("convite", "==", email));
+    await apagarConsulta(db.collection("playlist").where("convite", "==", email));
+    await db.collection("capsulas").doc(id).delete();
+    await db.collection("visitas").doc(id).delete();
+    avisar("Convite resetado.");
+  } catch (erro) {
+    console.error(erro);
+    avisar("Não consegui resetar. Tente de novo.");
+  } finally {
+    btn.classList.remove("carregando");
+    btn.disabled = false;
   }
 });
 

@@ -88,8 +88,8 @@ service cloud.firestore {
           ["nome","musica","artista","status","criadoEm","convite"])
         && texto("nome", 30) && texto("musica", 120) && texto("artista", 120)
         && request.resource.data.status == "pendente";
-      // Só o casal lê as músicas: os convidados não veem as sugestões de ninguém
-      allow read: if dono();
+      // O grupo lê só as músicas do próprio convite (o site confere as que ele enviou); o casal lê todas
+      allow read: if dono() || (request.auth != null && resource.data.convite == request.auth.token.email);
       allow update, delete: if dono();
     }
 
@@ -100,6 +100,12 @@ service cloud.firestore {
         && request.resource.data.grupo == grupoId
         && request.resource.data.keys().hasOnly(["grupo","texto","em"])
         && texto("texto", 400) && texto("em", 40);
+      allow delete: if dono();
+    }
+
+    // ----- Visitas: contador de aberturas do convite (o painel consegue zerar) -----
+    match /visitas/{grupoId} {
+      allow read, write: if sou(grupoId) || dono();
     }
 
     // Qualquer outra coleção: bloqueada

@@ -864,13 +864,13 @@ function mural() {
 function playlist() {
   const chave = "playlist-festa";
   const form = $("#playlist-form"), lista = $("#playlist-lista"), aviso = $("#playlist-aviso");
-  // só as sugestões deste navegador: as músicas enviadas vão para o casal (não ficam visíveis aos convidados)
-  const ler = () => lerJson(chave, []);
+  // sugestões que este aparelho enviou (cada uma guarda o código do registro no banco)
+  let minhas = lerJson(chave, []);
+  const salvar = () => LS.setItem(chave, JSON.stringify(minhas));
 
   const desenhar = () => {
-    const musicas = ler();
-    lista.innerHTML = musicas.length
-      ? musicas.map((m) => `<div class="musica">
+    lista.innerHTML = minhas.length
+      ? minhas.map((m) => `<div class="musica">
           <span class="disco" aria-hidden="true"></span>
           <div class="info">
             <p class="titulo-musica">${escaparHtml(m.musica)}</p>
@@ -884,6 +884,15 @@ function playlist() {
   desenhar();
   form.addEventListener("input", () => (aviso.textContent = ""));
 
+  // se o casal apagou alguma sugestão no painel, ela some daqui também
+  const d = iniciarFirebase();
+  if (d && minhas.some((m) => m.id)) {
+    Promise.all(minhas.map((m) => (m.id
+      ? d.collection("playlist").doc(m.id).get().then((x) => (x.exists ? m : null)).catch(() => m)
+      : Promise.resolve(m))))
+      .then((itens) => { minhas = itens.filter(Boolean); salvar(); desenhar(); });
+  }
+
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const nome = $("#playlist-nome").value.trim();
@@ -894,15 +903,19 @@ function playlist() {
       return;
     }
     aviso.textContent = "";
-    const sugestao = { nome, musica, artista };
-    const minhas = ler();
-    minhas.push(sugestao);
-    LS.setItem(chave, JSON.stringify(minhas));
-    if (iniciarFirebase()) enviarParaPlanilha("playlist", { ...sugestao, convite: emailDoConvite(grupo.id) });
+    const item = { nome, musica, artista };
+    minhas.push(item);
+    salvar();
     form.reset();
     desenhar();
     petalas(10);
     lista.firstElementChild?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (d) {
+      d.collection("playlist")
+        .add({ ...item, convite: emailDoConvite(grupo.id), status: "pendente", criadoEm: firebase.firestore.FieldValue.serverTimestamp() })
+        .then((ref) => { item.id = ref.id; salvar(); })
+        .catch((erro) => console.error(erro));
+    }
   });
 }
 
