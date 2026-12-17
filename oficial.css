@@ -118,20 +118,39 @@ html{scroll-behavior:smooth}
 #rsvp-zap a{display:inline-block;margin-top:4px;padding:8px 20px;font-size:14px;letter-spacing:.03em;color:var(--sage);border:1px solid var(--sage);border-radius:99px;text-decoration:none;transition:background .2s,color .2s}
 #rsvp-zap a:hover{background:var(--sage);color:var(--ivory)}
 
+/* ornamento sob/sobre o título (mural: ramo embaixo · playlist: ramo+nota em cima) */
+.titulo-ornado{position:relative}
+.titulo-ornado::after{content:"";display:block;width:84px;height:16px;margin:10px auto 0;color:var(--rust);opacity:.85;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 16' fill='none' stroke='%23A6533B' stroke-width='1.2'%3E%3Cpath d='M2 8h44'/%3E%3Cpath d='M8 8c3-4 6-4 8 0M16 8c3-4 6-4 8 0M24 8c3-4 6-4 8 0M32 8c3-4 6-4 8 0'/%3E%3C/svg%3E") center/contain no-repeat}
+.titulo-musical{margin-top:0}
+.titulo-musical::before{content:"";display:block;width:140px;height:26px;margin:0 auto 14px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 26' fill='none' stroke='%23A6533B' stroke-width='1.3'%3E%3Cpath d='M2 13c10 3 16 1 20-6M20 13c10 3 16 1 20-6'/%3E%3Cpath d='M118 13c-10 3-16 1-20-6M100 13c-10 3-16 1-20-6'/%3E%3Cpath d='M64 20V3l10-2v14' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='61' cy='20' r='3.4'/%3E%3Ccircle cx='74' cy='17' r='3.4'/%3E%3C/svg%3E") center/contain no-repeat}
+.titulo-musical::after{display:none}
+
 /* MURAL DE RECADOS */
 .mural-intro{font-size:16px;color:var(--navy);margin-top:4px;max-width:480px;margin-left:auto;margin-right:auto}
 #mural-form{width:min(520px,100%);margin:24px auto 0;display:flex;flex-direction:column;gap:12px}
-#mural-form input,#mural-form textarea{font-family:inherit;color:var(--burgundy);background:rgba(246,239,229,.65);border:1.5px solid rgba(118,43,58,.4);border-radius:18px;padding:12px 18px;font-size:16px;outline:none;text-align:left;width:100%}
+.campo-icone{position:relative}
+.campo-ic{position:absolute;left:18px;top:16px;width:18px;height:18px;color:var(--rust);opacity:.8;pointer-events:none}
+.campo-textarea .campo-ic{top:14px}
+#mural-form input,#mural-form textarea,#playlist-form input{font-family:inherit;color:var(--burgundy);background:rgba(246,239,229,.65);border:1.5px solid rgba(118,43,58,.4);border-radius:18px;padding:12px 18px 12px 46px;font-size:16px;outline:none;text-align:left;width:100%}
 #mural-form input{border-radius:99px}
 #mural-form textarea{min-height:90px;resize:vertical;line-height:1.3}
 #mural-form input:focus,#mural-form textarea:focus{box-shadow:0 0 0 3px rgba(198,120,93,.35)}
-#mural-form button{width:auto;height:auto;align-self:center;margin:0;padding:12px 30px;font-size:15px;letter-spacing:.2em;background:var(--burgundy);color:var(--ivory);border:0;border-radius:99px;cursor:pointer;transition:background .2s}
+#mural-form button{width:auto;height:auto;align-self:center;margin:0;padding:12px 30px;font-size:15px;letter-spacing:.2em;background:var(--burgundy);color:var(--ivory);border:0;border-radius:99px;cursor:pointer;transition:background .2s;display:inline-flex;align-items:center;gap:10px}
 #mural-form button:hover{background:#5a1d29}
+.botao-ic{width:16px;height:16px;flex:none}
 .campo-textarea{position:relative}
 .contador{position:absolute;right:16px;bottom:10px;font-size:12px;color:var(--navy);opacity:.6;background:rgba(246,239,229,.85);padding:1px 6px;border-radius:99px;pointer-events:none}
 .form-aviso{min-height:1.2em;margin-top:-2px;font-size:14px;color:var(--rust);text-align:center}
 .mural-lista{display:flex;flex-wrap:wrap;justify-content:center;gap:26px 22px;max-width:980px;margin:38px auto 0;padding:30px 20px;background:repeating-linear-gradient(0deg,rgba(135,146,122,.07) 0 2px,transparent 2px 38px),rgba(166,83,59,.06);border-radius:28px}
-.mural-vazio{width:100%;color:var(--navy);font-style:italic;padding:20px}
+.mural-lista:has(.mural-vazio){background:none;padding:0}
+.vazio-divisor{width:min(520px,100%);margin:28px auto 0;display:flex;align-items:center;justify-content:center;gap:16px;color:var(--rust)}
+.vazio-divisor span{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(166,83,59,.5),transparent)}
+.vazio-divisor svg{width:17px;height:17px;flex:none}
+.mural-vazio,.playlist-vazio{width:100%;max-width:min(680px,100%);margin:16px auto 0;display:flex;align-items:center;justify-content:center;gap:18px;color:var(--navy);font-style:italic;padding:22px 26px;background:rgba(246,239,229,.55);border:1px solid rgba(198,120,93,.35);border-radius:99px}
+.mural-vazio .ramo,.playlist-vazio .ramo{color:var(--rust);opacity:.75;width:44px;height:15px;flex:none}
+@media (max-width:560px){.mural-vazio,.playlist-vazio{flex-direction:column;gap:8px;border-radius:24px}}
 .bilhete{position:relative;flex:0 1 230px;max-width:260px;padding:20px 20px 46px;border-radius:4px 4px 16px 16px;box-shadow:0 8px 18px rgba(118,43,58,.16);transform:rotate(var(--rot));text-align:left;animation:surgir .5s both;transition:transform .25s}
 .bilhete:hover{transform:rotate(0deg) scale(1.03)}
 .bilhete p{font-size:16px;line-height:1.3;color:#4a161d}
@@ -143,9 +162,9 @@ html{scroll-behavior:smooth}
 /* PLAYLIST DA FESTA */
 .playlist-intro{font-size:16px;color:var(--navy);margin-top:4px;max-width:480px;margin-left:auto;margin-right:auto}
 #playlist-form{width:min(520px,100%);margin:24px auto 0;display:flex;flex-direction:column;gap:12px}
-#playlist-form input{font-family:inherit;color:var(--burgundy);background:rgba(246,239,229,.65);border:1.5px solid rgba(118,43,58,.4);border-radius:99px;padding:12px 18px;font-size:16px;outline:none;text-align:left;width:100%}
+#playlist-form input{border-radius:99px}
 #playlist-form input:focus{box-shadow:0 0 0 3px rgba(198,120,93,.35)}
-#playlist-form button{width:auto;height:auto;align-self:center;margin:0;padding:12px 30px;font-size:15px;letter-spacing:.2em;background:var(--burgundy);color:var(--ivory);border:0;border-radius:99px;cursor:pointer;transition:background .2s}
+#playlist-form button{width:auto;height:auto;align-self:center;margin:0;padding:12px 30px;font-size:15px;letter-spacing:.2em;background:var(--burgundy);color:var(--ivory);border:0;border-radius:99px;cursor:pointer;transition:background .2s;display:inline-flex;align-items:center;gap:10px}
 #playlist-form button:hover{background:#5a1d29}
 .playlist-lista{display:flex;flex-direction:column;gap:14px;max-width:620px;margin:32px auto 0;text-align:left}
 .musica{display:flex;align-items:center;gap:16px;padding:14px 20px;background:#f1e6e4;border-radius:4px 4px 16px 16px;box-shadow:0 6px 14px rgba(118,43,58,.1);animation:surgir .5s both}
@@ -155,7 +174,6 @@ html{scroll-behavior:smooth}
 .musica .artista{font-size:14px;color:var(--navy)}
 .musica-quem{font-size:13px;font-style:italic;color:var(--rust);margin-top:2px}
 a.ouvir{flex:none;font-size:13px;color:var(--burgundy);text-decoration:underline;white-space:nowrap}
-.playlist-vazio{width:100%;color:var(--navy);font-style:italic;padding:20px;text-align:center}
 
 /* CÁPSULA DO TEMPO */
 #abrir-capsula{position:fixed;left:18px;bottom:18px;z-index:6;width:52px;height:52px;border-radius:50%;background:var(--rust);color:var(--ivory);border:0;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 6px 16px rgba(118,43,58,.3);transition:transform .25s,background .2s}

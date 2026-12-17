@@ -26,6 +26,8 @@ const ICONES = {
   cadeado:'<path d="M6 14h20v15H6zM10 14V9a6 6 0 0 1 12 0v5M16 20v4"/>'
 };
 const icone = (n) => `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true">${ICONES[n]}</svg>`;
+// ramo decorativo (usado ao lado dos textos de "ainda vazio" do mural e da playlist)
+const RAMO = `<svg class="ramo" viewBox="0 0 48 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M2 8h40"/><path d="M8 8c3-4 6-4 8 0M16 8c3-4 6-4 8 0M24 8c3-4 6-4 8 0M32 8c3-4 6-4 8 0"/></svg>`;
 // ===== GÊNERO: a linguagem do site acompanha o gênero de cada convidado =====
 // Cada pessoa do convite pode ter `genero: "f" | "m"` em dados.js. Se faltar, vale o campo
 // `padrinho` (mesma regra) e, sem nenhum dos dois, o masculino.
@@ -779,7 +781,8 @@ function mural() {
             <button type="button" class="curtir" aria-label="Gostei deste recado">♥ <span>${likes[k] || 0}</span></button>
           </blockquote>`;
         }).reverse().join("")
-      : `<p class="mural-vazio">Seja a primeira pessoa a deixar um recado ✦</p>`;
+      : `<div class="vazio-divisor" aria-hidden="true"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.5-9.5-9C.5 7 2 3 6 3c2.5 0 4 1.5 6 4 2-2.5 3.5-4 6-4 4 0 5.5 4 3.5 8-2.5 4.5-9.5 9-9.5 9z"/></svg><span></span></div>
+         <p class="mural-vazio">${RAMO}<span>Seja a primeira pessoa a deixar um recado ✦</span>${RAMO}</p>`;
   };
   desenhar();
 
@@ -855,7 +858,7 @@ function playlist() {
           </div>
           <a class="ouvir" href="https://open.spotify.com/search/${encodeURIComponent([m.musica, m.artista].filter(Boolean).join(" "))}" target="_blank" rel="noopener">Ouvir ▸</a>
         </div>`).reverse().join("")
-      : `<p class="playlist-vazio">Seja a primeira pessoa a sugerir uma música ♪</p>`;
+      : `<p class="playlist-vazio">${RAMO}<span>Seja a primeira pessoa a sugerir uma música ♪</span>${RAMO}</p>`;
   };
   desenhar();
   form.addEventListener("input", () => (aviso.textContent = ""));

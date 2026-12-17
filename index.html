@@ -116,27 +116,26 @@
     <section id="fotos-casal" class="surge"><h2 class="titulo">NOSSOS MOMENTOS</h2><div class="fotos-mural"><figure class="foto-mural" data-n="1"><img src="img/casal-1.jpg" alt="Foto 1 do casal" loading="lazy" onerror="var f=this.parentNode;this.remove();f.classList.add('vazia');f.textContent=f.dataset.n"></figure><figure class="foto-mural" data-n="2"><img src="img/casal-2.jpg" alt="Foto 2 do casal" loading="lazy" onerror="var f=this.parentNode;this.remove();f.classList.add('vazia');f.textContent=f.dataset.n"></figure><figure class="foto-mural" data-n="3"><img src="img/casal-3.jpg" alt="Foto 3 do casal" loading="lazy" onerror="var f=this.parentNode;this.remove();f.classList.add('vazia');f.textContent=f.dataset.n"></figure><figure class="foto-mural" data-n="4"><img src="img/casal-4.jpg" alt="Foto 4 do casal" loading="lazy" onerror="var f=this.parentNode;this.remove();f.classList.add('vazia');f.textContent=f.dataset.n"></figure></div></section>
     <section id="rsvp" class="surge"><h2 class="titulo">CONFIRME SUA PRESENÇA</h2><p class="rsvp-intro">Cada pessoa do convite confirma a sua própria presença, individualmente.</p><p id="rsvp-progresso" class="rsvp-progresso" aria-live="polite"></p><div id="rsvp-lista"></div><p id="rsvp-status" role="status"></p><p id="rsvp-zap"></p></section>
     <section id="mural" class="surge">
-      <h2 class="titulo">MURAL DE RECADOS</h2>
+      <h2 class="titulo titulo-ornado">MURAL DE RECADOS</h2>
       <p class="mural-intro">Deixe um recadinho, um desejo ou uma lembrança para Julia &amp; Junior.</p>
       <form id="mural-form" novalidate>
-        <input id="mural-nome" type="text" placeholder="Seu nome" maxlength="30" required>
-        <div class="campo-textarea">
-          <textarea id="mural-texto" placeholder="Escreva aqui..." maxlength="220" required></textarea>
+        <div class="campo-icone"><svg class="campo-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg><input id="mural-nome" type="text" placeholder="Seu nome" maxlength="30" required></div>
+        <div class="campo-icone campo-textarea"><svg class="campo-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20l1-4L15.5 5.5l3 3L8.5 19 4 20z"/><path d="M13.5 7l3 3"/></svg><textarea id="mural-texto" placeholder="Escreva aqui..." maxlength="220" required></textarea>
           <span class="contador" id="mural-contador" aria-hidden="true">0/220</span>
         </div>
-        <button type="submit">DEIXAR NO MURAL</button>
+        <button type="submit"><svg class="botao-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M21 3L10.5 13.5"/><path d="M21 3l-7 18-3.5-7.5L3 10z"/></svg>DEIXAR NO MURAL</button>
         <p id="mural-aviso" class="form-aviso" role="alert"></p>
       </form>
       <div id="mural-lista" class="mural-lista"></div>
     </section>
     <section id="playlist" class="surge">
-      <h2 class="titulo">PLAYLIST DA FESTA</h2>
+      <h2 class="titulo titulo-ornado titulo-musical">PLAYLIST DA FESTA</h2>
       <p class="playlist-intro">Sugira um louvor que não pode faltar!</p>
       <form id="playlist-form" novalidate>
-        <input id="playlist-nome" type="text" placeholder="Seu nome" maxlength="30" required>
-        <input id="playlist-musica" type="text" placeholder="Nome da música" maxlength="60" required>
-        <input id="playlist-artista" type="text" placeholder="Artista (opcional)" maxlength="60">
-        <button type="submit">SUGERIR LOUVOR</button>
+        <div class="campo-icone"><svg class="campo-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg><input id="playlist-nome" type="text" placeholder="Seu nome" maxlength="30" required></div>
+        <div class="campo-icone"><svg class="campo-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><input id="playlist-musica" type="text" placeholder="Nome da música" maxlength="60" required></div>
+        <div class="campo-icone"><svg class="campo-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg><input id="playlist-artista" type="text" placeholder="Artista (opcional)" maxlength="60"></div>
+        <button type="submit"><svg class="botao-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>SUGERIR LOUVOR</button>
         <p id="playlist-aviso" class="form-aviso" role="alert"></p>
       </form>
       <div id="playlist-lista" class="playlist-lista"></div>
