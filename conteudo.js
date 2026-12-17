@@ -201,10 +201,7 @@ const textoDoPrazo = () => {
 document.addEventListener("DOMContentLoaded", () => {
   if (!PRAZO_CONFIRMACAO) return;
   document.querySelectorAll("[data-prazo]").forEach((el) => {
-    // "30 de janeiro de 2028" em uma linha e "até 23h59" na outra (o texto é o mesmo)
-    const [dataTxt, horaTxt] = textoDoPrazo().split(", até ");
-    const hora = horaTxt ? `,<span class="prazo-hora">até ${horaTxt}</span>` : "";
-    el.innerHTML = `<span class="prazo-rotulo">Prazo para confirmar a presença</span><strong class="prazo-data">${dataTxt}${hora}</strong>`;
+    el.textContent = `Prazo para confirmar a presença: ${textoDoPrazo()}.`;
     el.hidden = false;
   });
 });

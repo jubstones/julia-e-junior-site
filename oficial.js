@@ -70,6 +70,8 @@ function adaptarGrupo(g) {
   const frase = document.querySelector("#env-carta em");
   if (frase) frase.textContent = adaptarGenero(`${pessoas.length > 1 ? "vocês são" : "você é"} {nosso} {convidado} {especial}`, pessoas);
 }
+// junta nomes: "A, B e C"
+const unirNomes = (l) => l.length > 1 ? l.slice(0, -1).join(", ") + " e " + l[l.length - 1] : (l[0] || "");
 // pessoas do grupo que têm a permissão
 const com = (p) => grupo.pessoas.filter((x) => x[p]);
 // Dias que faltam para o casamento, contados pela DATA (como no calendário): hoje conta como um dia.
@@ -255,7 +257,7 @@ function mostrarOficial() {
     return `<article class="card surge"><img src="img/${d}.webp" alt="" onerror="this.closest('.card').classList.add('sem-imagem');this.remove()">
       <span class="selo">${i.data}</span><h3>${i.titulo}</h3><p>${i.descricao}</p>
       <ul>${i.momentos.map(([ic, t]) => `<li>${icone(ic)}<span>${t}</span></li>`).join("")}</ul>
-      ${varios ? `<p class="quem">${com(d).every(generoF) ? "Convidadas" : "Convidados"}: <b>${com(d).map((x) => x.nome).join(" e ")}</b></p>` : ""}
+      ${varios ? `<p class="quem">${com(d).every(generoF) ? "Convidadas" : "Convidados"}: <b>${unirNomes(com(d).map((x) => x.nome))}</b></p>` : ""}
       </article>`;
   }).join("");
 
