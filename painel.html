@@ -97,6 +97,35 @@
     .ferramentas .direita{margin-left:0;width:100%}
     .ferramentas input,.ferramentas select{max-width:none}
   }
+  /* ===== REFINAMENTOS: transições e movimento ===== */
+  button{transition:transform .18s cubic-bezier(.2,.7,.3,1),background-color .25s,color .25s,border-color .25s,box-shadow .25s,opacity .2s}
+  button:hover:not(:disabled){box-shadow:0 6px 14px rgba(118,43,58,.18)}
+  button.leve:hover:not(:disabled){background:rgba(118,43,58,.08);box-shadow:none}
+  button:active:not(:disabled){transform:scale(.95);transition-duration:.08s}
+  button:focus-visible{outline:2px solid var(--terracotta);outline-offset:2px}
+  button.carregando{position:relative;color:transparent!important;pointer-events:none}
+  button.carregando::after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border:2px solid var(--ivory);border-right-color:transparent;border-radius:50%;animation:girar .7s linear infinite}
+  button.leve.carregando::after{border-color:var(--burgundy);border-right-color:transparent}
+  @keyframes girar{to{transform:rotate(360deg)}}
+  @keyframes entrar{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes esmaecer{from{opacity:0}to{opacity:1}}
+  .login{animation:entrar .5s cubic-bezier(.2,.7,.3,1) both}
+  main > section:not([hidden]){animation:entrar .35s cubic-bezier(.2,.7,.3,1) both}
+  input,select{transition:border-color .2s,box-shadow .2s}
+  input:focus,select:focus{outline:none;box-shadow:0 0 0 4px rgba(198,120,93,.18)}
+  header{transition:box-shadow .3s}
+  .card-num{transition:transform .25s cubic-bezier(.2,.7,.3,1),box-shadow .25s}
+  .card-num:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(118,43,58,.14)}
+  .item{transition:transform .25s cubic-bezier(.2,.7,.3,1),box-shadow .25s,opacity .3s}
+  .item:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(118,43,58,.12)}
+  tbody tr{transition:background-color .2s}
+  .tag{transition:background-color .3s,color .3s}
+  .avatar{transition:transform .3s}
+  .quem:hover .avatar{transform:rotate(-8deg) scale(1.06)}
+  #toast{transition:opacity .3s,transform .35s cubic-bezier(.2,.7,.3,1)}
+  dialog[open]{animation:entrar .25s cubic-bezier(.2,.7,.3,1) both}
+  dialog::backdrop{animation:esmaecer .25s both}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -226,7 +255,7 @@ const DONOS = {
   "juliadvmello20@gmail.com": "Julia",
   "juniorlima.gjlj@gmail.com": "Junior"
 };
-const SESSAO_MINUTOS = 20; // sai sozinho depois de tanto tempo parado
+const SESSAO_MINUTOS = 30; // sai sozinho depois de 30 minutos sem uso
 
 firebase.initializeApp(FIREBASE_CONFIG);
 const auth = firebase.auth();
@@ -266,12 +295,14 @@ $("#form-entrar").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("#erro").textContent = "";
   $("#btn-entrar").disabled = true;
+  $("#btn-entrar").classList.add("carregando");
   try {
     await auth.signInWithEmailAndPassword($("#email").value.trim(), $("#senha").value);
   } catch (erro) {
     $("#erro").textContent = "E-mail ou senha incorretos.";
     $("#senha").value = "";
   } finally {
+    $("#btn-entrar").classList.remove("carregando");
     $("#btn-entrar").disabled = false;
   }
 });
@@ -283,7 +314,7 @@ let timerSessao = null;
 function reiniciarSessao() {
   clearTimeout(timerSessao);
   timerSessao = setTimeout(() => {
-    avisar("Sessão encerrada por inatividade.");
+    avisar(`Sessão encerrada depois de ${SESSAO_MINUTOS} minutos sem uso.`);
     auth.signOut();
   }, SESSAO_MINUTOS * 60 * 1000);
 }
@@ -326,12 +357,19 @@ document.querySelectorAll("#abas button").forEach((b) => b.addEventListener("cli
 
 // ===== ESTADO (dados em tempo real) =====
 const estado = { rsvp: [], padrinhos: [], mural: [], playlist: [] };
+// o que redesenhar quando cada coleção muda (só o que aparece nas telas afetadas)
+const REDESENHAR = {
+  rsvp: [() => desenharConfirmacoes(), () => desenharIndicadores(), () => desenharUltimas()],
+  padrinhos: [() => desenharPadrinhos(), () => desenharIndicadores()],
+  mural: [() => desenharRecados(), () => desenharIndicadores(), () => desenharUltimas()],
+  playlist: [() => desenharMusicas(), () => desenharIndicadores(), () => desenharUltimas()],
+};
 
 function ouvirTudo() {
   const ouvir = (colecao, ordenar) => db.collection(colecao).onSnapshot((snap) => {
     estado[colecao] = snap.docs.map((d) => ({ ...d.data(), __id: d.id }))
       .sort(ordenar || ((a, b) => String(a.nome).localeCompare(String(b.nome))));
-    desenhar();
+    REDESENHAR[colecao].forEach((f) => f());
   }, (erro) => { console.error(erro); avisar("Erro ao carregar " + colecao); });
 
   const porCriacao = (a, b) => (ts(b.criadoEm)?.getTime() || 0) - (ts(a.criadoEm)?.getTime() || 0);
@@ -470,36 +508,42 @@ function desenharMusicas() {
     : `<p class="vazio">Nenhuma sugestão aqui.</p>`;
 }
 
-// filtros ao vivo
-["#busca", "#filtro", "#busca-padrinhos", "#filtro-recados", "#filtro-musicas"].forEach((sel) =>
-  $(sel).addEventListener("input", desenhar));
-$("#filtro").addEventListener("change", desenhar);
-$("#filtro-recados").addEventListener("change", desenhar);
-$("#filtro-musicas").addEventListener("change", desenhar);
+// filtros ao vivo: redesenha só a aba do filtro (com leve espera enquanto digita)
+const esperar = (f) => { let t; return () => { clearTimeout(t); t = setTimeout(f, 120); }; };
+$("#busca").addEventListener("input", esperar(() => desenharConfirmacoes()));
+$("#filtro").addEventListener("change", () => desenharConfirmacoes());
+$("#busca-padrinhos").addEventListener("input", esperar(() => desenharPadrinhos()));
+$("#filtro-recados").addEventListener("change", () => desenharRecados());
+$("#filtro-musicas").addEventListener("change", () => desenharMusicas());
 
 // ===== AÇÕES =====
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("button");
-  if (!b) return;
+  if (!b || b.disabled || b.classList.contains("carregando")) return;
+  const ocupar = (on) => b.classList.toggle("carregando", on);
   try {
     if (b.dataset.mostrar !== undefined && b.dataset.mostrar !== "") {
+      ocupar(true);
       await db.collection("mural").doc(b.dataset.mostrar).update({ mostrar: b.dataset.valor === "true" });
       avisar(b.dataset.valor === "true" ? "Recado visível no site." : "Recado ocultado.");
     }
     if (b.dataset.status) {
+      ocupar(true);
       await db.collection("playlist").doc(b.dataset.status).update({ status: b.dataset.valor });
       avisar(b.dataset.valor === "aprovado" ? "Música aprovada." : "Música recusada.");
     }
     if (b.dataset.apagar) {
       const ok = await perguntar("Apagar registro?", `Vai apagar: ${b.dataset.nome}. Não tem como desfazer.`, "Apagar");
-      if (ok) {
-        await db.collection(b.dataset.apagar).doc(b.dataset.id).delete();
-        avisar("Registro apagado.");
-      }
+      if (!ok) return;
+      ocupar(true);
+      await db.collection(b.dataset.apagar).doc(b.dataset.id).delete();
+      avisar("Registro apagado.");
     }
   } catch (erro) {
     console.error(erro);
     avisar("Não consegui fazer isso agora. Tente de novo.");
+  } finally {
+    ocupar(false);
   }
 });
 
