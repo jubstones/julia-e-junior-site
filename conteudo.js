@@ -27,6 +27,17 @@ const PRAZO_CONFIRMACAO = new Date(2028, 0, 30, 23, 59); // 30/01/2028, às 23h5
 //   mensagem: "Ana, obrigada por estar do nosso lado em cada fase."
 // },
 const HALL_PADRINHOS = [
+  // EXEMPLO — apague este bloco antes de publicar e coloque os dados reais
+  {
+    nome: "Nome da Madrinha",
+    papel: "madrinha",
+    idade: 30,
+    foto: "img/padrinhos/exemplo.jpg",
+    relacao: "Amiga de faculdade da Julia",
+    desde: 2013,
+    curiosidade: "Curiosidade de exemplo sobre esta pessoa.",
+    mensagem: "Mensagem de exemplo dos noivos para esta pessoa."
+  }
 ];
 
 const SITE = {
