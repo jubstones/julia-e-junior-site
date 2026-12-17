@@ -129,17 +129,18 @@ html{scroll-behavior:smooth}
 
 /* MURAL DE RECADOS */
 .mural-intro{font-size:16px;color:var(--navy);margin-top:4px;max-width:480px;margin-left:auto;margin-right:auto}
-#mural-form{width:min(520px,100%);margin:24px auto 0;display:flex;flex-direction:column;gap:12px}
+#mural-form{width:min(620px,100%);margin:28px auto 0;display:flex;flex-direction:column;gap:12px}
 .campo-icone{position:relative}
-.campo-ic{position:absolute;left:18px;top:16px;width:18px;height:18px;color:var(--rust);opacity:.8;pointer-events:none}
-.campo-textarea .campo-ic{top:14px}
-#mural-form input,#mural-form textarea,#playlist-form input{font-family:inherit;color:var(--burgundy);background:rgba(246,239,229,.65);border:1.5px solid rgba(118,43,58,.4);border-radius:18px;padding:12px 18px 12px 46px;font-size:16px;outline:none;text-align:left;width:100%}
-#mural-form input{border-radius:99px}
-#mural-form textarea{min-height:90px;resize:vertical;line-height:1.3}
-#mural-form input:focus,#mural-form textarea:focus{box-shadow:0 0 0 3px rgba(198,120,93,.35)}
-#mural-form button{width:auto;height:auto;align-self:center;margin:0;padding:12px 30px;font-size:15px;letter-spacing:.2em;background:var(--burgundy);color:var(--ivory);border:0;border-radius:99px;cursor:pointer;transition:background .2s;display:inline-flex;align-items:center;gap:10px}
-#mural-form button:hover{background:#5a1d29}
-.botao-ic{width:16px;height:16px;flex:none}
+.campo-ic{position:absolute;left:21px;top:50%;transform:translateY(-50%);width:23px;height:23px;color:var(--rust);opacity:.85;pointer-events:none}
+.campo-textarea .campo-ic{top:28px;transform:none}
+#mural-form input,#mural-form textarea,#playlist-form input{font-family:inherit;color:var(--burgundy);background:rgba(246,239,229,.55);border:1.3px solid rgba(166,83,59,.55);border-radius:16px;padding:16px 24px 16px 58px;font-size:16.5px;letter-spacing:normal;text-indent:0;height:auto;outline:none;text-align:left;width:100%}
+#mural-form input,#playlist-form input{border-radius:99px}
+#mural-form input::placeholder,#mural-form textarea::placeholder,#playlist-form input::placeholder{color:var(--burgundy);opacity:.9;font-family:inherit}
+#mural-form textarea{min-height:122px;resize:vertical;line-height:1.3;margin-top:4px}
+#mural-form input:focus,#mural-form textarea:focus,#playlist-form input:focus{box-shadow:0 0 0 3px rgba(198,120,93,.35)}
+#mural-form button,#playlist-form button{width:auto;height:auto;align-self:center;margin:12px 0 0;padding:16px 36px;font-size:15px;letter-spacing:.2em;background:var(--burgundy);color:var(--ivory);border:0;border-radius:99px;cursor:pointer;transition:background .2s;display:inline-flex;align-items:center;gap:12px}
+#mural-form button:hover,#playlist-form button:hover{background:#5a1d29}
+.botao-ic{width:19px;height:19px;flex:none}
 .campo-textarea{position:relative}
 .contador{position:absolute;right:16px;bottom:10px;font-size:12px;color:var(--navy);opacity:.6;background:rgba(246,239,229,.85);padding:1px 6px;border-radius:99px;pointer-events:none}
 .form-aviso{min-height:1.2em;margin-top:-2px;font-size:14px;color:var(--rust);text-align:center}
@@ -161,11 +162,7 @@ html{scroll-behavior:smooth}
 
 /* PLAYLIST DA FESTA */
 .playlist-intro{font-size:16px;color:var(--navy);margin-top:4px;max-width:480px;margin-left:auto;margin-right:auto}
-#playlist-form{width:min(520px,100%);margin:24px auto 0;display:flex;flex-direction:column;gap:12px}
-#playlist-form input{border-radius:99px}
-#playlist-form input:focus{box-shadow:0 0 0 3px rgba(198,120,93,.35)}
-#playlist-form button{width:auto;height:auto;align-self:center;margin:0;padding:12px 30px;font-size:15px;letter-spacing:.2em;background:var(--burgundy);color:var(--ivory);border:0;border-radius:99px;cursor:pointer;transition:background .2s;display:inline-flex;align-items:center;gap:10px}
-#playlist-form button:hover{background:#5a1d29}
+#playlist-form{width:min(620px,100%);margin:28px auto 0;display:flex;flex-direction:column;gap:10px}
 .playlist-lista{display:flex;flex-direction:column;gap:14px;max-width:620px;margin:32px auto 0;text-align:left}
 .musica{display:flex;align-items:center;gap:16px;padding:14px 20px;background:#f1e6e4;border-radius:4px 4px 16px 16px;box-shadow:0 6px 14px rgba(118,43,58,.1);animation:surgir .5s both}
 .musica .disco{flex:none;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle,var(--ivory) 0 13%,var(--burgundy) 14% 17%,#2b2420 18% 100%)}
