@@ -1,0 +1,110 @@
+rules_version = '2';
+
+// Cole em: Firebase Console → Firestore Database → Regras → Publicar
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Só Julia e Junior (e-mails reais; precisam bater com painel.html)
+    function dono() {
+      return request.auth != null && request.auth.token.email in [
+        "juliadvmello20@gmail.com",
+        "juniorlima.gjlj@gmail.com"
+      ];
+    }
+
+    // A conta do grupo tem o e-mail <id>@convites.julia-e-junior.com
+    function sou(grupoId) {
+      return request.auth != null
+        && request.auth.token.email == grupoId + "@convites.julia-e-junior.com";
+    }
+
+    function texto(campo, max) {
+      return request.resource.data[campo] is string && request.resource.data[campo].size() <= max;
+    }
+
+    // ----- Convites: cada grupo lê SÓ o próprio, depois de entrar com a senha -----
+    match /convites/{grupoId} {
+      allow read: if sou(grupoId);
+      allow read, write: if dono();
+    }
+
+    // ----- RSVP: o grupo lê e grava SÓ os próprios registros -----
+    match /rsvp/{id} {
+      allow read: if dono() || (request.auth != null
+        && (resource == null || sou(resource.data.grupo)));
+      allow create: if sou(request.resource.data.grupo)
+        && request.resource.data.keys().hasOnly(
+          ["grupo","nome","padrinho","resposta","tipoParticipacao",
+           "hospedagem","chegadaSexta","saidaDomingo","atualizadoEm"])
+        && texto("grupo", 40) && texto("nome", 60)
+        && texto("resposta", 10) && texto("tipoParticipacao", 10)
+        && texto("hospedagem", 5) && texto("chegadaSexta", 5) && texto("saidaDomingo", 5);
+      allow update: if sou(resource.data.grupo) && sou(request.resource.data.grupo)
+        && request.resource.data.keys().hasOnly(
+          ["grupo","nome","padrinho","resposta","tipoParticipacao",
+           "hospedagem","chegadaSexta","saidaDomingo","atualizadoEm"])
+        && texto("grupo", 40) && texto("nome", 60)
+        && texto("resposta", 10) && texto("tipoParticipacao", 10)
+        && texto("hospedagem", 5) && texto("chegadaSexta", 5) && texto("saidaDomingo", 5);
+      allow delete: if dono();
+    }
+
+    // ----- Padrinhos/madrinhas: o grupo lê e grava SÓ os próprios registros -----
+    match /padrinhos/{id} {
+      allow read: if dono() || (request.auth != null
+        && (resource == null || sou(resource.data.grupo)));
+      allow create: if sou(request.resource.data.grupo)
+        && request.resource.data.keys().hasOnly(
+          ["grupo","nome","padrinho","status","data","atualizadoEm","aceitouEm","viuEm"])
+        && texto("grupo", 40) && texto("nome", 60) && texto("status", 40);
+      allow update: if sou(resource.data.grupo) && sou(request.resource.data.grupo)
+        && request.resource.data.keys().hasOnly(
+          ["grupo","nome","padrinho","status","data","atualizadoEm","aceitouEm","viuEm"])
+        && texto("grupo", 40) && texto("nome", 60) && texto("status", 40);
+      allow delete: if dono();
+    }
+
+    // ----- Recados: o grupo envia (com o próprio e-mail e o próprio uid);
+    //       o site lê os visíveis e os próprios; quem deixou o recado pode apagá-lo -----
+    match /mural/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.convite == request.auth.token.email
+        && request.resource.data.autorUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(["nome","texto","mostrar","criadoEm","convite","autorUid"])
+        && texto("nome", 30) && texto("texto", 220)
+        && request.resource.data.mostrar == true;
+      allow read: if resource.data.mostrar == true || dono()
+        || (request.auth != null && resource.data.convite == request.auth.token.email);
+      allow update: if dono();
+      allow delete: if dono()
+        || (request.auth != null && resource.data.autorUid == request.auth.uid);
+    }
+
+    // ----- Músicas: o grupo envia (sempre pendente); só o casal lê -----
+    match /playlist/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.convite == request.auth.token.email
+        && request.resource.data.keys().hasOnly(
+          ["nome","musica","artista","status","criadoEm","convite"])
+        && texto("nome", 30) && texto("musica", 120) && texto("artista", 120)
+        && request.resource.data.status == "pendente";
+      // Só o casal lê as músicas: os convidados não veem as sugestões de ninguém
+      allow read: if dono();
+      allow update, delete: if dono();
+    }
+
+    // ----- Cápsula do tempo: o grupo lacra UMA vez e lê só a própria; ninguém altera -----
+    match /capsulas/{grupoId} {
+      allow read: if dono() || sou(grupoId);
+      allow create: if sou(grupoId)
+        && request.resource.data.grupo == grupoId
+        && request.resource.data.keys().hasOnly(["grupo","texto","em"])
+        && texto("texto", 400) && texto("em", 40);
+    }
+
+    // Qualquer outra coleção: bloqueada
+    match /{outro=**} {
+      allow read, write: if false;
+    }
+  }
+}

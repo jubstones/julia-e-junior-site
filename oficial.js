@@ -137,10 +137,9 @@ async function carregarProgressoDoFirestore(g) {
   const d = iniciarFirebase();
   if (!d) throw new Error("firebase indisponível");
   const email = emailDoConvite(g.id);
-  const [docsRsvp, docsPadrinhos, musicas, recados, capsula] = await Promise.all([
+  const [docsRsvp, docsPadrinhos, recados, capsula] = await Promise.all([
     Promise.all(g.pessoas.map((p) => d.collection("rsvp").doc(chaveDoc(g.id, p.nome)).get())),
     Promise.all(g.pessoas.map((p) => d.collection("padrinhos").doc(chaveDoc(g.id, p.nome)).get())),
-    d.collection("playlist").where("convite", "==", email).get(),
     d.collection("mural").where("convite", "==", email).get(),
     d.collection("capsulas").doc(g.id).get()
   ]);
@@ -155,7 +154,6 @@ async function carregarProgressoDoFirestore(g) {
     const { aceitouEm, viuEm, suspenseEm } = doc.data();
     progresso.cortejo[g.pessoas[i].nome] = { ...(aceitouEm ? { aceitouEm } : {}), ...(viuEm ? { viuEm } : {}), ...(suspenseEm ? { suspenseEm } : {}) };
   });
-  progresso.playlist = musicas.docs.map((x) => { const m = x.data(); return { nome: m.nome, musica: m.musica, artista: m.artista || "" }; });
   progresso.mural = recados.docs.map((x) => { const m = x.data(); return { nome: m.nome, texto: m.texto }; });
   if (capsula.exists) progresso.capsula = { texto: capsula.data().texto, em: capsula.data().em };
 }
@@ -866,25 +864,11 @@ function mural() {
 function playlist() {
   const chave = "playlist-festa";
   const form = $("#playlist-form"), lista = $("#playlist-lista"), aviso = $("#playlist-aviso");
-  const ler = () => progresso.playlist; // do Firestore
-  // identifica cada sugestão por nome+música+artista (não por posição), pelo mesmo
-  // motivo do mural: a lista combina sugestões minhas com as aprovadas na planilha
-  const chaveDaMusica = (m) => `${m.nome}|${m.musica}|${m.artista || ""}`;
-  let compartilhadas = []; // já aprovadas por Julia & Junior na planilha
-
-  const combinar = () => {
-    const minhas = ler();
-    const vistos = new Set();
-    const todas = [];
-    [...compartilhadas, ...minhas].forEach((m) => {
-      const k = chaveDaMusica(m);
-      if (!vistos.has(k)) { vistos.add(k); todas.push(m); }
-    });
-    return todas;
-  };
+  // só as sugestões deste navegador: as músicas enviadas vão para o casal (não ficam visíveis aos convidados)
+  const ler = () => lerJson(chave, []);
 
   const desenhar = () => {
-    const musicas = combinar();
+    const musicas = ler();
     lista.innerHTML = musicas.length
       ? musicas.map((m) => `<div class="musica">
           <span class="disco" aria-hidden="true"></span>
@@ -900,13 +884,6 @@ function playlist() {
   desenhar();
   form.addEventListener("input", () => (aviso.textContent = ""));
 
-  // Busca na planilha as músicas que Julia & Junior já aprovaram para mostrar a todos
-  buscarDaPlanilha("playlist").then((itens) => {
-    if (!itens.length) return;
-    compartilhadas = itens;
-    desenhar();
-  });
-
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const nome = $("#playlist-nome").value.trim();
@@ -917,8 +894,11 @@ function playlist() {
       return;
     }
     aviso.textContent = "";
-    ler().push({ nome, musica, artista });
-    enviarParaPlanilha("playlist", { nome, musica, artista, convite: emailDoConvite(grupo.id) });
+    const sugestao = { nome, musica, artista };
+    const minhas = ler();
+    minhas.push(sugestao);
+    LS.setItem(chave, JSON.stringify(minhas));
+    if (iniciarFirebase()) enviarParaPlanilha("playlist", { ...sugestao, convite: emailDoConvite(grupo.id) });
     form.reset();
     desenhar();
     petalas(10);
