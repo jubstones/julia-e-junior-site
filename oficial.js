@@ -688,13 +688,21 @@ function rsvp() {
   const estado = progresso.rsvp; // do Firestore
   const lista = $("#rsvp-lista");
 
-  const OPCOES = [
+  // As opções seguem o CONVITE de cada pessoa (sexta/sábado/domingo em dados.js).
+  // Quem foi convidado só para o sábado não vê a opção dos três dias e recebe um texto
+  // neutro, sem dar a impressão de que é um convite "menor".
+  const OPCOES_COMPLETO = [
     ["sabado", "Participarei somente no sábado", "Cerimônia e recepção."],
     ["tres", "Participarei nos três dias", "Sexta a partir das 14h, sábado e domingo, com hospedagem no resort."],
     ["nao", "Não poderei comparecer", ""]
   ];
+  const OPCOES_SABADO = [
+    ["sabado", "Participarei da cerimônia e recepção", "Sábado."],
+    ["nao", "Não poderei comparecer", ""]
+  ];
+  const opcoesDe = (p) => (p.sexta || p.domingo ? OPCOES_COMPLETO : OPCOES_SABADO);
   const RESUMO = {
-    sabado: "✓ Confirmado: somente o sábado — cerimônia e recepção.",
+    sabado: "✓ Confirmado: cerimônia e recepção no sábado.",
     tres: "✓ Confirmado: os três dias — sexta (a partir das 14h), sábado e domingo, com hospedagem no resort.",
     nao: "Anotado: você avisou que não poderá comparecer. 💛"
   };
@@ -713,7 +721,7 @@ function rsvp() {
       <details class="rsvp-det">
         <summary><span class="rsvp-abrir">Confirmar presença</span></summary>
         <div class="rsvp-opcoes">
-          ${OPCOES.map(([v, t, sub]) => `<label class="rsvp-r rsvp-opcao"><input type="radio" name="p${i}-opcao" data-k="opcao" value="${v}"${atual === v ? " checked" : ""}><span><strong>${t}</strong>${sub ? `<em>${sub}</em>` : ""}</span></label>`).join("")}
+          ${opcoesDe(p).map(([v, t, sub]) => `<label class="rsvp-r rsvp-opcao"><input type="radio" name="p${i}-opcao" data-k="opcao" value="${v}"${atual === v ? " checked" : ""}><span><strong>${t}</strong>${sub ? `<em>${sub}</em>` : ""}</span></label>`).join("")}
         </div>
       </details>
       <p class="rsvp-resumo"></p>
