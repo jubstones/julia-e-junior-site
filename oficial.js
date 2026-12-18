@@ -232,7 +232,7 @@ function atualizarProgramacao() {
     const todosRecusaram = grupo.pessoas.every((p) => progresso.rsvp[p.nome]?.opcao === "nao");
     box.innerHTML = todosRecusaram
       ? `<p class="agenda-vazia">Como não poderão comparecer, não há programação para mostrar. Obrigado por avisar. 💛</p>`
-      : `<p class="agenda-vazia">Confirme sua presença na seção <a href="#rsvp">Presença</a> para ver a programação dos dias confirmados.</p>`;
+      : `<p class="agenda-vazia">Confirme sua presença na seção <a href="#rsvp">Presença</a> para ver a programação.</p>`;
     return;
   }
   desenharAgenda(dias);
